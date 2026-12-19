@@ -8,6 +8,9 @@
 # run it in the container: ../minix/docker/dev.sh ./test-rust.sh
 # IMAGE=<path> overrides the image.  amd64 is the default; ARCH=i386
 # selects the i586 target and guest.
+# KARGS=<boot variables> boots with them, SMP=<n> with n virtual CPUs,
+# BOOTDIR=<dir> with alternate boot modules (as test-desktop.sh).
+# EXTRA_PAYLOAD=<dir> adds files to the test disk; SETUP=<cmd> runs first.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO="$HERE/../minix"
@@ -39,9 +42,12 @@ for p in ripgrep:rg fd:fd; do
 	cp "$ROOTFS/usr/pkg/bin/$b" "$WORK/payload/"
 done
 cp "$HERE/tests/rust/crates.sh" "$WORK/payload/"
+[ -z "${EXTRA_PAYLOAD:-}" ] || cp -a "$EXTRA_PAYLOAD/." "$WORK/payload/"
 rc=0
 "$REPO/releasetools/x86_qemu.py" --arch "$ARCH" ${IMAGE:+--image "$IMAGE"} \
+	${BOOTDIR:+--bootdir "$BOOTDIR"} --kargs "${KARGS:-}" --smp "${SMP:-1}" \
 	--payload "$WORK/payload" --timeout 900 --mem 1024 \
+	--cmd "${SETUP:-true}" \
 	--cmd '/mnt/hello one two' \
 	--cmd '/mnt/stdcheck' \
 	--cmd 'sh /mnt/crates.sh' \
