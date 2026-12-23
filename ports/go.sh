@@ -21,6 +21,8 @@ HOMEPAGE=https://go.dev/
 LICENSE=modified-bsd
 CATEGORIES=lang
 VERSION=1.27.5
+# nb1: netpoll(0) does not wait for the thread in poll(-1) (hang on SMP).
+PKGREVISION=1
 URL=https://go.dev/dl/go$VERSION.src.tar.gz
 SRCNAME=go
 TARBALL=go$VERSION.src.tar.gz
