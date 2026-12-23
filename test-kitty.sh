@@ -4,6 +4,8 @@
 # keyboard (tests/kitty/kitty.sh); screendump in tests/last-kitty-amd64.ppm.
 # IMAGE=<path> overrides the image.  Needs aligned_alloc() in the image's
 # libc (python's BLAKE2).  amd64 only.
+# KARGS=<boot variables> boots with them, SMP=<n> with n virtual CPUs,
+# BOOTDIR=<dir> with alternate boot modules (as test-desktop.sh).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO="$HERE/../minix"
@@ -22,6 +24,7 @@ TYPE="$TYPE; sendkey slash; sendkey t; sendkey m; sendkey p; sendkey slash"
 TYPE="$TYPE; sendkey k; sendkey i; sendkey t; sendkey t; sendkey y"
 TYPE="$TYPE; sendkey o; sendkey k; sendkey ret"
 "$REPO/releasetools/x86_qemu.py" --arch "$ARCH" ${IMAGE:+--image "$IMAGE"} \
+	${BOOTDIR:+--bootdir "$BOOTDIR"} --kargs "${KARGS:-}" --smp "${SMP:-1}" \
 	--payload "$WORK/payload" --timeout 1500 --mem "$MEM" \
 	--input "openterm=sendkey meta_l-ret" \
 	--input "typecmd=$TYPE" \
