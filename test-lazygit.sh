@@ -6,6 +6,8 @@
 # lazygit's selection bar (its colour on at least 2000 pixels: a frame
 # drawn only in part, as with foot's renderer racing its worker threads,
 # lacks it).  IMAGE=<path> overrides the image.  amd64 only.
+# KARGS=<boot variables> boots with them, SMP=<n> with n virtual CPUs,
+# BOOTDIR=<dir> with alternate boot modules (as test-desktop.sh).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO="$HERE/../minix"
@@ -18,6 +20,7 @@ ARCH=amd64 "$HERE/stage-payload.sh" "$WORK/payload"
 cp "$HERE/tests/lazygit/"*.sh "$WORK/payload/scripts/"
 rm -f "$SHOT"-*.ppm
 "$REPO/releasetools/x86_qemu.py" --arch amd64 ${IMAGE:+--image "$IMAGE"} \
+	${BOOTDIR:+--bootdir "$BOOTDIR"} --kargs "${KARGS:-}" --smp "${SMP:-1}" \
 	--payload "$WORK/payload" --timeout 1200 --mem ${MEM:-1024} \
 	--input "openlg=sendkey meta_l-ret" \
 	--input "stage=sendkey spc" \
