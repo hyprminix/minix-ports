@@ -5,6 +5,7 @@
 # like GitHub Releases), with QEMU user networking (host = 10.0.2.2).
 # Needs the packages (pkg/mkpkgs.py, with mpkg) and the signing key
 # (pkg/signrepo.sh).  IMAGE=<path> overrides the image.  amd64 only.
+# UNPUBLISHED=1: the repository for this OS release is not on GitHub yet.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO="$HERE/../minix"
@@ -24,7 +25,7 @@ OSREL=$(sh "$REPO/sys/conf/osrelease.sh")
 MPKGV=$(sed -n 's/^VERSION=//p' "$HERE/ports/mpkg.sh")
 "$REPO/releasetools/x86_qemu.py" --arch amd64 ${IMAGE:+--image "$IMAGE"} --net \
 	--payload "$WORK/payload" --timeout 900 --mem ${MEM:-1024} \
-	--cmd "sh /mnt/scripts/mpkg.sh http://10.0.2.2:$PORT $OSREL $MPKGV" \
+	--cmd "sh /mnt/scripts/mpkg.sh http://10.0.2.2:$PORT $OSREL $MPKGV ${UNPUBLISHED:+1}" \
 	--expect 'MPKG-OK' \
 	--log "$LOG" > /dev/null || rc=$?
 grep -a '^MPKG\|^  \|packages* (' "$LOG" | tr -d '\r'
