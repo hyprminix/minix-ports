@@ -15,6 +15,8 @@ pub struct Installed {
     pub version: String,
     pub comment: String,
     pub automatic: bool,
+    /// bytes of its files (+SIZE_PKG), 0 when not recorded
+    pub size: u64,
     pub required_by: Vec<String>,
 }
 
@@ -44,6 +46,7 @@ pub fn read(dbdir: &Path) -> BTreeMap<String, Installed> {
                 version: version.to_string(),
                 comment: rd("+COMMENT").trim().to_string(),
                 automatic,
+                size: rd("+SIZE_PKG").trim().parse().unwrap_or(0),
                 required_by,
             },
         );

@@ -49,7 +49,7 @@ commands:
   upgrade [PKG...]   upgrade installed packages (all without arguments)
   remove PKG...      remove packages (-r: and the packages that need them)
   autoremove         remove dependencies nothing needs any more
-  clean              empty the download cache
+  clean              delete downloads left by an install that failed
   version            print mpkg's version
 
 options:
@@ -345,6 +345,8 @@ struct Step {
     automatic: bool,
     /// installed version it replaces
     replaces: Option<String>,
+    /// bytes of the installed version's files
+    old_size: u64,
 }
 
 /// Add `name` and what it needs to `plan` (dependencies first).
@@ -397,6 +399,7 @@ fn visit(
         entry: e.clone(),
         automatic: automatic && installed.map(|i| i.automatic).unwrap_or(true),
         replaces: installed.map(|i| i.version.clone()),
+        old_size: installed.map(|i| i.size).unwrap_or(0),
     });
     Ok(())
 }
@@ -414,6 +417,34 @@ fn confirm(ctx: &Ctx, q: &str) -> bool {
     }
     let a = line.trim().to_lowercase();
     a.is_empty() || a == "y" || a == "yes"
+}
+
+/// The disk space a plan takes at its worst moment, in bytes.  Everything
+/// is downloaded first; then each package replaces its old version, and its
+/// download is deleted.  Per package: (still to download, download size,
+/// installed size, old version's size).  File system overhead not included.
+fn space_needed(steps: &[(u64, u64, u64, u64)]) -> u64 {
+    let mut used: i64 = steps.iter().map(|s| s.0 as i64).sum();
+    let mut most = used;
+    for &(_, file, new, old) in steps {
+        used += new as i64 - old as i64;
+        most = most.max(used);
+        used -= file as i64;
+    }
+    most.max(0) as u64
+}
+
+/// Free bytes on the file system of `dir`; None when df does not tell.
+fn space_free(dir: &str) -> Option<u64> {
+    let o = Command::new("df").args(["-kP", dir]).output().ok()?;
+    parse_df(&String::from_utf8_lossy(&o.stdout))
+}
+
+/// The "available" column of `df -kP`, in bytes.
+fn parse_df(out: &str) -> Option<u64> {
+    let f: Vec<&str> = out.lines().nth(1)?.split_whitespace().collect();
+    let kb: i64 = f.get(3)?.parse().ok()?;
+    Some(kb.max(0) as u64 * 1024)
 }
 
 fn run_plan(ctx: &Ctx, plan: &[Step]) -> Res<()> {
@@ -446,20 +477,41 @@ fn run_plan(ctx: &Ctx, plan: &[Step]) -> Res<()> {
         return Err("cancelled".into());
     }
     mkdirs(CACHE)?;
+    // Only this plan's downloads are of use: drop what else is there (from
+    // a plan that failed, or an mpkg before 0.3, which kept them all).
+    let names: BTreeSet<&str> = plan.iter().map(|p| p.entry.file_name.as_str()).collect();
+    clean_cache(|n| !names.contains(n));
+    let good = |p: &Step| {
+        fs::read(Path::new(CACHE).join(&p.entry.file_name))
+            .map(|d| repo::sha256_hex(&d) == p.entry.sha256)
+            .unwrap_or(false)
+    };
+    let steps: Vec<_> = plan
+        .iter()
+        .map(|p| {
+            let dl = if good(p) { 0 } else { p.entry.file_size };
+            (dl, p.entry.file_size, p.entry.size_pkg, p.old_size)
+        })
+        .collect();
+    let need = space_needed(&steps);
+    if let Some(free) = space_free(CACHE) {
+        if need > free {
+            return Err(format!(
+                "not enough disk space: {} needed, {} free (nothing was changed)",
+                human(need),
+                human(free)
+            ));
+        }
+    }
     // Download and check everything before changing the system.
     for p in plan {
         let f = Path::new(CACHE).join(&p.entry.file_name);
-        let good = |f: &Path| {
-            fs::read(f)
-                .map(|d| repo::sha256_hex(&d) == p.entry.sha256)
-                .unwrap_or(false)
-        };
-        if !good(&f) {
+        if !good(p) {
             if !ctx.quiet {
                 println!("Fetching {} ({})", p.entry.file_name, human(p.entry.file_size));
             }
             fetch::fetch(&ctx.repo, &p.entry.file_name, &f, ctx.quiet)?;
-            if p.entry.sha256.is_empty() || !good(&f) {
+            if p.entry.sha256.is_empty() || !good(p) {
                 let _ = fs::remove_file(&f);
                 return Err(format!(
                     "{}: checksum mismatch: download damaged or not the signed file",
@@ -491,6 +543,8 @@ fn run_plan(ctx: &Ctx, plan: &[Step]) -> Res<()> {
         if !st.success() {
             return Err(format!("pkg_add {} failed", p.entry.pkgname));
         }
+        // Installed: the download is of no more use.
+        let _ = fs::remove_file(&f);
     }
     Ok(())
 }
@@ -671,15 +725,50 @@ fn cmd_autoremove(ctx: &Ctx) -> Res<()> {
     pkg_delete(&o)
 }
 
-fn cmd_clean() -> Res<()> {
+/// Delete the downloads whose file name `which` accepts; how many.
+fn clean_cache(which: impl Fn(&str) -> bool) -> usize {
     let mut n = 0;
     if let Ok(rd) = fs::read_dir(CACHE) {
         for e in rd.flatten() {
-            if fs::remove_file(e.path()).is_ok() {
+            if which(&e.file_name().to_string_lossy()) && fs::remove_file(e.path()).is_ok() {
                 n += 1;
             }
         }
     }
+    n
+}
+
+fn cmd_clean() -> Res<()> {
+    let n = clean_cache(|_| true);
     println!("{} file{} removed from {}", n, if n == 1 { "" } else { "s" }, CACHE);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn space() {
+        assert_eq!(space_needed(&[]), 0);
+        // new package: its download and its files
+        assert_eq!(space_needed(&[(10, 10, 30, 0)]), 40);
+        // downloaded already: the download takes no more space
+        assert_eq!(space_needed(&[(0, 10, 30, 0)]), 30);
+        // an upgrade to the same size: only the download
+        assert_eq!(space_needed(&[(10, 10, 30, 30)]), 10);
+        // the first download is gone when the second is installed
+        assert_eq!(space_needed(&[(10, 10, 30, 0), (10, 10, 30, 0)]), 70);
+        // smaller than before
+        assert_eq!(space_needed(&[(0, 10, 5, 30)]), 0);
+    }
+
+    #[test]
+    fn df() {
+        let o = "Filesystem 1024-blocks Used Available Capacity Mounted on\n\
+                 /dev/c0d0p1 1835008 1390892 444116 75% /usr\n";
+        assert_eq!(parse_df(o), Some(444116 * 1024));
+        assert_eq!(parse_df("Filesystem\n/dev/x 10 12 -2 120% /\n"), Some(0));
+        assert_eq!(parse_df(""), None);
+    }
 }

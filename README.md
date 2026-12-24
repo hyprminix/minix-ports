@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.1);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.2);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -756,7 +756,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.1-amd64/mpkg-0.2.2.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.2-amd64/mpkg-0.3.0.tgz
 mpkg update | search WORD... | info PKG... | list
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 ```
@@ -782,7 +782,10 @@ mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
   installed version does not match the pattern), downloads into
   `/usr/pkg/var/cache/mpkg`, checks, then runs `pkg_add` (`-A` for
   dependencies, `-U` to upgrade) and `pkg_delete`: pkg_install's database
-  stays the truth, and `pkg_info`/`pkg_admin` keep working.
+  stays the truth, and `pkg_info`/`pkg_admin` keep working.  A download is
+  deleted once its package is installed; those of an install that failed
+  stay until the next one (`mpkg clean`).  It refuses to start when the
+  disk is too full for the downloads and the packages.
 - Downloads go through the base system's libfetch (as pkg_add's): https,
   redirects (GitHub's), and GitHub's 4 KB header lines, which the base
   `ftp(1)` rejected before minix 4fb68f365.

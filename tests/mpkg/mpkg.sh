@@ -3,8 +3,10 @@
 # the host's test repositories (tests/mpkg/mkrepos.py) over HTTP, $1/gh
 # answering with a redirect as GitHub Releases do.  Bootstrap with the base
 # system's pkg_add, then mpkg update/search/info/install/list/upgrade/
-# remove/autoremove; a broken signature and a swapped package refused.
-B=$1 V=$2 MV=$3
+# remove/autoremove; a broken signature and a swapped package refused; a
+# full disk refused; no downloads left.  With a fourth argument the default
+# repository need not be there yet.
+B=$1 V=$2 MV=$3 UNPUBLISHED=$4
 PATH=/sbin:/usr/sbin:/bin:/usr/bin:/usr/pkg/sbin:/usr/pkg/bin; export PATH
 fails=0
 ok() { echo "MPKG: ok   $*"; }
@@ -24,6 +26,13 @@ dhcpcd -qM -4 -w em0 > /dev/null 2>&1 && ok "network (DHCP on em0)" || bad "dhcp
 mpkg update > /tmp/out 2>&1
 has "from https://github.com/hyprminix/minix-ports/releases/download/packages-minix-$V-amd64\$" &&
     ok "default repository: packages-minix-$V-amd64" || { bad "default repository:"; cat /tmp/out; }
+if has "packages, signed by key"; then
+	ok "it is there: $(grep signed /tmp/out)"
+elif [ -n "$UNPUBLISHED" ]; then
+	echo "MPKG: skip it is not there yet: $(tail -1 /tmp/out)"
+else
+	bad "it is not there:"; cat /tmp/out
+fi
 
 # Bootstrap (images without mpkg): the base pkg_add over http, through
 # the redirect, by full URL (GitHub Releases have no directory listing
@@ -60,6 +69,28 @@ MPKG_REPO=$B/flaky mpkg -y install zlib > /tmp/out 2>&1 && has "trying again" &&
     { bad "flaky repository:"; cat /tmp/out; }
 mpkg -y remove zlib > /dev/null 2>&1
 
+# A disk with too little space left: refused, nothing changed; downloads of
+# other packages are deleted before the space is looked at.
+cached() { ls /usr/pkg/var/cache/mpkg | wc -l | tr -d ' '; }
+echo old > /usr/pkg/var/cache/mpkg/old-1.0.tgz
+had=$(npkgs)
+free=$(df -kP /usr | awk 'NR == 2 { print $4 }')
+dd if=/dev/zero of=/usr/fill bs=1024k count=$((free / 1024 - 20)) 2> /dev/null
+mpkg -y install lazygit > /tmp/out 2>&1 && bad "installed on a full disk" ||
+    { has "not enough disk space" && ok "full disk: $(grep needed /tmp/out)" || { bad "full disk:"; cat /tmp/out; }; }
+[ "$(npkgs)" = "$had" ] && [ "$(cached)" = 0 ] && ok "nothing installed, old downloads deleted" ||
+    bad "after the full disk: $(npkgs) packages (had $had), $(cached) downloads"
+rm -f /usr/fill
+
+# A good download from an earlier try is used: this repository has only the
+# index, not the packages.
+mkdir -p /tmp/idx
+for f in pkg_summary.gz pkg_summary.gz.sig; do ftp -V -o /tmp/idx/$f $B/good/$f > /dev/null 2>&1; done
+ftp -V -o /usr/pkg/var/cache/mpkg/zlib-1.3.1.tgz $B/good/zlib-1.3.1.tgz > /dev/null 2>&1
+MPKG_REPO=/tmp/idx mpkg -y install zlib > /tmp/out 2>&1 && pkg_info -qe zlib && [ "$(cached)" = 0 ] &&
+    ok "an earlier download is used" || { bad "earlier download:"; cat /tmp/out; }
+mpkg -y remove zlib > /dev/null 2>&1
+
 mpkg -y install lazygit > /tmp/out 2>&1 && ok "install lazygit" || { bad "install:"; cat /tmp/out; }
 grep -E "^  |packages? \(" /tmp/out
 for p in lazygit git openssl zlib gcc-runtime; do
@@ -75,6 +106,7 @@ mpkg -y install lazygit > /tmp/out 2>&1 && has "is installed" && ok "install aga
 # Upgrade: the next repository has zlib-1.3.1nb1.
 MPKG_REPO=$B/next mpkg -y upgrade > /tmp/out 2>&1 && ok "upgrade" || { bad "upgrade:"; cat /tmp/out; }
 grep "^  " /tmp/out
+[ "$(cached)" = 0 ] && ok "no downloads left after install and upgrade" || bad "$(cached) downloads left"
 [ "$(pkg_info -e zlib)" = zlib-1.3.1nb1 ] && ok "zlib is now $(pkg_info -e zlib)" || bad "zlib: $(pkg_info -e zlib)"
 rm -rf /tmp/r && mkdir /tmp/r && cd /tmp/r && git init -q && echo x > x && git add x &&
     git -c user.name=t -c user.email=t@t commit -qm x && ok "git works after the upgrade" || bad "git after upgrade"
