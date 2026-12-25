@@ -6,6 +6,7 @@ LICENSE=mit
 CATEGORIES="x11 wayland"
 DEPENDS=xkeyboard-config
 VERSION=1.7.0
+PKGREVISION=1
 URL=https://xkbcommon.org/download/libxkbcommon-$VERSION.tar.xz
 MESON_OPTS="-Denable-x11=false -Denable-wayland=false -Denable-docs=false
  -Denable-tools=false -Denable-xkbregistry=true

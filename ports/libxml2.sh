@@ -5,8 +5,8 @@ COMMENT="XML parser and toolkit"
 HOMEPAGE=https://gitlab.gnome.org/GNOME/libxml2
 LICENSE=mit
 CATEGORIES=textproc
-VERSION=2.12.9
-URL=https://download.gnome.org/sources/libxml2/2.12/libxml2-$VERSION.tar.xz
+VERSION=2.15.4
+URL=https://download.gnome.org/sources/libxml2/2.15/libxml2-$VERSION.tar.xz
 
 port_configure() {
 	autotools_configure --enable-shared --disable-static \

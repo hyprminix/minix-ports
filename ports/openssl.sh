@@ -1,8 +1,7 @@
-# openssl: TLS for curl/git (Phase 10).  The base system's OpenSSL is
-# 1.0.1p (2015): too old for current curl and for today's servers.  3.5 is
-# the LTS series.  Installed next to the base one: /usr/pkg/lib/libssl.so.3
-# (base: /usr/lib/libssl.so.10), headers in /usr/pkg/include, which the
-# ports' -I/-L order puts before the base ones.
+# openssl: TLS for curl/git (Phase 10).  The base system has its own, also 3.5
+# since December 2026 (/usr/lib/libssl.so.16); this one can be updated without
+# a new system.  It is /usr/pkg/lib/libssl.so.3, with headers in
+# /usr/pkg/include, which the ports' -I/-L order puts before the base ones.
 # Threads on (kernel threads since MINIX Phase 13.5); no-async: no ucontext
 # switching wanted; no-secure-memory: no mlock; no-dgram (so no DTLS/QUIC): MINIX has
 # IP_PKTINFO without ipi_spec_dst.  Configuration dir /usr/pkg/etc/ssl
@@ -12,7 +11,7 @@ HOMEPAGE=https://www.openssl.org/
 LICENSE=apache-2.0
 CATEGORIES=security
 DEPENDS=ca-certificates
-VERSION=3.5.4
+VERSION=3.5.10
 URL=https://github.com/openssl/openssl/releases/download/openssl-$VERSION/openssl-$VERSION.tar.gz
 
 case "$ARCH" in

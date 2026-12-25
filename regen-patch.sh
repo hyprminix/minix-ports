@@ -21,7 +21,7 @@ ln -s "$TREE" "$T/b"
 OUT="$HERE/patches/$N-$V-minix.patch"
 X=
 for x in $REGEN_EXCLUDE; do X="$X -x $x"; done
-(cd "$T" && diff -ruN -x '*.orig' -x '*.rej' -x '__pycache__' -x '*.pyc' $X \
+(cd "$T" && diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x '__pycache__' -x '*.pyc' $X \
 	a/ b/ > "$OUT.new") || [ $? -eq 1 ]
 mv "$OUT.new" "$OUT"
 grep '^+++' "$OUT" | awk '{print $2}'

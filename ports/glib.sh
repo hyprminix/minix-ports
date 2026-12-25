@@ -4,13 +4,13 @@ COMMENT="Core application library for C (GLib, GObject, GIO)"
 HOMEPAGE=https://gitlab.gnome.org/GNOME/glib
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=devel
-VERSION=2.78.6
-URL=https://download.gnome.org/sources/glib/2.78/glib-$VERSION.tar.xz
+VERSION=2.90.3
+URL=https://download.gnome.org/sources/glib/2.90/glib-$VERSION.tar.xz
 # MINIX's ucontext.h needs the BSD namespace for stack_t.
 EXTRA_CFLAGS="-D_NETBSD_SOURCE"
 # Fallback subprojects the host build downloads into the source tree.
-REGEN_EXCLUDE="libffi pcre2-10.42 zlib-1.2.11 packagecache"
-MESON_OPTS="-Dtests=false -Dinstalled_tests=false -Dgtk_doc=false -Dman=false -Dnls=disabled -Dselinux=disabled -Dlibmount=disabled -Dlibelf=disabled -Dxattr=false -Ddtrace=false -Dsystemtap=false -Dsysprof=disabled -Doss_fuzz=disabled -Dforce_posix_threads=true"
+REGEN_EXCLUDE="libffi-3.5.2 pcre2-10.46 zlib-1.3.1 packagecache"
+MESON_OPTS="-Dtests=false -Dinstalled_tests=false -Ddocumentation=false -Dman-pages=disabled -Dintrospection=disabled -Dnls=disabled -Dselinux=disabled -Dlibmount=disabled -Dlibelf=disabled -Dxattr=false -Ddtrace=disabled -Dsystemtap=disabled -Dsysprof=disabled -Doss_fuzz=disabled -Dforce_posix_threads=true"
 
 # Other GNOME cross builds need these as build-machine programs.  Static host
 # libraries avoid depending on a host-side GLib installation or runtime path.

@@ -1,0 +1,276 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/JavaScriptCore/heap/BlockDirectory.cpp b/Source/JavaScriptCore/heap/BlockDirectory.cpp
+--- a/Source/JavaScriptCore/heap/BlockDirectory.cpp	2026-10-09 18:42:48.064907600 +0200
++++ b/Source/JavaScriptCore/heap/BlockDirectory.cpp	2026-12-25 17:13:09.739270693 +0200
+@@ -68,8 +68,8 @@
+ {
+     // FIXME: We should figure out a solution for Windows and PlayStation.
+     // QNX doesn't have mincore(), though the information can be had. But since all mapped
+-    // pages are resident, does it matter?
+-#if OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(QNX) && !OS(HAIKU)
++    // pages are resident, does it matter?  MINIX has no mincore() and no paging to disk either.
++#if OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(QNX) && !OS(HAIKU) && !OS(MINIX)
+     size_t pageSize = WTF::pageSize();
+     ASSERT(!(MarkedBlock::blockSize % pageSize));
+     auto numberOfPagesInMarkedBlock = MarkedBlock::blockSize / pageSize;
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp b/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp
+--- a/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp	2026-07-27 17:40:28.661404600 +0200
++++ b/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp	2026-12-25 17:24:41.445110306 +0200
+@@ -68,7 +68,7 @@
+         }
+         cacheVersion.construct(0);
+         dataLogLnIf(JSCBytecodeCacheVersionInternal::verbose, "Failed to get UUID for JavaScriptCore framework");
+-#elif OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(HAIKU) && !OS(QNX)
++#elif OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(HAIKU) && !OS(MINIX) && !OS(QNX)
+         auto result = ([&] -> std::optional<uint32_t> {
+             Dl_info info { };
+             if (!dladdr(jsFunctionAddr, &info))
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp b/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp
+--- a/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp	2026-10-09 18:43:02.382652500 +0200
++++ b/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp	2026-12-25 17:26:52.912445778 +0200
+@@ -126,7 +126,7 @@
+     #elif defined(SK_BUILD_FOR_ANDROID) && __ANDROID_API__ >= 17
+         completeSize = malloc_usable_size(addr);
+         SkASSERT(completeSize >= size);
+-    #elif defined(SK_BUILD_FOR_UNIX)
++    #elif defined(SK_BUILD_FOR_UNIX) && !defined(__minix) // no malloc_usable_size()
+         completeSize = malloc_usable_size(addr);
+         SkASSERT(completeSize >= size);
+     #elif defined(SK_BUILD_FOR_WIN)
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/ThirdParty/xdgmime/src/xdgmime.c b/Source/ThirdParty/xdgmime/src/xdgmime.c
+--- a/Source/ThirdParty/xdgmime/src/xdgmime.c	2026-07-27 17:40:36.070233600 +0200
++++ b/Source/ThirdParty/xdgmime/src/xdgmime.c	2026-12-25 17:13:09.752882786 +0200
+@@ -259,7 +259,12 @@
+ 
+   xdg_data_dirs = getenv ("XDG_DATA_DIRS");
+   if (xdg_data_dirs == NULL)
++#ifdef __minix
++    /* MINIX: packages (shared-mime-info) live under /usr/pkg. */
++    xdg_data_dirs = "/usr/pkg/share/:/usr/local/share/:/usr/share/";
++#else
+     xdg_data_dirs = "/usr/local/share/:/usr/share/";
++#endif
+ 
+   ptr = xdg_data_dirs;
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
+--- a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp	2026-10-09 18:43:11.579491000 +0200
++++ b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp	2026-12-25 18:06:34.239811822 +0200
+@@ -214,6 +214,12 @@
+ 
+     const char* enableCPURendering = getenv("WEBKIT_SKIA_ENABLE_CPU_RENDERING");
+     IGNORE_CLANG_WARNINGS_BEGIN("unsafe-buffer-usage-in-libc-call")
++#if OS(MINIX)
++    // No GPU: painting through Mesa's software rasterizer takes 3 to 5 times
++    // as long as Skia's own.  WEBKIT_SKIA_ENABLE_CPU_RENDERING=0 selects GL.
++    if (!enableCPURendering)
++        enableCPURendering = "1";
++#endif
+     if (enableCPURendering && strcmp(enableCPURendering, "0"))
+         ProcessCapabilities::setCanUseAcceleratedBuffers(false);
+     IGNORE_CLANG_WARNINGS_END
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp
+--- a/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp	2026-10-09 18:43:04.751610800 +0200
++++ b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp	2026-12-25 17:15:55.506071638 +0200
+@@ -33,8 +33,13 @@
+ 
+ size_t memoryFootprint()
+ {
++#if OS(MINIX)
++    // Unknown: 0 keeps the memory pressure logic from acting on it.
++    return 0;
++#else
+     auto memoryUse = memoryStatus();
+     return memoryUse.memoryFootprint;
++#endif
+ }
+ 
+ } // namespace WTF
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/InlineASM.h b/Source/WTF/wtf/InlineASM.h
+--- a/Source/WTF/wtf/InlineASM.h	2026-07-27 17:40:36.204392200 +0200
++++ b/Source/WTF/wtf/InlineASM.h	2026-12-25 17:13:09.739458563 +0200
+@@ -43,7 +43,7 @@
+ #define THUMB_FUNC_PARAM(name)
+ #endif
+ 
+-#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)) && CPU(X86_64)
++#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(MINIX) || OS(QNX)) && CPU(X86_64)
+ #define GLOBAL_REFERENCE(name) #name "@plt"
+ #elif OS(LINUX) && CPU(X86) && defined(__PIC__)
+ #define GLOBAL_REFERENCE(name) SYMBOL_STRING(name) "@plt"
+@@ -68,6 +68,7 @@
+     || OS(FUCHSIA)             \
+     || OS(HAIKU)               \
+     || OS(HPUX)                \
++    || OS(MINIX)               \
+     || OS(NETBSD)              \
+     || OS(OPENBSD)             \
+     || OS(QNX)
+@@ -88,6 +89,7 @@
+     || OS(OPENBSD)             \
+     || OS(HAIKU)               \
+     || OS(HURD)                \
++    || OS(MINIX)               \
+     || OS(NETBSD)              \
+     || OS(QNX)                 \
+     || OS(WINDOWS)
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/linux/HighPriorityThreads.cpp b/Source/WTF/wtf/linux/HighPriorityThreads.cpp
+--- a/Source/WTF/wtf/linux/HighPriorityThreads.cpp	2026-12-04 11:32:56.092026700 +0200
++++ b/Source/WTF/wtf/linux/HighPriorityThreads.cpp	2026-12-25 17:15:38.863923344 +0200
+@@ -102,9 +102,15 @@
+ 
+ void HighPriorityThreads::applyState(const Thread& thread, Thread::SchedulingState state)
+ {
++#if OS(LINUX)
+     thread.updateSchedulingAttributes(state);
++#else
++    // Threads are registered on Linux only: no kernel thread ids or nice levels per thread elsewhere.
++    UNUSED_PARAM(thread);
++    UNUSED_PARAM(state);
++#endif
+ 
+-#if USE(GLIB)
++#if USE(GLIB) && OS(LINUX)
+     // Lowering a nice level needs a privilege the process does not have, so rtkit sets it. Raising it
+     // back needs none, so a demotion needs no rtkit call.
+     if (state == Thread::SchedulingState::Full)
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/MemoryPressureHandler.cpp b/Source/WTF/wtf/MemoryPressureHandler.cpp
+--- a/Source/WTF/wtf/MemoryPressureHandler.cpp	2026-10-09 18:43:04.652612400 +0200
++++ b/Source/WTF/wtf/MemoryPressureHandler.cpp	2026-12-25 17:13:09.739791913 +0200
+@@ -67,7 +67,7 @@
+ }
+ 
+ MemoryPressureHandler::MemoryPressureHandler()
+-#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)) && !OS(ANDROID)
++#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(MINIX) || OS(QNX)) && !OS(ANDROID)
+     : m_holdOffTimer(RunLoop::mainSingleton(), "MemoryPressureHandler::HoldOffTimer"_s, this, &MemoryPressureHandler::holdOffTimerFired)
+ #elif OS(WINDOWS)
+     : m_windowsMeasurementTimer(RunLoop::mainSingleton(), "MemoryPressureHandler::WindowsMeasurementTimer"_s, this, &MemoryPressureHandler::windowsMeasurementTimerFired)
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/MemoryPressureHandler.h b/Source/WTF/wtf/MemoryPressureHandler.h
+--- a/Source/WTF/wtf/MemoryPressureHandler.h	2026-12-18 14:09:49.218566700 +0200
++++ b/Source/WTF/wtf/MemoryPressureHandler.h	2026-12-25 17:13:09.739651473 +0200
+@@ -98,7 +98,7 @@
+     WTF_EXPORT_PRIVATE void NODELETE setMemoryFootprintPollIntervalForTesting(Seconds);
+     WTF_EXPORT_PRIVATE void setShouldUsePeriodicMemoryMonitor(bool);
+ 
+-#if OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)
++#if OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(MINIX) || OS(QNX)
+     WTF_EXPORT_PRIVATE void triggerMemoryPressureEvent(bool isCritical);
+ #endif
+ 
+@@ -268,7 +268,7 @@
+     HANDLE m_lowMemoryWaitHandle { nullptr };
+ #endif
+ 
+-#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)) && !OS(ANDROID)
++#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(MINIX) || OS(QNX)) && !OS(ANDROID)
+     RunLoop::Timer m_holdOffTimer;
+     bool m_holdOffDueToCritical { false };
+     void holdOffTimerFired();
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/NumberOfCores.cpp b/Source/WTF/wtf/NumberOfCores.cpp
+--- a/Source/WTF/wtf/NumberOfCores.cpp	2026-10-09 18:43:04.654612500 +0200
++++ b/Source/WTF/wtf/NumberOfCores.cpp	2026-12-25 18:06:34.239699752 +0200
+@@ -33,7 +33,7 @@
+ 
+ #if OS(DARWIN)
+ #include <sys/sysctl.h>
+-#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU)
++#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU) || OS(MINIX)
+ #include <unistd.h>
+ #elif OS(QNX)
+ #include <sys/syspage.h>
+@@ -75,7 +75,7 @@
+     int sysctlResult = sysctl(name.data(), name.size(), &result, &length, 0, 0);
+ 
+     s_numberOfCores = sysctlResult < 0 ? defaultIfUnavailable : result;
+-#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU)
++#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU) || OS(MINIX)
+     long sysconfResult = sysconf(_SC_NPROCESSORS_ONLN);
+ 
+     s_numberOfCores = sysconfResult < 0 ? defaultIfUnavailable : static_cast<int>(sysconfResult);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/PlatformOS.h b/Source/WTF/wtf/PlatformOS.h
+--- a/Source/WTF/wtf/PlatformOS.h	2026-07-27 17:40:36.231392100 +0200
++++ b/Source/WTF/wtf/PlatformOS.h	2026-12-25 17:13:09.739522663 +0200
+@@ -112,6 +112,11 @@
+ #define WTF_OS_LINUX 1
+ #endif
+ 
++/* OS(MINIX) - MINIX 3 (NetBSD userland, own kernel and services) */
++#if defined(__minix)
++#define WTF_OS_MINIX 1
++#endif
++
+ /* OS(NETBSD) - NetBSD */
+ #if defined(__NetBSD__)
+ #define WTF_OS_NETBSD 1
+@@ -140,6 +145,7 @@
+     || OS(HAIKU)            \
+     || OS(HURD)             \
+     || OS(LINUX)            \
++    || OS(MINIX)            \
+     || OS(NETBSD)           \
+     || OS(OPENBSD)          \
+     || defined(unix)        \
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/PlatformWPE.cmake b/Source/WTF/wtf/PlatformWPE.cmake
+--- a/Source/WTF/wtf/PlatformWPE.cmake	2026-10-09 18:43:04.668612200 +0200
++++ b/Source/WTF/wtf/PlatformWPE.cmake	2026-12-25 17:15:38.863771484 +0200
+@@ -20,7 +20,6 @@
+     glib/TimeZoneGLib.cpp
+     glib/URLGLib.cpp
+ 
+-    linux/CurrentProcessMemoryStatus.cpp
+     linux/HighPriorityThreads.cpp
+ 
+     posix/CPUTimePOSIX.cpp
+@@ -42,8 +41,16 @@
+         generic/MemoryFootprintGeneric.cpp
+         generic/MemoryPressureHandlerGeneric.cpp
+     )
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Minix")
++    # No interface for the memory use of a process.
++    list(APPEND WTF_SOURCES
++        generic/MemoryFootprintGeneric.cpp
++
++        unix/MemoryPressureHandlerUnix.cpp
++    )
+ else ()
+     list(APPEND WTF_SOURCES
++        linux/CurrentProcessMemoryStatus.cpp
+         linux/MemoryFootprintLinux.cpp
+ 
+         unix/MemoryPressureHandlerUnix.cpp
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/posix/CPUTimePOSIX.cpp b/Source/WTF/wtf/posix/CPUTimePOSIX.cpp
+--- a/Source/WTF/wtf/posix/CPUTimePOSIX.cpp	2026-10-09 18:43:04.767610500 +0200
++++ b/Source/WTF/wtf/posix/CPUTimePOSIX.cpp	2026-12-25 17:13:09.753134837 +0200
+@@ -46,10 +46,18 @@
+ 
+ Seconds CPUTime::forCurrentThread()
+ {
++#if !defined(CLOCK_THREAD_CPUTIME_ID)
++    // MINIX: no per-thread CPU clock; use the process' CPU time.
++    struct rusage resource { };
++    int ret = getrusage(RUSAGE_SELF, &resource);
++    RELEASE_ASSERT(!ret);
++    return timevalToSeconds(resource.ru_utime) + timevalToSeconds(resource.ru_stime);
++#else
+     struct timespec ts { };
+     int ret = clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+     RELEASE_ASSERT(!ret);
+     return Seconds(ts.tv_sec) + Seconds::fromNanoseconds(ts.tv_nsec);
++#endif
+ }
+ 
+ }
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp b/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp
+--- a/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp	2026-12-18 14:09:49.222566600 +0200
++++ b/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp	2026-12-25 17:13:09.753216147 +0200
+@@ -147,6 +147,10 @@
+         return 0;
+ 
+     return static_cast<size_t>(info.rss);
++#elif OS(MINIX)
++    // No per-process resident size interface; the generic footprint (0)
++    // keeps the memory pressure logic from acting on bogus numbers.
++    return memoryFootprint();
+ #else
+ #error "Missing a platform specific way of determining the memory usage"
+ #endif
