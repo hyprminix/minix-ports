@@ -1,6 +1,6 @@
-# WPE WebKit 2.44 (Phase 13.6): the WebKit engine for embedded/Wayland
-# use, driven by cog.  2.44 is the last release that paints with cairo
-# (2.46 moved to Skia).
+# WPE WebKit 2.54: the WebKit engine for embedded/Wayland use, driven by
+# cog through the libwpe API ("legacy API").  It paints with its own copy
+# of Skia (cairo until 2.44).
 #
 # JavaScriptCore runs on its portable interpreter (C_LOOP): no JIT, no
 # WebAssembly, no sampling profiler; system malloc instead of bmalloc/libpas.
@@ -8,7 +8,8 @@
 # WebCodecs, EME), WebGL/WebXR, gamepad (libmanette), accessibility (ATK +
 # at-spi), XSLT, WebDriver, woff2/avif/jxl/lcms, libbacktrace, journald,
 # documentation, introspection, the new WPE platform API (DRM/headless/
-# Wayland), the bubblewrap sandbox and the Qt API.  GBM/libdrm (DMA-BUF
+# Wayland), the bubblewrap sandbox and the Qt API, spell checking (enchant),
+# hyphenation, sysprof tracing and OpenType SVG fonts.  GBM/libdrm (DMA-BUF
 # sharing) are off: the browser draws through WPEBackend-fdo.  The jsc
 # shell is installed (libexec/wpe-webkit-2.0/jsc) for the JavaScriptCore gate.
 COMMENT="WebKit port for embedded and Wayland systems"
@@ -16,7 +17,7 @@ HOMEPAGE=https://wpewebkit.org/
 LICENSE="gnu-lgpl-v2.1 AND 2-clause-bsd"
 CATEGORIES=www
 DEPENDS=shared-mime-info
-VERSION=2.44.4
+VERSION=2.54.6
 URL=https://wpewebkit.org/releases/wpewebkit-$VERSION.tar.xz
 
 WEBKIT_OPTS="-DPORT=WPE -DCMAKE_BUILD_TYPE=Release \
@@ -32,9 +33,13 @@ WEBKIT_OPTS="-DPORT=WPE -DCMAKE_BUILD_TYPE=Release \
 	-DUSE_WOFF2=OFF -DUSE_AVIF=OFF -DUSE_JPEGXL=OFF -DUSE_LCMS=OFF \
 	-DUSE_LIBBACKTRACE=OFF -DENABLE_JOURNALD_LOG=OFF \
 	-DENABLE_DOCUMENTATION=OFF -DENABLE_INTROSPECTION=OFF \
+	-DENABLE_WPE_LEGACY_API=ON -DENABLE_WPE_PLATFORM=OFF \
 	-DENABLE_WPE_PLATFORM_DRM=OFF -DENABLE_WPE_PLATFORM_HEADLESS=OFF \
 	-DENABLE_WPE_PLATFORM_WAYLAND=OFF -DENABLE_WPE_QT_API=OFF \
 	-DENABLE_BUBBLEWRAP_SANDBOX=OFF -DUSE_GBM=OFF -DUSE_LIBDRM=OFF \
+	-DUSE_GSTREAMER=OFF -DENABLE_GPU_PROCESS=OFF -DENABLE_SPELLCHECK=OFF \
+	-DUSE_LIBHYPHEN=OFF -DUSE_FLITE=OFF -DUSE_SYSPROF_CAPTURE=OFF \
+	-DUSE_SKIA_OPENTYPE_SVG=OFF -DUSE_MIMALLOC=OFF \
 	-DENABLE_API_TESTS=OFF -DENABLE_LAYOUT_TESTS=OFF \
 	-DENABLE_MINIBROWSER=OFF -DENABLE_COG=OFF -DSHOULD_INSTALL_JS_SHELL=ON"
 
@@ -58,6 +63,12 @@ port_configure() {
 			$WEBKIT_OPTS
 	fi
 }
-# WebKit's biggest translation units need >1.5 GB each: limit the jobs.
-port_build() { ninja -C "$BUILD/obj" -j"${WEBKIT_JOBS:-16}"; }
+# WebKit's biggest translation units need 2.5 GB each, some 4 GB: one job per
+# 3 GB of memory that is available now (WEBKIT_JOBS overrides this).
+port_build() {
+	_j=$(awk '/^MemAvailable/ { print int($2 / 3145728) }' /proc/meminfo)
+	[ "$_j" -ge 1 ] || _j=1
+	[ "$_j" -le "$(nproc)" ] || _j=$(nproc)
+	ninja -C "$BUILD/obj" -j"${WEBKIT_JOBS:-$_j}"
+}
 port_install() { DESTDIR="$DESTDIR" ninja -C "$BUILD/obj" install; }

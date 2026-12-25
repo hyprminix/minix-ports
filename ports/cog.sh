@@ -7,6 +7,7 @@ LICENSE=mit
 CATEGORIES=www
 DEPENDS="glib-networking shared-mime-info"
 VERSION=0.18.4
+PKGREVISION=1
 URL=https://wpewebkit.org/releases/cog-$VERSION.tar.xz
 EXTRA_CFLAGS="-D_NETBSD_SOURCE"
 MESON_OPTS="-Dplatforms=headless,wayland -Dprograms=true -Dwpe_api=2.0 -Dmanpages=false -Ddocumentation=false -Dplugin_path=/usr/pkg/lib/cog/modules"

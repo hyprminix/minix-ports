@@ -383,9 +383,17 @@ NONET=1 ./test-git.sh       # local part only
   desk$ web https://example.com/      # or MOD+W in the session
 ```
 
-- WPE WebKit 2.44.4 (the last release that paints with cairo) and cog
-  0.18.4, a single-window browser shell, on its Wayland platform.  A modern
-  engine: current CSS, ES2023 JavaScript, Web Workers, https/HTTP2.
+- WPE WebKit 2.54.6 and cog 0.18.4, a single-window browser shell, on its
+  Wayland platform (libwpe, WebKit's "legacy API").  A modern engine:
+  current CSS and JavaScript, Web Workers, https/HTTP2.
+- It paints with its own copy of Skia, on MINIX with the CPU by default:
+  through Mesa's llvmpipe the same frames take 4 to 5 times as long
+  (`WEBKIT_SKIA_ENABLE_CPU_RENDERING=0` selects that).  Up to half of the
+  CPUs paint.  A 1920x1080 page that redraws 400 gradients in every frame
+  takes 90 ms per frame with 4 CPUs and 150-180 with one (2.44.4 with
+  cairo: 62 and 80); ordinary scrolling keeps up with the display.
+- The build runs one job per 3 GB of available memory (`WEBKIT_JOBS=N`
+  overrides it).
 - JavaScriptCore runs on its portable interpreter (C_LOOP): no JIT and no
   WebAssembly, so script-heavy sites are slow; system malloc instead of
   bmalloc/libpas.  No media (GStreamer), WebGL, accessibility, sandbox or
@@ -397,9 +405,9 @@ NONET=1 ./test-git.sh       # local part only
   itself, more select slots, select results for a thread whose stack
   another thread's fork made copy-on-write, epoll from several threads,
   and ld.elf_so's own error messages.
-- `patches/wpewebkit-2.44.4-minix.patch`: `OS(MINIX)` in WTF (a Unix
-  without `SA_SIGINFO`, per-thread CPU clocks, `mincore()` or resident
-  size), no Linux real-time threads or pid socket.  WebKit's own xdgmime
+- `patches/wpewebkit-2.54.6-minix.patch`: `OS(MINIX)` in WTF (a Unix
+  without per-thread CPU clocks, `mincore()` or resident size), no Linux
+  thread priorities, painting on the CPU.  WebKit's own xdgmime
   (and GLib's, in the glib patch) also look in `/usr/pkg/share`, where
   the `shared-mime-info` port puts the MIME database: without it local
   files are shown as text.
