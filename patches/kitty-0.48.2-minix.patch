@@ -1,4 +1,4 @@
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/glfw/backend_utils.c b/glfw/backend_utils.c
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/glfw/backend_utils.c b/glfw/backend_utils.c
 --- a/glfw/backend_utils.c	2026-07-30 13:34:27.000000000 +0200
 +++ b/glfw/backend_utils.c	2026-12-13 12:16:20.501415384 +0200
 @@ -164,6 +164,7 @@
@@ -42,7 +42,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/glfw/backend_utils.
      if (ret != 0)
      {
          close(fd);
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/glfw/glfw.py b/glfw/glfw.py
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/glfw/glfw.py b/glfw/glfw.py
 --- a/glfw/glfw.py	2026-07-30 13:34:27.000000000 +0200
 +++ b/glfw/glfw.py	2026-12-13 12:16:20.501649694 +0200
 @@ -10,7 +10,8 @@
@@ -79,7 +79,60 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/glfw/glfw.py b/glfw
          ans.wayland_scanner_code = 'private-code' if scanner_version >= (1, 14, 91) else 'code'
          ans.wayland_protocols = tuple(sinfo[module]['protocols'])
          for p in ans.wayland_protocols:
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/binary.h b/kitty/binary.h
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/go.mod b/go.mod
+--- a/go.mod	2026-07-30 13:34:27.000000000 +0200
++++ b/go.mod	2026-12-27 08:30:06.871391946 +0200
+@@ -14,7 +14,7 @@
+ 	github.com/google/go-cmp v0.7.0
+ 	github.com/google/uuid v1.6.0
+ 	github.com/hako/durafmt v0.0.0-20210608085754-5c1018a4e16b
+-	github.com/klauspost/compress v1.19.0
++	github.com/klauspost/compress v1.20.2
+ 	github.com/kovidgoyal/dbus v0.0.0-20250519011319-e811c41c0bc1
+ 	github.com/kovidgoyal/go-parallel v1.1.1
+ 	github.com/kovidgoyal/go-shm v1.0.0
+@@ -26,9 +26,9 @@
+ 	github.com/ulikunitz/xz v0.5.15
+ 	github.com/zeebo/xxh3 v1.1.0
+ 	golang.org/x/exp v0.0.0-20230801115018-d63ba01acd4b
+-	golang.org/x/image v0.44.0
++	golang.org/x/image v0.45.0
+ 	golang.org/x/sys v0.47.0
+-	golang.org/x/text v0.40.0
++	golang.org/x/text v0.41.0
+ 	howett.net/plist v1.0.1
+ )
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/go.sum b/go.sum
+--- a/go.sum	2026-07-30 13:34:27.000000000 +0200
++++ b/go.sum	2026-12-27 08:30:06.871391946 +0200
+@@ -32,6 +32,8 @@
+ github.com/jessevdk/go-flags v1.4.0/go.mod h1:4FA24M0QyGHXBuZZK/XkWh8h0e1EYbRYJSGM75WSRxI=
+ github.com/klauspost/compress v1.19.0 h1:sXLILfc9jV2QYWkzFOPWStmcUVH2RHEB1JCdY2oVvCQ=
+ github.com/klauspost/compress v1.19.0/go.mod h1:cwPg85FWrGar70rWktvGQj8/hthj3wpl0PGDogxkrSQ=
++github.com/klauspost/compress v1.20.2 h1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=
++github.com/klauspost/compress v1.20.2/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
+ github.com/klauspost/cpuid/v2 v2.2.10 h1:tBs3QSyvjDyFTq3uoc/9xFpCuOsJQFNPiAhYdw2skhE=
+ github.com/klauspost/cpuid/v2 v2.2.10/go.mod h1:hqwkgyIinND0mEev00jJYCxPNVRVXFQeu1XKlok6oO0=
+ github.com/kovidgoyal/dbus v0.0.0-20250519011319-e811c41c0bc1 h1:rMY/hWfcVzBm6BLX6YLA+gLJEpuXBed/VP6YEkXt8R4=
+@@ -78,12 +80,16 @@
+ golang.org/x/exp v0.0.0-20230801115018-d63ba01acd4b/go.mod h1:FXUEEKJgO7OQYeo8N01OfiKP8RXMtf6e8aTskBGqWdc=
+ golang.org/x/image v0.44.0 h1:+tDekMZED9+LrtB3G5xzRggpVh9CARjZqROla3R3R+I=
+ golang.org/x/image v0.44.0/go.mod h1:V8K3KE9KKKE+pLpQDOeN18w9oacNSvy1tDOirTu4xtY=
++golang.org/x/image v0.45.0 h1:FMb1nTbH5H9vF55SriQHgFw5GnNL9Jg6L25BwXKzhB0=
++golang.org/x/image v0.45.0/go.mod h1:n62x/7RqlwXDvGsSU4u6IUTUf6KghUZ9Bt7cG/T9Fx4=
+ golang.org/x/sys v0.0.0-20190916202348-b4ddaad3f8a3/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=
+ golang.org/x/sys v0.0.0-20201204225414-ed752295db88/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=
+ golang.org/x/sys v0.47.0 h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+ golang.org/x/sys v0.47.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
+ golang.org/x/text v0.40.0 h1:Ub2Z6/xjgF1WrYQz2nuITOEegKFtiIy+rieRJ5lHZKs=
+ golang.org/x/text v0.40.0/go.mod h1:hpnzDAfGV753zIKo+wk3u1bVKCGPbrnF7+7LBF/UHVY=
++golang.org/x/text v0.41.0 h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8=
++golang.org/x/text v0.41.0/go.mod h1:jvf1O8ajNzZqhSrQBPbutR/EB83Cc0CFrezNQIwbb5M=
+ gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
+ gopkg.in/yaml.v1 v1.0.0-20140924161607-9f9df34309c0/go.mod h1:WDnlLJ4WF5VGsH/HVa3CI79GS0ol3YnhVnKP89i0kNg=
+ gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/binary.h b/kitty/binary.h
 --- a/kitty/binary.h	2026-07-30 13:34:27.000000000 +0200
 +++ b/kitty/binary.h	2026-12-13 12:16:20.501877463 +0200
 @@ -8,6 +8,11 @@
@@ -99,7 +152,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/binary.h b/ki
      le32enc(p + 4, (uint32_t)(u >> 32));
  }
 +#endif /* __minix */
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/child-monitor.c b/kitty/child-monitor.c
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/child-monitor.c b/kitty/child-monitor.c
 --- a/kitty/child-monitor.c	2026-07-30 13:34:27.000000000 +0200
 +++ b/kitty/child-monitor.c	2026-12-13 12:16:20.502045863 +0200
 @@ -1041,6 +1041,10 @@
@@ -113,7 +166,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/child-monitor
  static PyObject*
  sig_queue(PyObject *self UNUSED, PyObject *args) {
      int pid, signal, value;
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/crypto.c b/kitty/crypto.c
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/crypto.c b/kitty/crypto.c
 --- a/kitty/crypto.c	2026-07-30 13:34:27.000000000 +0200
 +++ b/kitty/crypto.c	2026-12-13 12:16:20.502408323 +0200
 @@ -18,6 +18,11 @@
@@ -128,7 +181,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/crypto.c b/ki
  #ifdef LIBRESSL_VERSION_NUMBER
  /* from: https://github.com/libressl/portable/blob/master/include/compat/string.h#L63 */
  #define explicit_bzero libressl_explicit_bzero
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/disk-cache.c b/kitty/disk-cache.c
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/disk-cache.c b/kitty/disk-cache.c
 --- a/kitty/disk-cache.c	2026-07-30 13:34:27.000000000 +0200
 +++ b/kitty/disk-cache.c	2026-12-13 12:16:20.502536083 +0200
 @@ -48,7 +48,7 @@
@@ -140,7 +193,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/disk-cache.c 
      explicit_memset(cv->encryption_key, 0, sizeof(cv->encryption_key));
  #else
      explicit_bzero(cv->encryption_key, sizeof(cv->encryption_key));
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/keys.c b/kitty/keys.c
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/keys.c b/kitty/keys.c
 --- a/kitty/keys.c	2026-07-30 13:34:27.000000000 +0200
 +++ b/kitty/keys.c	2026-12-13 12:16:20.502696523 +0200
 @@ -195,7 +195,7 @@
@@ -152,7 +205,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/keys.c b/kitt
                  else { debug("0x%x ", encoded_key[ki]); }
              }
              debug("\n");
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/launcher/main.c b/kitty/launcher/main.c
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/launcher/main.c b/kitty/launcher/main.c
 --- a/kitty/launcher/main.c	2026-07-30 13:34:27.000000000 +0200
 +++ b/kitty/launcher/main.c	2026-12-13 12:16:20.502835643 +0200
 @@ -221,6 +221,23 @@
@@ -179,7 +232,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/launcher/main
  #elif defined(__OpenBSD__)
  static bool
  read_exe_path(char *exe, size_t buf_sz) {
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/threading.h b/kitty/threading.h
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/threading.h b/kitty/threading.h
 --- a/kitty/threading.h	2026-07-30 13:34:27.000000000 +0200
 +++ b/kitty/threading.h	2026-12-13 12:16:20.502946353 +0200
 @@ -17,6 +17,8 @@
@@ -200,7 +253,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/threading.h b
  #else
      ret = pthread_setname_np(pthread_self(), name);
  #endif
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/setup.py b/setup.py
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/setup.py b/setup.py
 --- a/setup.py	2026-07-30 13:34:27.000000000 +0200
 +++ b/setup.py	2026-12-13 14:36:41.645469145 +0200
 @@ -60,7 +60,9 @@
@@ -252,7 +305,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/setup.py b/setup.py
      go = go_cmd()
      if not go:
          raise SystemExit('The go tool was not found on this system. Install Go')
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/tools/tty/tty_bsd.go b/tools/tty/tty_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/tools/tty/tty_bsd.go b/tools/tty/tty_bsd.go
 --- a/tools/tty/tty_bsd.go	2026-07-30 13:34:27.000000000 +0200
 +++ b/tools/tty/tty_bsd.go	2026-12-13 14:36:41.646986945 +0200
 @@ -1,5 +1,5 @@

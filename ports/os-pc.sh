@@ -22,7 +22,7 @@ Version: 2.1.0
 Libs: -L${libdir} -lexpat
 Cflags: -I${includedir}
 PC
-	# The zlib port (1.3.1, /usr/pkg) installs its own zlib.pc: do not
+	# The zlib port (/usr/pkg) installs its own zlib.pc: do not
 	# replace it with the base one, whichever of the two is built first.
 	[ -e "$SYSROOT$PREFIX/lib/libz.so.1" ] && return 0
 	cat > "$_pc/zlib.pc" <<'PC'

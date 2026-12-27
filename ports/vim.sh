@@ -4,13 +4,14 @@
 # TERM=xterm-256color).  vim's configure runs test programs: when cross
 # compiling their answers are given as vim_cv_* cache variables (values as
 # for NetBSD).  --disable-xattr: <sys/xattr.h> is there (NetBSD headers) but
-# MINIX has no extended attribute calls.  It only builds in-tree: the source is copied to
-# build/vim/obj.
+# MINIX has no extended attribute calls.  --enable-channel and socketserver:
+# "vim --remote" and the SigUSR1 autocommand need them.  It only builds
+# in-tree: the source is copied to build/vim/obj.
 COMMENT="Vi IMproved, a highly configurable text editor"
 HOMEPAGE=https://www.vim.org/
 LICENSE=vim-license
 CATEGORIES=editors
-VERSION=9.1.2148
+VERSION=9.2.1600
 URL=https://github.com/vim/vim/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=vim-$VERSION.tar.gz
 
@@ -34,10 +35,10 @@ port_configure() {
 			LDFLAGS="-L$SYSROOT$PREFIX/lib -Wl,-rpath,$PREFIX/lib -Wl,-z,noexecstack" \
 			STRIP="$TARGET-strip" \
 			--with-features=huge --with-tlib=terminfo \
-			--enable-gui=no --without-x --disable-nls \
+			--enable-gui=no --without-x --disable-pixman --disable-nls \
 			--disable-gpm --disable-sysmouse --disable-selinux --disable-xattr \
 			--disable-canberra --disable-libsodium --disable-netbeans \
-			--disable-channel --disable-terminal \
+			--enable-channel --enable-socketserver --disable-terminal \
 			--disable-luainterp --disable-perlinterp \
 			--disable-pythoninterp --disable-python3interp \
 			--disable-rubyinterp --disable-tclinterp \

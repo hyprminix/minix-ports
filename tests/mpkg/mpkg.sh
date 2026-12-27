@@ -5,7 +5,8 @@
 # system's pkg_add, then mpkg update/search/info/install/list/upgrade/
 # remove/autoremove; a broken signature and a swapped package refused; a
 # full disk refused; no downloads left.  With a fourth argument the default
-# repository need not be there yet.
+# repository need not be there yet.  ZLIBV and GITV: the versions of the
+# zlib and git packages.
 B=$1 V=$2 MV=$3 UNPUBLISHED=$4
 PATH=/sbin:/usr/sbin:/bin:/usr/bin:/usr/pkg/sbin:/usr/pkg/bin; export PATH
 fails=0
@@ -52,7 +53,7 @@ mpkg update > /tmp/out 2>&1 && has "packages, signed by key b18989747edb566b" &&
     ok "update: $(grep signed /tmp/out)" || { bad "update:"; cat /tmp/out; }
 mpkg search terminal git > /tmp/out 2>&1 && has "lazygit-0.68.0" &&
     ok "search: $(cat /tmp/out)" || { bad "search:"; cat /tmp/out; }
-mpkg info lazygit > /tmp/out 2>&1 && has "Depends on:  git>=2.52.0" && has "Installed:   no" &&
+mpkg info lazygit > /tmp/out 2>&1 && has "Depends on:  git>=$GITV" && has "Installed:   no" &&
     ok "info lazygit" || { bad "info:"; cat /tmp/out; }
 
 # A repository whose signature does not match: refused, nothing kept.
@@ -86,7 +87,7 @@ rm -f /usr/fill
 # index, not the packages.
 mkdir -p /tmp/idx
 for f in pkg_summary.gz pkg_summary.gz.sig; do ftp -V -o /tmp/idx/$f $B/good/$f > /dev/null 2>&1; done
-ftp -V -o /usr/pkg/var/cache/mpkg/zlib-1.3.1.tgz $B/good/zlib-1.3.1.tgz > /dev/null 2>&1
+ftp -V -o /usr/pkg/var/cache/mpkg/zlib-$ZLIBV.tgz $B/good/zlib-$ZLIBV.tgz > /dev/null 2>&1
 MPKG_REPO=/tmp/idx mpkg -y install zlib > /tmp/out 2>&1 && pkg_info -qe zlib && [ "$(cached)" = 0 ] &&
     ok "an earlier download is used" || { bad "earlier download:"; cat /tmp/out; }
 mpkg -y remove zlib > /dev/null 2>&1
@@ -98,16 +99,16 @@ for p in lazygit git openssl zlib gcc-runtime; do
 done
 lazygit --version | grep -q "version=0.68.0" && ok "lazygit runs" || bad "lazygit does not run"
 mpkg list > /tmp/out 2>&1
-has '^\*git-2.52.0' && has '^ lazygit-0.68.0' && has "^ mpkg-$MV" &&
+has "^\*git-$GITV" && has '^ lazygit-0.68.0' && has "^ mpkg-$MV" &&
     ok "list: dependencies marked" || { bad "list:"; cat /tmp/out; }
 mpkg -y install lazygit > /tmp/out 2>&1 && has "is installed" && ok "install again: already installed" ||
     { bad "install again:"; cat /tmp/out; }
 
-# Upgrade: the next repository has zlib-1.3.1nb1.
+# Upgrade: the next repository has zlib-${ZLIBV}nb1.
 MPKG_REPO=$B/next mpkg -y upgrade > /tmp/out 2>&1 && ok "upgrade" || { bad "upgrade:"; cat /tmp/out; }
 grep "^  " /tmp/out
 [ "$(cached)" = 0 ] && ok "no downloads left after install and upgrade" || bad "$(cached) downloads left"
-[ "$(pkg_info -e zlib)" = zlib-1.3.1nb1 ] && ok "zlib is now $(pkg_info -e zlib)" || bad "zlib: $(pkg_info -e zlib)"
+[ "$(pkg_info -e zlib)" = zlib-${ZLIBV}nb1 ] && ok "zlib is now $(pkg_info -e zlib)" || bad "zlib: $(pkg_info -e zlib)"
 rm -rf /tmp/r && mkdir /tmp/r && cd /tmp/r && git init -q && echo x > x && git add x &&
     git -c user.name=t -c user.email=t@t commit -qm x && ok "git works after the upgrade" || bad "git after upgrade"
 cd /

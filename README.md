@@ -322,20 +322,20 @@ NONET=1 ./test-git.sh       # local part only
 ./test-vim.sh               # gate: scripted edits + vim typed into in foot
 ```
 
-- `vim` 9.1.2148: huge feature set, terminal only (base libterminfo; foot
+- `vim` 9.2.1600: huge feature set, terminal only (base libterminfo; foot
   runs it with `TERM=xterm-256color`), Wayland clipboard support, no
   scripting-language interfaces.  The base system's `vi` (nvi) stays
   `/usr/bin/vi`; this one is `/usr/pkg/bin/vim` (`view`, `vimdiff`, `xxd`).
   The gate needs a MINIX libc with the eventfd/epoll_pwait fixes of
   2026-11-14 (minix repo, docs/UPDATING): without them foot does not
   close when the program in it exits.
-- `zlib` 1.3.1 and `openssl` 3.5.10 are installed in `/usr/pkg` next to the
-  base system's (zlib 1.2.3, OpenSSL 3.5.10 without DTLS, QUIC and engines); ports find
+- `zlib` 1.4 and `openssl` 3.5.10 are installed in `/usr/pkg` next to the
+  base system's (zlib 1.4, OpenSSL 3.5.10 without DTLS, QUIC and engines); ports find
   them first through the `-I`/`-L` order and the `/usr/pkg/lib` RPATH.
-- `curl` 8.17.0: static libcurl, OpenSSL TLS, Mozilla's CA bundle in
+- `curl` 8.24.0: static libcurl, OpenSSL TLS, Mozilla's CA bundle in
   `/usr/pkg/etc/ssl/cert.pem` (fetched from curl.se at build time, kept in
   `src/cacert.pem`; delete that file to refresh it).
-- `git` 2.52.0: https remotes through libcurl; no ssh in the MINIX base
+- `git` 2.98.0: https remotes through libcurl; no ssh in the MINIX base
   system, so no `ssh://` remotes yet.  Built without threads, mmap, iconv,
   perl, python, Tcl/Tk and gettext (see `ports/git.sh`).  Needs a MINIX
   libc with `getpgid()` (minix repo, docs/UPDATING 20261114).

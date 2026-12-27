@@ -15,7 +15,7 @@ COMMENT="Fast distributed version control system"
 HOMEPAGE=https://git-scm.com/
 LICENSE=gnu-gpl-v2
 CATEGORIES=devel
-VERSION=2.52.0
+VERSION=2.98.0
 URL=https://www.kernel.org/pub/software/scm/git/git-$VERSION.tar.xz
 
 case "$ARCH" in

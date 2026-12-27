@@ -8,7 +8,7 @@ COMMENT="Command line tool and library for transferring data with URLs"
 HOMEPAGE=https://curl.se/
 LICENSE=mit
 CATEGORIES="net www"
-VERSION=8.17.0
+VERSION=8.24.0
 URL=https://curl.se/download/curl-$VERSION.tar.xz
 
 port_configure() {
@@ -17,8 +17,7 @@ port_configure() {
 		--without-ca-path --enable-threaded-resolver \
 		--disable-docs --disable-manual --disable-ldap --disable-ldaps \
 		--without-libpsl --without-brotli --without-zstd \
-		--without-nghttp2 --without-libidn2 --without-librtmp \
-		--without-libssh2 --disable-ntlm
+		--without-nghttp2 --without-libidn2 --without-libssh2
 	# static only: undo fix_libtool's "MINIX has shared libraries"
 	sed -i 's/^build_libtool_libs=yes$/build_libtool_libs=no/' \
 	    "$BUILD/obj/libtool"
