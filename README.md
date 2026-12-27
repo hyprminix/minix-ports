@@ -722,6 +722,11 @@ pkg/publish.py            # publish (gh, logged in)
   database in `/usr/pkg/var/db/pkg`.  `+BUILD_INFO` says `OPSYS=Minix`,
   `MACHINE_ARCH=x86_64`, `OS_VERSION=` the tree's `OS_RELEASE`.  ELF files
   are stripped; static libraries and headers stay (native builds).
+- No paths of the build computer: mkpkgs.py replaces the directory that
+  contains the checkouts by `/usr/src` while packing (in ELF files,
+  archives and compiled Python with slashes added, so that the length
+  stays the same) and drops the cross build's `--sysroot` from text files
+  such as `curl-config`.  A package in which one is left is not made.
 - Dependencies: every ELF file's `DT_NEEDED`, mapped to the package that
   ships the library (base system libraries need none), plus the recipe's
   `DEPENDS=` for what ELF does not show (programs run, data, fonts).

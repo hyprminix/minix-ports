@@ -14,6 +14,12 @@ A package is a gzipped tar: +CONTENTS (the packing list), +COMMENT,
 +DESC, +BUILD_INFO, +SIZE_PKG, +SIZE_ALL, then the files under /usr/pkg
 in packing-list order.  ELF files are stripped (--strip-unneeded).
 
+No paths of the build computer: neutral() below replaces the directory
+that contains minix-ports, which compilers and configure scripts put into
+their output (__FILE__, build options, unused parts of an RPATH), while
+packing; the stages keep it.  A package in which such a path remains is
+not made.
+
 Metadata comes from the recipe (ports/<port>.sh, sourced in sh): VERSION,
 and optionally PKGVERSION (when VERSION is not a pkgsrc version, e.g. a
 commit), PKGREVISION, COMMENT, HOMEPAGE, LICENSE, CATEGORIES and DEPENDS
@@ -39,12 +45,14 @@ import hashlib
 import io
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
 import time
+import zlib
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREFIX = "usr/pkg"
@@ -156,6 +164,43 @@ def recipe_meta(port, arch):
         print("mkpkgs: warning: %s: no %s" % (port, ", ".join(missing)),
               file=sys.stderr)
     return meta
+
+
+# The directory of the checkouts, and what packages have instead: a path
+# of the same length (more slashes name the same file), so that nothing
+# moves in ELF files, archives and compiled Python files.
+SRCROOT = os.path.dirname(HERE).encode()
+NEUTRAL = b"/usr/src".ljust(len(SRCROOT), b"/")
+if len(NEUTRAL) != len(SRCROOT):
+    NEUTRAL = b"/" * len(SRCROOT)
+# Not to be left in a package: a home directory names a person.
+PRIVATE = [SRCROOT] + re.findall(rb"^/home/[^/]+", SRCROOT)
+
+
+def neutral(rel, data, sysroot):
+    """The contents of the package file REL without the build computer's
+    paths."""
+    if SRCROOT not in data:
+        return data
+    # Text (curl-config, *.pc, makefiles): the sysroot of the cross build
+    # is / on MINIX.  Not in Python modules: their compiled files record
+    # the source's size.
+    if b"\0" not in data and not rel.endswith(".py"):
+        root = re.escape(sysroot.encode())
+        data = re.sub(rb" ?--sysroot=" + root + rb"(?![\w./-])", b"", data)
+        data = re.sub(root + rb"(?=/)", b"", data)
+        return data.replace(SRCROOT, NEUTRAL.rstrip(b"/"))
+    return data.replace(SRCROOT, NEUTRAL)
+
+
+def private(data):
+    """Is a path of the build computer in DATA (gzipped or not)?"""
+    if data[:2] == b"\x1f\x8b":
+        try:
+            data += gzip.decompress(data)
+        except (OSError, EOFError, zlib.error):
+            pass
+    return any(p in data for p in PRIVATE)
 
 
 def reflow(text, width=72):
@@ -312,16 +357,20 @@ def make_scripts(port):
     return out
 
 
-def make_package(port, index, baselibs, tools, out, osrel, machine_arch):
+def make_package(port, index, baselibs, tools, out, osrel, machine_arch,
+                 sysroot):
     readelf, strip = tools
     tmp = tempfile.mkdtemp(prefix="mkpkgs-")
     deps, unresolved, entries, size = {}, set(), [], 0
     inodes = {}
+    leaks = []
     for rel in port.files:
         full = port.path(rel)
         st = os.lstat(full)
         if stat.S_ISLNK(st.st_mode):
             entries.append((rel, "link", os.readlink(full), st))
+            if private(os.fsencode(os.readlink(full))):
+                leaks.append(rel)
             continue
         key = (st.st_dev, st.st_ino)
         if st.st_nlink > 1 and key in inodes:
@@ -344,8 +393,23 @@ def make_package(port, index, baselibs, tools, out, osrel, machine_arch):
                                 full], capture_output=True)
             if r.returncode != 0:
                 src = full
+        with open(src, "rb") as f:
+            old = f.read()
+        new = neutral(rel, old, sysroot)
+        if new != old:
+            src = os.path.join(tmp, "%d" % len(entries))
+            with open(src, "wb") as f:
+                f.write(new)
+        if private(new):
+            leaks.append(rel)
         entries.append((rel, "file", src, st))
         size += os.path.getsize(src)
+
+    if leaks:
+        shutil.rmtree(tmp)
+        print("mkpkgs: %s: paths of the build computer in %s"
+              % (port.name, " ".join(leaks[:5])), file=sys.stderr)
+        return None
 
     for d in port.meta["DEPENDS"].split():
         name = re.split(r"[<>=]|-\[", d)[0]
@@ -478,6 +542,7 @@ def summary_entry(path):
 
 def write_summary(out):
     alldir = os.path.join(out, "All")
+    os.makedirs(alldir, exist_ok=True)
     names = sorted(n for n in os.listdir(alldir) if n.endswith(".tgz"))
     text = "\n".join(summary_entry(os.path.join(alldir, n)) for n in names)
     for ext, opener in ((".gz", lambda p: gzip.GzipFile(p, "wb", mtime=0)),
@@ -539,7 +604,11 @@ def main():
             bad += 1
             continue
         r = make_package(port, index, baselibs, tools, out, osrel,
-                         machine_arch)
+                         machine_arch,
+                         os.path.join(HERE, "sysroot-" + a.arch))
+        if r is None:
+            bad += 1
+            continue
         print("%-40s %s" % (port.pkgname, " ".join(r["pkgdeps"])))
     count = write_summary(out)
     print("mkpkgs: %d packages in %s/All%s" % (
