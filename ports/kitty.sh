@@ -28,7 +28,9 @@ LICENSE=gnu-gpl-v3
 CATEGORIES=wayland
 VERSION=0.48.2
 # nb1: kitten built with go-1.27.5nb1 (its runtime no longer hangs on SMP).
-PKGREVISION=1
+# nb2: kitten with klauspost/compress 1.20.2, x/text 0.41.0 and x/image
+# 0.45.0 (damaged input; "govulncheck -mode binary" finds such modules).
+PKGREVISION=2
 URL=https://github.com/kovidgoyal/kitty/releases/download/v$VERSION/kitty-$VERSION.tar.xz
 NF_VERSION=3.5.1
 PYV=3.14

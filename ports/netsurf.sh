@@ -5,6 +5,8 @@ HOMEPAGE=https://www.netsurf-browser.org/
 LICENSE=gnu-gpl-v2
 CATEGORIES=www
 VERSION=3.11
+# nb1: libcurl 8.24.0 (linked in).
+PKGREVISION=1
 URL=https://download.netsurf-browser.org/netsurf/releases/source-full/netsurf-all-$VERSION.tar.gz
 SRCNAME=netsurf-all-$VERSION
 TARBALL=netsurf-all-$VERSION.tar.gz

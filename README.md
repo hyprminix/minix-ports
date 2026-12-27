@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.4);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.5);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -322,20 +322,20 @@ NONET=1 ./test-git.sh       # local part only
 ./test-vim.sh               # gate: scripted edits + vim typed into in foot
 ```
 
-- `vim` 9.1.2148: huge feature set, terminal only (base libterminfo; foot
+- `vim` 9.2.1600: huge feature set, terminal only (base libterminfo; foot
   runs it with `TERM=xterm-256color`), Wayland clipboard support, no
   scripting-language interfaces.  The base system's `vi` (nvi) stays
   `/usr/bin/vi`; this one is `/usr/pkg/bin/vim` (`view`, `vimdiff`, `xxd`).
   The gate needs a MINIX libc with the eventfd/epoll_pwait fixes of
   2026-11-14 (minix repo, docs/UPDATING): without them foot does not
   close when the program in it exits.
-- `zlib` 1.3.1 and `openssl` 3.5.10 are installed in `/usr/pkg` next to the
-  base system's (zlib 1.2.3, OpenSSL 3.5.10 without DTLS, QUIC and engines); ports find
+- `zlib` 1.4 and `openssl` 3.5.10 are installed in `/usr/pkg` next to the
+  base system's (zlib 1.4, OpenSSL 3.5.10 without DTLS, QUIC and engines); ports find
   them first through the `-I`/`-L` order and the `/usr/pkg/lib` RPATH.
-- `curl` 8.17.0: static libcurl, OpenSSL TLS, Mozilla's CA bundle in
+- `curl` 8.24.0: static libcurl, OpenSSL TLS, Mozilla's CA bundle in
   `/usr/pkg/etc/ssl/cert.pem` (fetched from curl.se at build time, kept in
   `src/cacert.pem`; delete that file to refresh it).
-- `git` 2.52.0: https remotes through libcurl; no ssh in the MINIX base
+- `git` 2.98.0: https remotes through libcurl; no ssh in the MINIX base
   system, so no `ssh://` remotes yet.  Built without threads, mmap, iconv,
   perl, python, Tcl/Tk and gettext (see `ports/git.sh`).  Needs a MINIX
   libc with `getpgid()` (minix repo, docs/UPDATING 20261114).
@@ -764,7 +764,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.4-amd64/mpkg-0.3.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.5-amd64/mpkg-0.3.0.tgz
 mpkg update | search WORD... | info PKG... | list
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 ```
