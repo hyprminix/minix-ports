@@ -36,6 +36,7 @@ ARCH=${ARCH:-amd64}
 BINUTILS_ARCH_PATCH=
 GCC_ARCH_PATCH=
 TARGET_LIBRARY_FLAGS=
+GCC_ARCH_OPTS=
 case "$ARCH" in
     i386)
         TARGET=i586-elf32-minix
@@ -54,6 +55,7 @@ case "$ARCH" in
         # libstdc++ is normally linked statically, including into shared
         # objects such as Mesa's DRI megadriver.  x86_64 requires PIC there.
         TARGET_LIBRARY_FLAGS="CFLAGS_FOR_TARGET=-fPIC CXXFLAGS_FOR_TARGET=-fPIC"
+        GCC_ARCH_OPTS="--enable-default-pie --enable-default-ssp"
         ;;
     *)  echo "build-toolchain: ERROR: unsupported ARCH=$ARCH" >&2; exit 1 ;;
 esac
@@ -129,6 +131,9 @@ build_gcc() {
         "$PATCHES/gcc-$GCC_VER-minix.patch" "$GCC_ARCH_PATCH"
     b="$BUILD/gcc"
     mkdir -p "$b"
+    # MINIX's libc has the stack protector's functions (no libssp needed);
+    # gcc's configure, which make runs, only knows this of some systems.
+    export gcc_cv_libc_provides_ssp=yes
     if [ ! -f "$b/.configured" ]; then
         log "configuring gcc"
         # --enable-__cxa_atexit (as for NetBSD): C++ static destructors
@@ -145,11 +150,14 @@ build_gcc() {
         # std::thread/mutex/condition_variable and emutls keeps one value
         # per thread.  Threads count as active when pthread_create is
         # linked (gthr-posix.h patch).  TLS stays emulated (--disable-tls).
+        # amd64: --enable-default-pie (programs at random addresses) and
+        # --enable-default-ssp (-fstack-protector-strong; the functions
+        # are in MINIX's libc).
         # Host gcc >= 15 defaults to a C++ std where u8"" is char8_t and
         # 'register' is an error; gcc-13-era host code (notably libcody)
         # needs the C++17 dialect.
         (cd "$b" && CXX="g++ -std=c++17" env $TARGET_LIBRARY_FLAGS \
-            "$SRC/gcc-$GCC_VER/configure" \
+            "$SRC/gcc-$GCC_VER/configure" $GCC_ARCH_OPTS \
             --target="$TARGET" --prefix="$TC" \
             --with-sysroot="$SYSROOT" \
             --with-native-system-header-dir=/usr/include \

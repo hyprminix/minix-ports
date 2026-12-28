@@ -30,7 +30,7 @@
   },
   "no-default-libraries": false,
   "os": "minix",
-  "position-independent-executables": false,
+  "position-independent-executables": true,
   "pre-link-args": {
     "gnu-cc": [
       "-static-libgcc"

@@ -1,4 +1,4 @@
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/archive/tar/stat_actime1.go b/src/archive/tar/stat_actime1.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/archive/tar/stat_actime1.go b/src/archive/tar/stat_actime1.go
 --- a/src/archive/tar/stat_actime1.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/archive/tar/stat_actime1.go	2026-12-13 12:06:15.202818698 +0000
 @@ -2,7 +2,7 @@
@@ -10,7 +10,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/archive/tar/sta
  
  package tar
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/compile/internal/base/mapfile_mmap.go b/src/cmd/compile/internal/base/mapfile_mmap.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/compile/internal/base/mapfile_mmap.go b/src/cmd/compile/internal/base/mapfile_mmap.go
 --- a/src/cmd/compile/internal/base/mapfile_mmap.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/compile/internal/base/mapfile_mmap.go	2026-12-13 12:34:27.982442923 +0000
 @@ -2,7 +2,7 @@
@@ -22,7 +22,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/compile/int
  
  package base
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/compile/internal/base/mapfile_read.go b/src/cmd/compile/internal/base/mapfile_read.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/compile/internal/base/mapfile_read.go b/src/cmd/compile/internal/base/mapfile_read.go
 --- a/src/cmd/compile/internal/base/mapfile_read.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/compile/internal/base/mapfile_read.go	2026-12-13 12:34:27.982527283 +0000
 @@ -2,7 +2,10 @@
@@ -37,7 +37,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/compile/int
  
  package base
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/dist/build.go b/src/cmd/dist/build.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/dist/build.go b/src/cmd/dist/build.go
 --- a/src/cmd/dist/build.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/dist/build.go	2026-12-13 11:56:37.632025217 +0000
 @@ -95,6 +95,7 @@
@@ -64,9 +64,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/dist/build.
  	"openbsd/386":     true,
  	"openbsd/amd64":   true,
  	"openbsd/arm":     true,
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/dist/test.go b/src/cmd/dist/test.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/dist/test.go b/src/cmd/dist/test.go
 --- a/src/cmd/dist/test.go	2026-12-04 21:51:27.000000000 +0000
-+++ b/src/cmd/dist/test.go	2026-12-13 11:58:40.902504694 +0000
++++ b/src/cmd/dist/test.go	2026-12-28 15:05:35.532859595 +0000
 @@ -1761,6 +1761,7 @@
  	case goarch == "wasm",
  		goos == "windows" && goarch == "386",
@@ -75,7 +75,15 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/dist/test.g
  		goos == "aix":
  		return false
  	}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go b/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
+@@ -1829,6 +1830,7 @@
+ 			"darwin/amd64", "darwin/arm64",
+ 			"ios/amd64", "ios/arm64",
+ 			"aix/ppc64",
++			"minix/amd64",
+ 			"openbsd/arm64",
+ 			"windows/386", "windows/amd64", "windows/arm64":
+ 			return true
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go b/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
 --- a/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go	2026-12-13 12:26:32.002847702 +0000
 @@ -2,7 +2,7 @@
@@ -87,7 +95,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal
  
  package filelock
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal/mmap/mmap_other.go b/src/cmd/go/internal/mmap/mmap_other.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal/mmap/mmap_other.go b/src/cmd/go/internal/mmap/mmap_other.go
 --- a/src/cmd/go/internal/mmap/mmap_other.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/go/internal/mmap/mmap_other.go	2026-12-13 12:34:27.982681513 +0000
 @@ -2,7 +2,10 @@
@@ -102,7 +110,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal
  
  package mmap
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal/mmap/mmap_unix.go b/src/cmd/go/internal/mmap/mmap_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal/mmap/mmap_unix.go b/src/cmd/go/internal/mmap/mmap_unix.go
 --- a/src/cmd/go/internal/mmap/mmap_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/go/internal/mmap/mmap_unix.go	2026-12-13 12:34:27.982655643 +0000
 @@ -2,7 +2,7 @@
@@ -114,7 +122,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/go/internal
  
  package mmap
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/bio/buf_mmap.go b/src/cmd/internal/bio/buf_mmap.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/bio/buf_mmap.go b/src/cmd/internal/bio/buf_mmap.go
 --- a/src/cmd/internal/bio/buf_mmap.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/internal/bio/buf_mmap.go	2026-12-13 12:34:27.982574353 +0000
 @@ -2,7 +2,7 @@
@@ -126,7 +134,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/bi
  
  package bio
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/bio/buf_nommap.go b/src/cmd/internal/bio/buf_nommap.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/bio/buf_nommap.go b/src/cmd/internal/bio/buf_nommap.go
 --- a/src/cmd/internal/bio/buf_nommap.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/internal/bio/buf_nommap.go	2026-12-13 12:34:27.982616433 +0000
 @@ -2,7 +2,10 @@
@@ -141,9 +149,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/bi
  
  package bio
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/obj/x86/asm6.go b/src/cmd/internal/obj/x86/asm6.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/obj/x86/asm6.go b/src/cmd/internal/obj/x86/asm6.go
 --- a/src/cmd/internal/obj/x86/asm6.go	2026-12-04 21:51:27.000000000 +0000
-+++ b/src/cmd/internal/obj/x86/asm6.go	2026-12-13 11:57:14.300011773 +0000
++++ b/src/cmd/internal/obj/x86/asm6.go	2026-12-28 15:18:48.615054131 +0000
 @@ -2561,6 +2561,7 @@
  
  			case objabi.Hdragonfly,
@@ -152,7 +160,18 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/ob
  				objabi.Hnetbsd,
  				objabi.Hopenbsd,
  				objabi.Hsolaris:
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/objabi/head.go b/src/cmd/internal/objabi/head.go
+@@ -3554,7 +3555,9 @@
+ 			log.Fatalf("reloc")
+ 		}
+ 
+-		if !ctxt.Flag_shared || isAndroid || ctxt.Headtype == objabi.Hdarwin {
++		// On MINIX, -shared code goes only into position independent
++		// programs, whose TLS offset is known at link time too.
++		if !ctxt.Flag_shared || isAndroid || ctxt.Headtype == objabi.Hdarwin || ctxt.Headtype == objabi.Hminix {
+ 			r.Type = objabi.R_TLS_LE
+ 			r.Siz = 4
+ 			r.Off = -1 // caller must fill in
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/objabi/head.go b/src/cmd/internal/objabi/head.go
 --- a/src/cmd/internal/objabi/head.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/internal/objabi/head.go	2026-12-13 11:57:14.299720743 +0000
 @@ -49,6 +49,7 @@
@@ -181,7 +200,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/ob
  	case Hnetbsd:
  		return "netbsd"
  	case Hopenbsd:
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/objabi/stack.go b/src/cmd/internal/objabi/stack.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/objabi/stack.go b/src/cmd/internal/objabi/stack.go
 --- a/src/cmd/internal/objabi/stack.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/internal/objabi/stack.go	2026-12-13 11:57:24.797775600 +0000
 @@ -20,8 +20,8 @@
@@ -195,7 +214,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/internal/ob
  		n += 1
  	}
  	// The race build also needs more stack.
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/amd64/obj.go b/src/cmd/link/internal/amd64/obj.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/amd64/obj.go b/src/cmd/link/internal/amd64/obj.go
 --- a/src/cmd/link/internal/amd64/obj.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/link/internal/amd64/obj.go	2026-12-13 11:57:14.300595182 +0000
 @@ -66,6 +66,7 @@
@@ -214,7 +233,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/intern
  		objabi.Hnetbsd,    /* netbsd */
  		objabi.Hopenbsd,   /* openbsd */
  		objabi.Hdragonfly, /* dragonfly */
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/asmb.go b/src/cmd/link/internal/ld/asmb.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/asmb.go b/src/cmd/link/internal/ld/asmb.go
 --- a/src/cmd/link/internal/ld/asmb.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/link/internal/ld/asmb.go	2026-12-13 11:57:14.307709368 +0000
 @@ -109,6 +109,7 @@
@@ -225,7 +244,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/intern
  		objabi.Hnetbsd,
  		objabi.Hopenbsd,
  		objabi.Hsolaris:
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/data.go b/src/cmd/link/internal/ld/data.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/data.go b/src/cmd/link/internal/ld/data.go
 --- a/src/cmd/link/internal/ld/data.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/link/internal/ld/data.go	2026-12-13 12:08:57.936227209 +0000
 @@ -252,7 +252,7 @@
@@ -250,9 +269,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/intern
  		segro = &Segrodata
  	} else if ctxt.HeadType == objabi.Hwindows {
  		segro = &Segrodata
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/elf.go b/src/cmd/link/internal/ld/elf.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/elf.go b/src/cmd/link/internal/ld/elf.go
 --- a/src/cmd/link/internal/ld/elf.go	2026-12-04 21:51:27.000000000 +0000
-+++ b/src/cmd/link/internal/ld/elf.go	2026-12-13 11:57:14.307390238 +0000
++++ b/src/cmd/link/internal/ld/elf.go	2026-12-28 15:05:22.866575963 +0000
 @@ -150,6 +150,7 @@
  	Freebsddynld   string
  	Netbsddynld    string
@@ -271,7 +290,35 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/intern
  			case objabi.Hdragonfly:
  				interpreter = thearch.ELF.Dragonflydynld
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/sym.go b/src/cmd/link/internal/ld/sym.go
+@@ -1909,11 +1913,24 @@
+ 	if len(Segrodata.Sections) > 0 {
+ 		elfphload(&Segrodata)
+ 	}
+-	if len(Segrelrodata.Sections) > 0 {
+-		elfphload(&Segrelrodata)
++	if len(Segrelrodata.Sections) > 0 && ctxt.HeadType == objabi.Hminix {
++		// MINIX's ld.elf_so maps exactly two PT_LOAD segments: one for
++		// the relro data and the data, which follow each other in the
++		// file as in memory.
++		ph := elfphload(&Segrelrodata)
++		if Segdata.Vaddr-Segrelrodata.Vaddr != Segdata.Fileoff-Segrelrodata.Fileoff {
++			Exitf("relro data and data are not adjacent")
++		}
++		ph.Memsz = Segdata.Vaddr + Segdata.Length - Segrelrodata.Vaddr
++		ph.Filesz = Segdata.Fileoff + Segdata.Filelen - Segrelrodata.Fileoff
+ 		elfphrelro(&Segrelrodata)
++	} else {
++		if len(Segrelrodata.Sections) > 0 {
++			elfphload(&Segrelrodata)
++			elfphrelro(&Segrelrodata)
++		}
++		elfphload(&Segdata)
+ 	}
+-	elfphload(&Segdata)
+ 
+ 	// Dynamic linking sections
+ 	if !*FlagD {
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/sym.go b/src/cmd/link/internal/ld/sym.go
 --- a/src/cmd/link/internal/ld/sym.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/link/internal/ld/sym.go	2026-12-13 11:57:14.307852888 +0000
 @@ -80,6 +80,7 @@
@@ -282,7 +329,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/intern
  		objabi.Hnetbsd,
  		objabi.Hopenbsd,
  		objabi.Hdragonfly,
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/target.go b/src/cmd/link/internal/ld/target.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/internal/ld/target.go b/src/cmd/link/internal/ld/target.go
 --- a/src/cmd/link/internal/ld/target.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/link/internal/ld/target.go	2026-12-13 11:57:14.307824968 +0000
 @@ -176,6 +176,11 @@
@@ -306,7 +353,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/link/intern
  		// platforms where we use libc for syscalls.
  		return true
  	}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/aliases.go b/src/cmd/vendor/golang.org/x/sys/unix/aliases.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/aliases.go b/src/cmd/vendor/golang.org/x/sys/unix/aliases.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/aliases.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/aliases.go	2026-12-13 12:26:41.717088496 +0000
 @@ -2,7 +2,7 @@
@@ -318,7 +365,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s b/src/cmd/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s b/src/cmd/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s
 --- a/src/cmd/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-13 12:26:41.770545457 +0000
 @@ -2,7 +2,7 @@
@@ -330,7 +377,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  #include "textflag.h"
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/auxv.go b/src/cmd/vendor/golang.org/x/sys/unix/auxv.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/auxv.go b/src/cmd/vendor/golang.org/x/sys/unix/auxv.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/auxv.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/auxv.go	2026-12-13 12:26:41.720114406 +0000
 @@ -2,7 +2,7 @@
@@ -342,7 +389,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/auxv_unsupported.go b/src/cmd/vendor/golang.org/x/sys/unix/auxv_unsupported.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/auxv_unsupported.go b/src/cmd/vendor/golang.org/x/sys/unix/auxv_unsupported.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-13 12:26:41.724247650 +0000
 @@ -2,7 +2,7 @@
@@ -354,7 +401,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/constants.go b/src/cmd/vendor/golang.org/x/sys/unix/constants.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/constants.go b/src/cmd/vendor/golang.org/x/sys/unix/constants.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/constants.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/constants.go	2026-12-13 12:26:41.727443672 +0000
 @@ -2,7 +2,7 @@
@@ -366,7 +413,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/dirent.go b/src/cmd/vendor/golang.org/x/sys/unix/dirent.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/dirent.go b/src/cmd/vendor/golang.org/x/sys/unix/dirent.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/dirent.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/dirent.go	2026-12-13 12:26:41.730227033 +0000
 @@ -2,7 +2,7 @@
@@ -378,7 +425,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/env_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/env_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/env_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/env_unix.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/env_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/env_unix.go	2026-12-13 12:26:41.733056325 +0000
 @@ -2,7 +2,7 @@
@@ -390,7 +437,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  // Unix environment variables.
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/fdset.go b/src/cmd/vendor/golang.org/x/sys/unix/fdset.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/fdset.go b/src/cmd/vendor/golang.org/x/sys/unix/fdset.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/fdset.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/fdset.go	2026-12-13 12:26:41.735617536 +0000
 @@ -2,7 +2,7 @@
@@ -402,7 +449,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/ioctl_unsigned.go b/src/cmd/vendor/golang.org/x/sys/unix/ioctl_unsigned.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/ioctl_unsigned.go b/src/cmd/vendor/golang.org/x/sys/unix/ioctl_unsigned.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-13 12:26:41.738220438 +0000
 @@ -2,7 +2,7 @@
@@ -414,7 +461,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/mmap_nomremap.go b/src/cmd/vendor/golang.org/x/sys/unix/mmap_nomremap.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/mmap_nomremap.go b/src/cmd/vendor/golang.org/x/sys/unix/mmap_nomremap.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-13 12:26:41.740930470 +0000
 @@ -2,7 +2,7 @@
@@ -426,7 +473,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/pagesize_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/pagesize_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/pagesize_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/pagesize_unix.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/pagesize_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/pagesize_unix.go	2026-12-13 12:26:41.743425681 +0000
 @@ -2,7 +2,7 @@
@@ -438,7 +485,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  // For Unix, get the pagesize from the runtime.
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/race0.go b/src/cmd/vendor/golang.org/x/sys/unix/race0.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/race0.go b/src/cmd/vendor/golang.org/x/sys/unix/race0.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/race0.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/race0.go	2026-12-13 12:26:41.746287903 +0000
 @@ -2,7 +2,7 @@
@@ -450,7 +497,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/readdirent_getdents.go b/src/cmd/vendor/golang.org/x/sys/unix/readdirent_getdents.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/readdirent_getdents.go b/src/cmd/vendor/golang.org/x/sys/unix/readdirent_getdents.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-13 12:26:41.749064374 +0000
 @@ -2,7 +2,7 @@
@@ -462,7 +509,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-13 12:26:41.751807056 +0000
 @@ -2,7 +2,7 @@
@@ -474,7 +521,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  // Socket control messages
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go b/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go b/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-13 12:26:41.754395647 +0000
 @@ -2,7 +2,7 @@
@@ -486,7 +533,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/syscall.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/syscall.go	2026-12-13 12:26:41.757033409 +0000
 @@ -2,7 +2,7 @@
@@ -498,7 +545,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  // Package unix contains an interface to the low-level operating system
  // primitives. OS details vary depending on the underlying system, and
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_bsd.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_bsd.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_bsd.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/syscall_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/syscall_bsd.go	2026-12-13 12:26:41.759574560 +0000
 @@ -2,7 +2,7 @@
@@ -510,7 +557,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  // BSD system call wrappers shared by *BSD based systems
  // including OS X (Darwin) and FreeBSD.  Like the other
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix.go	2026-12-13 12:26:41.715114381 +0000
 @@ -0,0 +1,464 @@
@@ -978,7 +1025,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
 +//sys	munmap(addr uintptr, length uintptr) (err error)
 +//sys	utimensat(dirfd int, path string, times *[2]Timespec, flags int) (err error)
 +
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go	2026-12-13 12:26:41.715114381 +0000
 @@ -0,0 +1,37 @@
@@ -1019,7 +1066,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
 +func (cmsg *Cmsghdr) SetLen(length int) {
 +	cmsg.Len = uint32(length)
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_libc.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_libc.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_libc.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_libc.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_libc.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/syscall_minix_libc.go	2026-12-13 12:26:41.715114381 +0000
 @@ -0,0 +1,26 @@
@@ -1049,7 +1096,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
 +func syscall_syscall9(fn, a1, a2, a3, a4, a5, a6, a7, a8, a9 uintptr) (r1, r2 uintptr, err Errno) {
 +	return syscall_syscall10(fn, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0)
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix.go	2026-12-13 12:26:41.762343522 +0000
 @@ -2,7 +2,7 @@
@@ -1061,7 +1108,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix_gc.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix_gc.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix_gc.go b/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix_gc.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-13 12:26:41.765207694 +0000
 @@ -2,7 +2,7 @@
@@ -1073,7 +1120,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/timestruct.go b/src/cmd/vendor/golang.org/x/sys/unix/timestruct.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/timestruct.go b/src/cmd/vendor/golang.org/x/sys/unix/timestruct.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/timestruct.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/timestruct.go	2026-12-13 12:26:41.767114636 +0000
 @@ -2,7 +2,7 @@
@@ -1085,7 +1132,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go	2026-12-13 12:26:41.715114381 +0000
 @@ -0,0 +1,2026 @@
@@ -3115,7 +3162,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
 +	{73, "SIGKSIGSM", "unknown signal"},
 +	{74, "SIGKSIG", "unknown signal"},
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go	2026-12-13 12:26:41.715114381 +0000
 @@ -0,0 +1,1961 @@
@@ -5080,7 +5127,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
 +var libc_utimensat_trampoline_addr uintptr
 +
 +//go:cgo_import_dynamic libc_utimensat utimensat "libc.so.12"
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s b/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s b/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s
 --- a/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s	2026-12-13 12:26:41.715114381 +0000
 @@ -0,0 +1,584 @@
@@ -5668,7 +5715,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
 +	JMP	libc_utimensat(SB)
 +GLOBL	·libc_utimensat_trampoline_addr(SB), RODATA, $8
 +DATA	·libc_utimensat_trampoline_addr(SB)/8, $libc_utimensat_trampoline<>(SB)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go b/src/cmd/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go
 --- a/src/cmd/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/cmd/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go	2026-12-13 12:26:41.715114381 +0000
 @@ -0,0 +1,577 @@
@@ -6249,7 +6296,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/cmd/vendor/gola
 +	Stathz  int32
 +	Profhz  int32
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/internal/fips140/fips140.go b/src/crypto/internal/fips140/fips140.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/internal/fips140/fips140.go b/src/crypto/internal/fips140/fips140.go
 --- a/src/crypto/internal/fips140/fips140.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/crypto/internal/fips140/fips140.go	2026-12-13 11:58:32.606192057 +0000
 @@ -55,6 +55,7 @@
@@ -6260,7 +6307,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/internal
  		runtime.GOOS == "aix":
  		return errors.New("FIPS 140-3 mode is not supported on " + runtime.GOOS + "-" + runtime.GOARCH)
  	}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/internal/sysrand/rand_arc4random.go b/src/crypto/internal/sysrand/rand_arc4random.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/internal/sysrand/rand_arc4random.go b/src/crypto/internal/sysrand/rand_arc4random.go
 --- a/src/crypto/internal/sysrand/rand_arc4random.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/crypto/internal/sysrand/rand_arc4random.go	2026-12-13 12:06:15.205107565 +0000
 @@ -2,7 +2,7 @@
@@ -6272,7 +6319,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/internal
  
  package sysrand
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/x509/root_bsd.go b/src/crypto/x509/root_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/x509/root_bsd.go b/src/crypto/x509/root_bsd.go
 --- a/src/crypto/x509/root_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/crypto/x509/root_bsd.go	2026-12-13 12:06:15.207399793 +0000
 @@ -2,7 +2,7 @@
@@ -6284,7 +6331,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/x509/roo
  
  package x509
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/x509/root_unix.go b/src/crypto/x509/root_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/x509/root_unix.go b/src/crypto/x509/root_unix.go
 --- a/src/crypto/x509/root_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/crypto/x509/root_unix.go	2026-12-13 12:06:15.209677410 +0000
 @@ -2,7 +2,7 @@
@@ -6296,7 +6343,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/crypto/x509/roo
  
  package x509
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_aix.go b/src/internal/goos/zgoos_aix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_aix.go b/src/internal/goos/zgoos_aix.go
 --- a/src/internal/goos/zgoos_aix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_aix.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6307,7 +6354,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_android.go b/src/internal/goos/zgoos_android.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_android.go b/src/internal/goos/zgoos_android.go
 --- a/src/internal/goos/zgoos_android.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_android.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6318,7 +6365,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_darwin.go b/src/internal/goos/zgoos_darwin.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_darwin.go b/src/internal/goos/zgoos_darwin.go
 --- a/src/internal/goos/zgoos_darwin.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_darwin.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6329,7 +6376,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_dragonfly.go b/src/internal/goos/zgoos_dragonfly.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_dragonfly.go b/src/internal/goos/zgoos_dragonfly.go
 --- a/src/internal/goos/zgoos_dragonfly.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_dragonfly.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6340,7 +6387,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_freebsd.go b/src/internal/goos/zgoos_freebsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_freebsd.go b/src/internal/goos/zgoos_freebsd.go
 --- a/src/internal/goos/zgoos_freebsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_freebsd.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6351,7 +6398,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_hurd.go b/src/internal/goos/zgoos_hurd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_hurd.go b/src/internal/goos/zgoos_hurd.go
 --- a/src/internal/goos/zgoos_hurd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_hurd.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6362,7 +6409,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_illumos.go b/src/internal/goos/zgoos_illumos.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_illumos.go b/src/internal/goos/zgoos_illumos.go
 --- a/src/internal/goos/zgoos_illumos.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_illumos.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6373,7 +6420,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_ios.go b/src/internal/goos/zgoos_ios.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_ios.go b/src/internal/goos/zgoos_ios.go
 --- a/src/internal/goos/zgoos_ios.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_ios.go	2026-12-13 11:56:38.994187489 +0000
 @@ -16,6 +16,7 @@
@@ -6384,7 +6431,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_js.go b/src/internal/goos/zgoos_js.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_js.go b/src/internal/goos/zgoos_js.go
 --- a/src/internal/goos/zgoos_js.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_js.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6395,7 +6442,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_linux.go b/src/internal/goos/zgoos_linux.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_linux.go b/src/internal/goos/zgoos_linux.go
 --- a/src/internal/goos/zgoos_linux.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_linux.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6406,7 +6453,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_minix.go b/src/internal/goos/zgoos_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_minix.go b/src/internal/goos/zgoos_minix.go
 --- a/src/internal/goos/zgoos_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/internal/goos/zgoos_minix.go	2026-12-13 11:56:38.995187493 +0000
 @@ -0,0 +1,27 @@
@@ -6437,7 +6484,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
 +const IsWasip1 = 0
 +const IsWindows = 0
 +const IsZos = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_netbsd.go b/src/internal/goos/zgoos_netbsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_netbsd.go b/src/internal/goos/zgoos_netbsd.go
 --- a/src/internal/goos/zgoos_netbsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_netbsd.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6448,7 +6495,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 1
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_openbsd.go b/src/internal/goos/zgoos_openbsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_openbsd.go b/src/internal/goos/zgoos_openbsd.go
 --- a/src/internal/goos/zgoos_openbsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_openbsd.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6459,7 +6506,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 1
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_plan9.go b/src/internal/goos/zgoos_plan9.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_plan9.go b/src/internal/goos/zgoos_plan9.go
 --- a/src/internal/goos/zgoos_plan9.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_plan9.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6470,7 +6517,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_solaris.go b/src/internal/goos/zgoos_solaris.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_solaris.go b/src/internal/goos/zgoos_solaris.go
 --- a/src/internal/goos/zgoos_solaris.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_solaris.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6481,7 +6528,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_wasip1.go b/src/internal/goos/zgoos_wasip1.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_wasip1.go b/src/internal/goos/zgoos_wasip1.go
 --- a/src/internal/goos/zgoos_wasip1.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_wasip1.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6492,7 +6539,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_windows.go b/src/internal/goos/zgoos_windows.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_windows.go b/src/internal/goos/zgoos_windows.go
 --- a/src/internal/goos/zgoos_windows.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_windows.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6503,7 +6550,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_zos.go b/src/internal/goos/zgoos_zos.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/zgoos_zos.go b/src/internal/goos/zgoos_zos.go
 --- a/src/internal/goos/zgoos_zos.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/goos/zgoos_zos.go	2026-12-13 11:56:38.995187493 +0000
 @@ -16,6 +16,7 @@
@@ -6514,9 +6561,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/goos/z
  const IsNacl = 0
  const IsNetbsd = 0
  const IsOpenbsd = 0
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/platform/supported.go b/src/internal/platform/supported.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/platform/supported.go b/src/internal/platform/supported.go
 --- a/src/internal/platform/supported.go	2026-12-04 21:51:27.000000000 +0000
-+++ b/src/internal/platform/supported.go	2026-12-13 11:58:28.640549283 +0000
++++ b/src/internal/platform/supported.go	2026-12-28 15:05:22.865918224 +0000
 @@ -67,6 +67,7 @@
  	case goarch == "wasm",
  		goos == "windows" && goarch == "386",
@@ -6525,7 +6572,33 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/platfo
  		goos == "aix":
  		return false
  	}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/platform/zosarch.go b/src/internal/platform/zosarch.go
+@@ -202,6 +203,7 @@
+ 			"darwin/amd64", "darwin/arm64",
+ 			"ios/amd64", "ios/arm64",
+ 			"aix/ppc64",
++			"minix/amd64",
+ 			"openbsd/arm64",
+ 			"windows/386", "windows/amd64", "windows/arm64":
+ 			return true
+@@ -235,6 +237,7 @@
+ 	case "android/arm64",
+ 		"darwin/amd64", "darwin/arm64",
+ 		"linux/amd64", "linux/arm64", "linux/loong64", "linux/ppc64", "linux/ppc64le", "linux/s390x",
++		"minix/amd64",
+ 		"windows/386", "windows/amd64", "windows/arm64":
+ 		return true
+ 	}
+@@ -257,6 +260,9 @@
+ 		return true
+ 	case "darwin":
+ 		return true
++	case "minix":
++		// Loaded at a random address.
++		return true
+ 	}
+ 	return false
+ }
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/platform/zosarch.go b/src/internal/platform/zosarch.go
 --- a/src/internal/platform/zosarch.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/platform/zosarch.go	2026-12-13 11:58:28.640490363 +0000
 @@ -39,6 +39,7 @@
@@ -6544,7 +6617,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/platfo
  	{"netbsd", "386"}:      {CgoSupported: true},
  	{"netbsd", "amd64"}:    {CgoSupported: true},
  	{"netbsd", "arm"}:      {CgoSupported: true},
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/fd_fsync_posix.go b/src/internal/poll/fd_fsync_posix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/fd_fsync_posix.go b/src/internal/poll/fd_fsync_posix.go
 --- a/src/internal/poll/fd_fsync_posix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/poll/fd_fsync_posix.go	2026-12-13 12:05:00.035387532 +0000
 @@ -2,7 +2,7 @@
@@ -6556,7 +6629,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/f
  
  package poll
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/fd_writev_libc.go b/src/internal/poll/fd_writev_libc.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/fd_writev_libc.go b/src/internal/poll/fd_writev_libc.go
 --- a/src/internal/poll/fd_writev_libc.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/poll/fd_writev_libc.go	2026-12-13 12:05:00.037628251 +0000
 @@ -2,7 +2,7 @@
@@ -6568,7 +6641,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/f
  
  package poll
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/hook_cloexec.go b/src/internal/poll/hook_cloexec.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/hook_cloexec.go b/src/internal/poll/hook_cloexec.go
 --- a/src/internal/poll/hook_cloexec.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/poll/hook_cloexec.go	2026-12-13 12:05:00.039819929 +0000
 @@ -2,7 +2,7 @@
@@ -6580,7 +6653,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/h
  
  package poll
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/iovec_unix.go b/src/internal/poll/iovec_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/iovec_unix.go b/src/internal/poll/iovec_unix.go
 --- a/src/internal/poll/iovec_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/poll/iovec_unix.go	2026-12-13 12:05:00.041992727 +0000
 @@ -2,7 +2,7 @@
@@ -6592,7 +6665,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/i
  
  package poll
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/sock_cloexec.go b/src/internal/poll/sock_cloexec.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/sock_cloexec.go b/src/internal/poll/sock_cloexec.go
 --- a/src/internal/poll/sock_cloexec.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/poll/sock_cloexec.go	2026-12-13 12:05:00.044122735 +0000
 @@ -5,7 +5,7 @@
@@ -6604,7 +6677,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/poll/s
  
  package poll
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/address.go b/src/internal/routebsd/address.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/address.go b/src/internal/routebsd/address.go
 --- a/src/internal/routebsd/address.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/routebsd/address.go	2026-12-13 12:06:15.178828129 +0000
 @@ -2,7 +2,7 @@
@@ -6616,7 +6689,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
  
  package routebsd
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/binary.go b/src/internal/routebsd/binary.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/binary.go b/src/internal/routebsd/binary.go
 --- a/src/internal/routebsd/binary.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/routebsd/binary.go	2026-12-13 12:06:15.182341051 +0000
 @@ -2,7 +2,7 @@
@@ -6628,7 +6701,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
  
  package routebsd
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/interface.go b/src/internal/routebsd/interface.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/interface.go b/src/internal/routebsd/interface.go
 --- a/src/internal/routebsd/interface.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/routebsd/interface.go	2026-12-13 12:06:15.185505651 +0000
 @@ -2,7 +2,7 @@
@@ -6640,7 +6713,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
  
  package routebsd
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/interface_classic.go b/src/internal/routebsd/interface_classic.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/interface_classic.go b/src/internal/routebsd/interface_classic.go
 --- a/src/internal/routebsd/interface_classic.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/routebsd/interface_classic.go	2026-12-13 12:06:15.195061954 +0000
 @@ -2,7 +2,7 @@
@@ -6661,7 +6734,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
  		m.Index = int(nativeEndian.Uint16(b[16:18]))
  	} else {
  		m.Index = int(nativeEndian.Uint16(b[12:14]))
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/message.go b/src/internal/routebsd/message.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/message.go b/src/internal/routebsd/message.go
 --- a/src/internal/routebsd/message.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/routebsd/message.go	2026-12-13 12:06:15.188631932 +0000
 @@ -2,7 +2,7 @@
@@ -6673,7 +6746,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
  
  package routebsd
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/route.go b/src/internal/routebsd/route.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/route.go b/src/internal/routebsd/route.go
 --- a/src/internal/routebsd/route.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/routebsd/route.go	2026-12-13 12:06:15.191066089 +0000
 @@ -2,7 +2,7 @@
@@ -6685,7 +6758,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
  
  // Package routebsd supports reading interface addresses on BSD systems.
  // This is a very stripped down version of x/net/route,
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/sys.go b/src/internal/routebsd/sys.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/sys.go b/src/internal/routebsd/sys.go
 --- a/src/internal/routebsd/sys.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/routebsd/sys.go	2026-12-13 12:06:15.193445827 +0000
 @@ -2,7 +2,7 @@
@@ -6697,7 +6770,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
  
  package routebsd
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/sys_minix.go b/src/internal/routebsd/sys_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routebsd/sys_minix.go b/src/internal/routebsd/sys_minix.go
 --- a/src/internal/routebsd/sys_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/internal/routebsd/sys_minix.go	2026-12-13 12:06:15.166061733 +0000
 @@ -0,0 +1,26 @@
@@ -6727,7 +6800,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/routeb
 +		syscall.RTM_IFINFO:  ifm,
 +	}
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/runtime/sys/consts.go b/src/internal/runtime/sys/consts.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/runtime/sys/consts.go b/src/internal/runtime/sys/consts.go
 --- a/src/internal/runtime/sys/consts.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/runtime/sys/consts.go	2026-12-13 11:57:30.198509020 +0000
 @@ -12,7 +12,7 @@
@@ -6739,7 +6812,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/runtim
  
  // DefaultPhysPageSize is the default physical page size.
  const DefaultPhysPageSize = goarch.DefaultPhysPageSize
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/arc4random_minix.go b/src/internal/syscall/unix/arc4random_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/arc4random_minix.go b/src/internal/syscall/unix/arc4random_minix.go
 --- a/src/internal/syscall/unix/arc4random_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/internal/syscall/unix/arc4random_minix.go	2026-12-13 12:04:38.158585514 +0000
 @@ -0,0 +1,23 @@
@@ -6766,7 +6839,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscal
 +	syscall_syscall(abi.FuncPCABI0(libc_arc4random_buf_trampoline),
 +		uintptr(unsafe.Pointer(unsafe.SliceData(p))), uintptr(len(p)), 0)
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/asm_minix.s b/src/internal/syscall/unix/asm_minix.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/asm_minix.s b/src/internal/syscall/unix/asm_minix.s
 --- a/src/internal/syscall/unix/asm_minix.s	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/internal/syscall/unix/asm_minix.s	2026-12-13 12:04:38.159064756 +0000
 @@ -0,0 +1,24 @@
@@ -6794,7 +6867,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscal
 +        JMP	libc_linkat(SB)
 +TEXT ·libc_symlinkat_trampoline(SB),NOSPLIT,$0-0
 +        JMP	libc_symlinkat(SB)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/at_libc2.go b/src/internal/syscall/unix/at_libc2.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/at_libc2.go b/src/internal/syscall/unix/at_libc2.go
 --- a/src/internal/syscall/unix/at_libc2.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/syscall/unix/at_libc2.go	2026-12-13 12:04:38.163825024 +0000
 @@ -2,7 +2,7 @@
@@ -6806,7 +6879,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscal
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/at_minix.go b/src/internal/syscall/unix/at_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/at_minix.go b/src/internal/syscall/unix/at_minix.go
 --- a/src/internal/syscall/unix/at_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/internal/syscall/unix/at_minix.go	2026-12-13 12:04:38.159539958 +0000
 @@ -0,0 +1,171 @@
@@ -6981,7 +7054,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscal
 +	}
 +	return nil
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/at_sysnum_minix.go b/src/internal/syscall/unix/at_sysnum_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/at_sysnum_minix.go b/src/internal/syscall/unix/at_sysnum_minix.go
 --- a/src/internal/syscall/unix/at_sysnum_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/internal/syscall/unix/at_sysnum_minix.go	2026-12-13 12:04:38.160429101 +0000
 @@ -0,0 +1,26 @@
@@ -7011,7 +7084,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscal
 +
 +	UTIME_OMIT = (1 << 30) - 2
 +)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/faccessat_minix.go b/src/internal/syscall/unix/faccessat_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/faccessat_minix.go b/src/internal/syscall/unix/faccessat_minix.go
 --- a/src/internal/syscall/unix/faccessat_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/internal/syscall/unix/faccessat_minix.go	2026-12-13 12:04:38.159984879 +0000
 @@ -0,0 +1,30 @@
@@ -7045,7 +7118,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscal
 +	}
 +	return nil
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/tcsetpgrp_bsd.go b/src/internal/syscall/unix/tcsetpgrp_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscall/unix/tcsetpgrp_bsd.go b/src/internal/syscall/unix/tcsetpgrp_bsd.go
 --- a/src/internal/syscall/unix/tcsetpgrp_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/syscall/unix/tcsetpgrp_bsd.go	2026-12-13 12:04:38.164387796 +0000
 @@ -2,7 +2,7 @@
@@ -7057,7 +7130,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syscal
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syslist/syslist.go b/src/internal/syslist/syslist.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syslist/syslist.go b/src/internal/syslist/syslist.go
 --- a/src/internal/syslist/syslist.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/internal/syslist/syslist.go	2026-12-13 11:56:31.072067684 +0000
 @@ -25,6 +25,7 @@
@@ -7076,7 +7149,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/internal/syslis
  	"netbsd":    true,
  	"openbsd":   true,
  	"solaris":   true,
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/interface_bsd.go b/src/net/interface_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/interface_bsd.go b/src/net/interface_bsd.go
 --- a/src/net/interface_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/interface_bsd.go	2026-12-13 12:06:15.198233123 +0000
 @@ -2,7 +2,7 @@
@@ -7088,7 +7161,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/interface_b
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/interface_bsdvar.go b/src/net/interface_bsdvar.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/interface_bsdvar.go b/src/net/interface_bsdvar.go
 --- a/src/net/interface_bsdvar.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/interface_bsdvar.go	2026-12-13 12:06:15.200519830 +0000
 @@ -2,7 +2,7 @@
@@ -7100,7 +7173,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/interface_b
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/internal/socktest/sys_cloexec.go b/src/net/internal/socktest/sys_cloexec.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/internal/socktest/sys_cloexec.go b/src/net/internal/socktest/sys_cloexec.go
 --- a/src/net/internal/socktest/sys_cloexec.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/internal/socktest/sys_cloexec.go	2026-12-13 12:06:15.223545115 +0000
 @@ -2,7 +2,7 @@
@@ -7112,7 +7185,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/internal/so
  
  package socktest
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sock_bsd.go b/src/net/sock_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sock_bsd.go b/src/net/sock_bsd.go
 --- a/src/net/sock_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/sock_bsd.go	2026-12-13 12:06:15.212044538 +0000
 @@ -2,7 +2,7 @@
@@ -7124,7 +7197,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sock_bsd.go
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sock_cloexec.go b/src/net/sock_cloexec.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sock_cloexec.go b/src/net/sock_cloexec.go
 --- a/src/net/sock_cloexec.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/sock_cloexec.go	2026-12-13 12:06:15.214337065 +0000
 @@ -5,7 +5,7 @@
@@ -7136,7 +7209,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sock_cloexe
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sockopt_bsd.go b/src/net/sockopt_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sockopt_bsd.go b/src/net/sockopt_bsd.go
 --- a/src/net/sockopt_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/sockopt_bsd.go	2026-12-13 12:06:15.216611173 +0000
 @@ -2,7 +2,7 @@
@@ -7148,7 +7221,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sockopt_bsd
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sockoptip4_bsdvar.go b/src/net/sockoptip4_bsdvar.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sockoptip4_bsdvar.go b/src/net/sockoptip4_bsdvar.go
 --- a/src/net/sockoptip4_bsdvar.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/sockoptip4_bsdvar.go	2026-12-13 12:06:15.218062128 +0000
 @@ -2,7 +2,7 @@
@@ -7160,7 +7233,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/sockoptip4_
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/tcpsockopt_unix.go b/src/net/tcpsockopt_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/tcpsockopt_unix.go b/src/net/tcpsockopt_unix.go
 --- a/src/net/tcpsockopt_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/tcpsockopt_unix.go	2026-12-13 12:07:05.054915616 +0000
 @@ -2,7 +2,7 @@
@@ -7172,7 +7245,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/tcpsockopt_
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/unixsock_readmsg_cmsg_cloexec.go b/src/net/unixsock_readmsg_cmsg_cloexec.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/unixsock_readmsg_cmsg_cloexec.go b/src/net/unixsock_readmsg_cmsg_cloexec.go
 --- a/src/net/unixsock_readmsg_cmsg_cloexec.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/net/unixsock_readmsg_cmsg_cloexec.go	2026-12-13 12:06:15.221045737 +0000
 @@ -2,7 +2,7 @@
@@ -7184,7 +7257,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/net/unixsock_re
  
  package net
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/dir_unix.go b/src/os/dir_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/dir_unix.go b/src/os/dir_unix.go
 --- a/src/os/dir_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/dir_unix.go	2026-12-13 12:05:17.804927049 +0000
 @@ -2,7 +2,7 @@
@@ -7196,7 +7269,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/dir_unix.go 
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/dirent_minix.go b/src/os/dirent_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/dirent_minix.go b/src/os/dirent_minix.go
 --- a/src/os/dirent_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/os/dirent_minix.go	2026-12-13 12:05:17.803616820 +0000
 @@ -0,0 +1,47 @@
@@ -7247,7 +7320,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/dirent_minix
 +	}
 +	return ^FileMode(0) // unknown
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/eloop_other.go b/src/os/eloop_other.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/eloop_other.go b/src/os/eloop_other.go
 --- a/src/os/eloop_other.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/eloop_other.go	2026-12-13 12:05:17.807354418 +0000
 @@ -2,7 +2,7 @@
@@ -7259,7 +7332,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/eloop_other.
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/executable_path.go b/src/os/executable_path.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/executable_path.go b/src/os/executable_path.go
 --- a/src/os/executable_path.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/executable_path.go	2026-12-13 12:05:17.821019077 +0000
 @@ -2,7 +2,7 @@
@@ -7271,7 +7344,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/executable_p
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/file_unix.go b/src/os/file_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/file_unix.go b/src/os/file_unix.go
 --- a/src/os/file_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/file_unix.go	2026-12-13 12:14:22.414089547 +0000
 @@ -164,7 +164,7 @@
@@ -7283,7 +7356,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/file_unix.go
  			var st syscall.Stat_t
  			err := ignoringEINTR(func() error {
  				return syscall.Fstat(fd, &st)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/pipe2_unix.go b/src/os/pipe2_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/pipe2_unix.go b/src/os/pipe2_unix.go
 --- a/src/os/pipe2_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/pipe2_unix.go	2026-12-13 12:05:17.811186382 +0000
 @@ -2,7 +2,7 @@
@@ -7295,7 +7368,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/pipe2_unix.g
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/stat_minix.go b/src/os/stat_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/stat_minix.go b/src/os/stat_minix.go
 --- a/src/os/stat_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/os/stat_minix.go	2026-12-13 12:05:17.802616812 +0000
 @@ -0,0 +1,48 @@
@@ -7347,7 +7420,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/stat_minix.g
 +func atime(fi FileInfo) time.Time {
 +	return time.Unix(fi.Sys().(*syscall.Stat_t).Atim.Unix())
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/statat_unix.go b/src/os/statat_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/statat_unix.go b/src/os/statat_unix.go
 --- a/src/os/statat_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/statat_unix.go	2026-12-13 12:05:17.813098079 +0000
 @@ -2,7 +2,7 @@
@@ -7359,7 +7432,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/statat_unix.
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sticky_bsd.go b/src/os/sticky_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sticky_bsd.go b/src/os/sticky_bsd.go
 --- a/src/os/sticky_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/sticky_bsd.go	2026-12-13 12:05:17.814992655 +0000
 @@ -2,7 +2,7 @@
@@ -7371,7 +7444,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sticky_bsd.g
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sticky_notbsd.go b/src/os/sticky_notbsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sticky_notbsd.go b/src/os/sticky_notbsd.go
 --- a/src/os/sticky_notbsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/sticky_notbsd.go	2026-12-13 12:05:17.821603179 +0000
 @@ -2,7 +2,7 @@
@@ -7383,7 +7456,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sticky_notbs
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sys_bsd.go b/src/os/sys_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sys_bsd.go b/src/os/sys_bsd.go
 --- a/src/os/sys_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/sys_bsd.go	2026-12-13 12:05:17.816869282 +0000
 @@ -2,7 +2,7 @@
@@ -7395,7 +7468,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/sys_bsd.go b
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/wait_unimp.go b/src/os/wait_unimp.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/wait_unimp.go b/src/os/wait_unimp.go
 --- a/src/os/wait_unimp.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/os/wait_unimp.go	2026-12-13 12:05:17.818940120 +0000
 @@ -5,7 +5,7 @@
@@ -7407,7 +7480,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/os/wait_unimp.g
  
  package os
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/asm_amd64.s b/src/runtime/asm_amd64.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/asm_amd64.s b/src/runtime/asm_amd64.s
 --- a/src/runtime/asm_amd64.s	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/asm_amd64.s	2026-12-13 12:12:03.884528699 +0000
 @@ -241,6 +241,10 @@
@@ -7421,7 +7494,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/asm_amd
  
  #ifdef GOOS_windows
  	CALL	runtime·wintls(SB)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/defs1_minix_amd64.go b/src/runtime/defs1_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/defs1_minix_amd64.go b/src/runtime/defs1_minix_amd64.go
 --- a/src/runtime/defs1_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/defs1_minix_amd64.go	2026-12-13 11:59:18.920430842 +0000
 @@ -0,0 +1,232 @@
@@ -7657,7 +7730,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/defs1_m
 +)
 +
 +var _ = unsafe.Sizeof(ucontextt{})
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/defs_minix.go b/src/runtime/defs_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/defs_minix.go b/src/runtime/defs_minix.go
 --- a/src/runtime/defs_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/defs_minix.go	2026-12-13 11:52:25.218260764 +0000
 @@ -0,0 +1,159 @@
@@ -7820,7 +7893,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/defs_mi
 +type Pollfd C.struct_pollfd
 +
 +type Sigaction C.struct_sigaction
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/export_pipe2_test.go b/src/runtime/export_pipe2_test.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/export_pipe2_test.go b/src/runtime/export_pipe2_test.go
 --- a/src/runtime/export_pipe2_test.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/export_pipe2_test.go	2026-12-13 11:55:38.586900109 +0000
 @@ -2,7 +2,7 @@
@@ -7832,7 +7905,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/export_
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/lock_sema.go b/src/runtime/lock_sema.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/lock_sema.go b/src/runtime/lock_sema.go
 --- a/src/runtime/lock_sema.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/lock_sema.go	2026-12-13 11:55:38.576095416 +0000
 @@ -2,7 +2,7 @@
@@ -7844,7 +7917,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/lock_se
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/mem_bsd.go b/src/runtime/mem_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/mem_bsd.go b/src/runtime/mem_bsd.go
 --- a/src/runtime/mem_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/mem_bsd.go	2026-12-13 11:55:38.578416504 +0000
 @@ -2,7 +2,7 @@
@@ -7856,7 +7929,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/mem_bsd
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/mmap.go b/src/runtime/mmap.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/mmap.go b/src/runtime/mmap.go
 --- a/src/runtime/mmap.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/mmap.go	2026-12-13 11:55:38.592936915 +0000
 @@ -2,7 +2,7 @@
@@ -7868,7 +7941,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/mmap.go
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/nbpipe_pipe2.go b/src/runtime/nbpipe_pipe2.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/nbpipe_pipe2.go b/src/runtime/nbpipe_pipe2.go
 --- a/src/runtime/nbpipe_pipe2.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/nbpipe_pipe2.go	2026-12-13 11:55:38.580538153 +0000
 @@ -2,7 +2,7 @@
@@ -7880,7 +7953,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/nbpipe_
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/netpoll.go b/src/runtime/netpoll.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/netpoll.go b/src/runtime/netpoll.go
 --- a/src/runtime/netpoll.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/netpoll.go	2026-12-13 12:14:09.783977306 +0000
 @@ -344,8 +344,8 @@
@@ -7894,7 +7967,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/netpoll
  		netpollarm(pd, mode)
  	}
  	for !netpollblock(pd, int32(mode), false) {
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/netpoll_minix.go b/src/runtime/netpoll_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/netpoll_minix.go b/src/runtime/netpoll_minix.go
 --- a/src/runtime/netpoll_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/netpoll_minix.go	2026-12-19 15:59:29.932275986 +0000
 @@ -0,0 +1,220 @@
@@ -8118,7 +8191,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/netpoll
 +	unlock(&mtxset)
 +	return toRun, delta
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/os_minix.go b/src/runtime/os_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/os_minix.go b/src/runtime/os_minix.go
 --- a/src/runtime/os_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/os_minix.go	2026-12-13 11:55:58.354047528 +0000
 @@ -0,0 +1,286 @@
@@ -8408,7 +8481,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/os_mini
 +func newosproc0(stacksize uintptr, fn unsafe.Pointer) {
 +	throw("bad newosproc0")
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/proc.go b/src/runtime/proc.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/proc.go b/src/runtime/proc.go
 --- a/src/runtime/proc.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/proc.go	2026-12-13 12:14:09.783190745 +0000
 @@ -807,7 +807,7 @@
@@ -8447,7 +8520,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/proc.go
  		return true
  	}
  	return false
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/rt0_minix_amd64.s b/src/runtime/rt0_minix_amd64.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/rt0_minix_amd64.s b/src/runtime/rt0_minix_amd64.s
 --- a/src/runtime/rt0_minix_amd64.s	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/rt0_minix_amd64.s	2026-12-13 11:55:58.347438162 +0000
 @@ -0,0 +1,11 @@
@@ -8462,7 +8535,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/rt0_min
 +
 +TEXT _rt0_amd64_minix_lib(SB),NOSPLIT,$0
 +	JMP	_rt0_amd64_lib(SB)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/runtime_unix_test.go b/src/runtime/runtime_unix_test.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/runtime_unix_test.go b/src/runtime/runtime_unix_test.go
 --- a/src/runtime/runtime_unix_test.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/runtime_unix_test.go	2026-12-13 11:55:38.588880027 +0000
 @@ -6,7 +6,7 @@
@@ -8474,7 +8547,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/runtime
  
  package runtime_test
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/security_issetugid.go b/src/runtime/security_issetugid.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/security_issetugid.go b/src/runtime/security_issetugid.go
 --- a/src/runtime/security_issetugid.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/security_issetugid.go	2026-12-13 11:55:38.582510062 +0000
 @@ -2,7 +2,7 @@
@@ -8486,7 +8559,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/securit
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_amd64.go b/src/runtime/signal_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_amd64.go b/src/runtime/signal_amd64.go
 --- a/src/runtime/signal_amd64.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/signal_amd64.go	2026-12-13 11:55:38.590929556 +0000
 @@ -2,7 +2,7 @@
@@ -8498,7 +8571,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_minix.go b/src/runtime/signal_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_minix.go b/src/runtime/signal_minix.go
 --- a/src/runtime/signal_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/signal_minix.go	2026-12-13 11:56:01.463430559 +0000
 @@ -0,0 +1,41 @@
@@ -8543,7 +8616,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_
 +	/* 31 */ {_SigNotify, "SIGUSR2: user-defined signal 2"},
 +	/* 32 */ {_SigNotify, "SIGPWR: power fail/restart"},
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_minix_amd64.go b/src/runtime/signal_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_minix_amd64.go b/src/runtime/signal_minix_amd64.go
 --- a/src/runtime/signal_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/signal_minix_amd64.go	2026-12-13 11:55:58.346383153 +0000
 @@ -0,0 +1,55 @@
@@ -8602,7 +8675,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/signal_
 +func (c *sigctxt) set_sigaddr(x uint64) {
 +	*(*uint64)(unsafe.Pointer(&c.info._reason[0])) = x
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/stubs2.go b/src/runtime/stubs2.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/stubs2.go b/src/runtime/stubs2.go
 --- a/src/runtime/stubs2.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/stubs2.go	2026-12-13 11:55:38.594819864 +0000
 @@ -2,7 +2,7 @@
@@ -8614,7 +8687,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/stubs2.
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/stubs3.go b/src/runtime/stubs3.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/stubs3.go b/src/runtime/stubs3.go
 --- a/src/runtime/stubs3.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/stubs3.go	2026-12-13 11:55:38.595964567 +0000
 @@ -2,7 +2,7 @@
@@ -8626,7 +8699,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/stubs3.
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_libc.go b/src/runtime/sys_libc.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_libc.go b/src/runtime/sys_libc.go
 --- a/src/runtime/sys_libc.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/sys_libc.go	2026-12-13 11:55:38.583964523 +0000
 @@ -2,7 +2,7 @@
@@ -8638,7 +8711,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_lib
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_minix.go b/src/runtime/sys_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_minix.go b/src/runtime/sys_minix.go
 --- a/src/runtime/sys_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/sys_minix.go	2026-12-13 11:54:34.032523477 +0000
 @@ -0,0 +1,511 @@
@@ -9153,7 +9226,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_min
 +
 +//go:cgo_import_dynamic _ _ "libpthread.so.1"
 +//go:cgo_import_dynamic _ _ "libc.so.12"
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_minix_amd64.s b/src/runtime/sys_minix_amd64.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_minix_amd64.s b/src/runtime/sys_minix_amd64.s
 --- a/src/runtime/sys_minix_amd64.s	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/runtime/sys_minix_amd64.s	2026-12-13 11:55:07.748646443 +0000
 @@ -0,0 +1,672 @@
@@ -9829,7 +9902,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/sys_min
 +	CALL	libc_issetugid(SB)
 +	MOVL	AX, 0(BX)		// return value
 +	RET
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/timestub2.go b/src/runtime/timestub2.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/timestub2.go b/src/runtime/timestub2.go
 --- a/src/runtime/timestub2.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/runtime/timestub2.go	2026-12-13 11:55:38.598621041 +0000
 @@ -2,7 +2,7 @@
@@ -9841,7 +9914,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/runtime/timestu
  
  package runtime
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/asm_minix_amd64.s b/src/syscall/asm_minix_amd64.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/asm_minix_amd64.s b/src/syscall/asm_minix_amd64.s
 --- a/src/syscall/asm_minix_amd64.s	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/asm_minix_amd64.s	2026-12-13 12:02:48.422572648 +0000
 @@ -0,0 +1,32 @@
@@ -9877,7 +9950,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/asm_min
 +// func Syscall9(trap, a1, a2, a3, a4, a5, a6, a7, a8, a9 uintptr) (r1, r2 uintptr, err Errno)
 +TEXT	·Syscall9(SB),NOSPLIT,$0-104
 +	JMP	·syscall9Internal(SB)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/exec_libc2.go b/src/syscall/exec_libc2.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/exec_libc2.go b/src/syscall/exec_libc2.go
 --- a/src/syscall/exec_libc2.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/exec_libc2.go	2026-12-13 12:02:08.009419718 +0000
 @@ -2,7 +2,7 @@
@@ -9889,7 +9962,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/exec_li
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/exec_unix.go b/src/syscall/exec_unix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/exec_unix.go b/src/syscall/exec_unix.go
 --- a/src/syscall/exec_unix.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/exec_unix.go	2026-12-13 12:03:53.223151384 +0000
 @@ -290,7 +290,7 @@
@@ -9901,7 +9974,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/exec_un
  		// RawSyscall should never be used on these platforms.
  		err1 = execveLibc(argv0p, &argvp[0], &envvp[0])
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/export_bsd_test.go b/src/syscall/export_bsd_test.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/export_bsd_test.go b/src/syscall/export_bsd_test.go
 --- a/src/syscall/export_bsd_test.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/export_bsd_test.go	2026-12-13 12:02:08.012584421 +0000
 @@ -2,7 +2,7 @@
@@ -9913,7 +9986,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/export_
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/flock_bsd.go b/src/syscall/flock_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/flock_bsd.go b/src/syscall/flock_bsd.go
 --- a/src/syscall/flock_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/flock_bsd.go	2026-12-13 12:02:08.015071050 +0000
 @@ -2,7 +2,7 @@
@@ -9925,7 +9998,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/flock_b
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/forkpipe2.go b/src/syscall/forkpipe2.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/forkpipe2.go b/src/syscall/forkpipe2.go
 --- a/src/syscall/forkpipe2.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/forkpipe2.go	2026-12-13 12:02:08.017372018 +0000
 @@ -2,7 +2,7 @@
@@ -9937,7 +10010,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/forkpip
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linkname_bsd.go b/src/syscall/linkname_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linkname_bsd.go b/src/syscall/linkname_bsd.go
 --- a/src/syscall/linkname_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/linkname_bsd.go	2026-12-13 12:02:08.019907317 +0000
 @@ -2,7 +2,7 @@
@@ -9949,7 +10022,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linknam
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linkname_libc.go b/src/syscall/linkname_libc.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linkname_libc.go b/src/syscall/linkname_libc.go
 --- a/src/syscall/linkname_libc.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/linkname_libc.go	2026-12-13 12:02:08.021932506 +0000
 @@ -2,7 +2,7 @@
@@ -9961,7 +10034,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linknam
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linkname_minix.go b/src/syscall/linkname_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linkname_minix.go b/src/syscall/linkname_minix.go
 --- a/src/syscall/linkname_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/linkname_minix.go	2026-12-13 12:02:48.423395361 +0000
 @@ -0,0 +1,12 @@
@@ -9977,7 +10050,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/linknam
 +//go:linkname unlinkat
 +//go:linkname openat
 +//go:linkname fstatat
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/mkerrors.sh b/src/syscall/mkerrors.sh
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/mkerrors.sh b/src/syscall/mkerrors.sh
 --- a/src/syscall/mkerrors.sh	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/mkerrors.sh	2026-12-13 12:01:04.911181517 +0000
 @@ -175,6 +175,27 @@
@@ -10016,7 +10089,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/mkerror
  		$2 ~ /^(SCM_SRCRT)$/ {next}
  		$2 ~ /^(MAP_FAILED)$/ {next}
  		$2 ~ /^CLONE_[A-Z_]+/ {next} # These are defined in exec_linux.go.
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/mksyscall_minix.sh b/src/syscall/mksyscall_minix.sh
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/mksyscall_minix.sh b/src/syscall/mksyscall_minix.sh
 --- a/src/syscall/mksyscall_minix.sh	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/mksyscall_minix.sh	2026-12-13 12:03:33.899677167 +0000
 @@ -0,0 +1,33 @@
@@ -10053,7 +10126,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/mksysca
 +rm -f _syscall_bsd_minix.go
 +gofmt -w zsyscall_minix_amd64.go
 +go run mkasm.go minix amd64
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/route_bsd.go b/src/syscall/route_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/route_bsd.go b/src/syscall/route_bsd.go
 --- a/src/syscall/route_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/route_bsd.go	2026-12-13 12:06:15.175867910 +0000
 @@ -2,7 +2,7 @@
@@ -10065,7 +10138,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/route_b
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/route_minix.go b/src/syscall/route_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/route_minix.go b/src/syscall/route_minix.go
 --- a/src/syscall/route_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/route_minix.go	2026-12-13 12:06:15.164061718 +0000
 @@ -0,0 +1,37 @@
@@ -10106,7 +10179,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/route_m
 +}
 +
 +func (m *InterfaceAnnounceMessage) sockaddr() ([]Sockaddr, error) { return nil, nil }
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/sockcmsg_unix_other.go b/src/syscall/sockcmsg_unix_other.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/sockcmsg_unix_other.go b/src/syscall/sockcmsg_unix_other.go
 --- a/src/syscall/sockcmsg_unix_other.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/sockcmsg_unix_other.go	2026-12-13 12:02:08.023606845 +0000
 @@ -2,7 +2,7 @@
@@ -10118,7 +10191,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/sockcms
  
  package syscall
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall_bsd.go b/src/syscall/syscall_bsd.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall_bsd.go b/src/syscall/syscall_bsd.go
 --- a/src/syscall/syscall_bsd.go	2026-12-04 21:51:27.000000000 +0000
 +++ b/src/syscall/syscall_bsd.go	2026-12-13 12:02:08.025256804 +0000
 @@ -2,7 +2,7 @@
@@ -10130,7 +10203,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall
  
  // BSD system call wrappers shared by *BSD based systems
  // including OS X (Darwin) and FreeBSD.  Like the other
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall_minix.go b/src/syscall/syscall_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall_minix.go b/src/syscall/syscall_minix.go
 --- a/src/syscall/syscall_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/syscall_minix.go	2026-12-13 12:03:28.554595768 +0000
 @@ -0,0 +1,314 @@
@@ -10448,7 +10521,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall
 +//sys	fstatat(fd int, path string, stat *Stat_t, flags int) (err error)
 +//sys	unlinkat(fd int, path string, flags int) (err error)
 +//sys	openat(fd int, path string, flags int, perm uint32) (fdret int, err error)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall_minix_amd64.go b/src/syscall/syscall_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall_minix_amd64.go b/src/syscall/syscall_minix_amd64.go
 --- a/src/syscall/syscall_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/syscall_minix_amd64.go	2026-12-13 12:02:58.603348697 +0000
 @@ -0,0 +1,25 @@
@@ -10477,7 +10550,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/syscall
 +func (cmsg *Cmsghdr) SetLen(length int) {
 +	cmsg.Len = uint32(length)
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/types_minix.go b/src/syscall/types_minix.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/types_minix.go b/src/syscall/types_minix.go
 --- a/src/syscall/types_minix.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/types_minix.go	2026-12-13 12:06:00.264274281 +0000
 @@ -0,0 +1,241 @@
@@ -10722,7 +10795,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/types_m
 +// Signals
 +
 +type sigset C.sigset_t
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zerrors_minix_amd64.go b/src/syscall/zerrors_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zerrors_minix_amd64.go b/src/syscall/zerrors_minix_amd64.go
 --- a/src/syscall/zerrors_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/zerrors_minix_amd64.go	2026-12-13 12:44:02.562848709 +0000
 @@ -0,0 +1,1509 @@
@@ -12235,7 +12308,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zerrors
 +	73: "unknown signal",
 +	74: "unknown signal",
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsyscall_minix_amd64.go b/src/syscall/zsyscall_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsyscall_minix_amd64.go b/src/syscall/zsyscall_minix_amd64.go
 --- a/src/syscall/zsyscall_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/zsyscall_minix_amd64.go	2026-12-13 12:03:33.905755063 +0000
 @@ -0,0 +1,1686 @@
@@ -13925,7 +13998,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsyscal
 +func libc_openat_trampoline()
 +
 +//go:cgo_import_dynamic libc_openat openat "libc.so.12"
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsyscall_minix_amd64.s b/src/syscall/zsyscall_minix_amd64.s
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsyscall_minix_amd64.s b/src/syscall/zsyscall_minix_amd64.s
 --- a/src/syscall/zsyscall_minix_amd64.s	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/zsyscall_minix_amd64.s	2026-12-13 12:03:35.157891507 +0000
 @@ -0,0 +1,207 @@
@@ -14136,7 +14209,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsyscal
 +	JMP	libc_unlinkat(SB)
 +TEXT ·libc_openat_trampoline(SB),NOSPLIT,$0-0
 +	JMP	libc_openat(SB)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsysnum_minix_amd64.go b/src/syscall/zsysnum_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsysnum_minix_amd64.go b/src/syscall/zsysnum_minix_amd64.go
 --- a/src/syscall/zsysnum_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/zsysnum_minix_amd64.go	2026-12-13 12:04:43.678342198 +0000
 @@ -0,0 +1,18 @@
@@ -14158,7 +14231,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/zsysnum
 +	SYS_UNLINKAT   = 471
 +	SYS___SYSCTL   = 202 // { int|sys||__sysctl(const int *name, u_int namelen, void *old, size_t *oldlenp, const void *new, size_t newlen); }
 +)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/ztypes_minix_amd64.go b/src/syscall/ztypes_minix_amd64.go
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/syscall/ztypes_minix_amd64.go b/src/syscall/ztypes_minix_amd64.go
 --- a/src/syscall/ztypes_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
 +++ b/src/syscall/ztypes_minix_amd64.go	2026-12-13 12:44:02.556440123 +0000
 @@ -0,0 +1,382 @@

@@ -256,6 +256,32 @@ binaries need `libpthread.so.1`, none libmthread.  `os-pc` no longer
 replaces the zlib port's `zlib.pc`, so the build order does not matter
 there.
 
+## Random addresses and stack protection (amd64, 2026-12-28)
+
+Since MINIX loads position independent programs at random addresses
+(minix docs/UPDATING 20261228), the toolchain makes them by default:
+
+- gcc is configured with `--enable-default-pie` and
+  `--enable-default-ssp` (`-fstack-protector-strong`; the functions are in
+  MINIX's libc).  `-no-pie` and `-fno-stack-protector` turn them off.
+  Programs have 4 KB segment alignment, which leaves 9 more bits of the
+  address random than the linker's default of 2 MB.
+- Rust: `position-independent-executables` in the target file.
+- Go: `-buildmode=pie` is the default for minix, with the internal linker
+  (`-buildmode=exe` turns it off).  The linker puts the relocated
+  read-only data into the data segment (two PT_LOADs, see below), and the
+  assembler uses the direct form for g (`-8(FS)`) in this mode too.
+
+**These programs need MINIX with that change** (4.0.7 or later).  The older
+ld.elf_so puts a position independent program between the libraries, where
+its heap has no room: the first malloc() fails.  The package repository is
+per MINIX release, so `mpkg` on an older system does not see them.
+
+After such a change of the toolchain everything has to be rebuilt:
+build-toolchain.sh, test-toolchain.sh, build-rust.sh, then every port with
+`clean`, best from an empty rootfs in dependency order, and `PKGREVISION`
+raised in every recipe with compiled files.
+
 ## Prereqs
 
 - A checkout of [hyprminix/minix](https://github.com/hyprminix/minix) (`master`)
