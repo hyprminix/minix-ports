@@ -5,5 +5,6 @@ HOMEPAGE=https://wpewebkit.org/
 LICENSE=2-clause-bsd
 CATEGORIES=www
 VERSION=1.14.3
+PKGREVISION=1
 URL=https://wpewebkit.org/releases/wpebackend-fdo-$VERSION.tar.xz
 MESON_OPTS="-Dbuild_docs=false"

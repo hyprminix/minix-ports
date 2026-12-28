@@ -17,6 +17,7 @@ HOMEPAGE=https://llvm.org/
 LICENSE="apache-2.0 WITH llvm-exception"
 CATEGORIES="lang devel"
 VERSION=17.0.6
+PKGREVISION=1
 URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-$VERSION/llvm-project-$VERSION.src.tar.xz
 SRCNAME=llvm-project-$VERSION.src
 TARBALL=llvm-project-$VERSION.src.tar.xz

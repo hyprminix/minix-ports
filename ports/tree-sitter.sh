@@ -7,6 +7,7 @@ HOMEPAGE=https://tree-sitter.github.io/
 LICENSE=mit
 CATEGORIES=devel
 VERSION=0.27.2
+PKGREVISION=1
 URL=https://github.com/tree-sitter/tree-sitter/archive/v$VERSION.tar.gz
 TARBALL=tree-sitter-$VERSION.tar.gz
 

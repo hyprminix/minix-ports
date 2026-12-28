@@ -7,6 +7,7 @@ LICENSE="gnu-gpl-v3 WITH gcc-exception-3.1"
 CATEGORIES=lang
 LOCAL=yes
 VERSION=13.3.0
+PKGREVISION=1
 
 port_configure() { :; }
 port_build() { :; }

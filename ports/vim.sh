@@ -12,6 +12,7 @@ HOMEPAGE=https://www.vim.org/
 LICENSE=vim-license
 CATEGORIES=editors
 VERSION=9.2.1600
+PKGREVISION=1
 URL=https://github.com/vim/vim/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=vim-$VERSION.tar.gz
 

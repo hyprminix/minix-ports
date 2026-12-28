@@ -9,6 +9,7 @@ HOMEPAGE=https://www.sqlite.org/
 LICENSE=public-domain
 CATEGORIES=databases
 VERSION=3.55.0
+PKGREVISION=1
 URL=https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz
 SRCNAME=sqlite-autoconf-3550000
 TARBALL=sqlite-autoconf-3550000.tar.gz

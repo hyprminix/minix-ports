@@ -12,6 +12,7 @@ LICENSE=apache-2.0
 CATEGORIES=security
 DEPENDS=ca-certificates
 VERSION=3.5.10
+PKGREVISION=1
 URL=https://github.com/openssl/openssl/releases/download/openssl-$VERSION/openssl-$VERSION.tar.gz
 
 case "$ARCH" in

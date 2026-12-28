@@ -5,6 +5,7 @@ HOMEPAGE=https://github.com/gabime/spdlog
 LICENSE=mit
 CATEGORIES=devel
 VERSION=1.14.1
+PKGREVISION=1
 URL=https://github.com/gabime/spdlog/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=spdlog-$VERSION.tar.gz
 

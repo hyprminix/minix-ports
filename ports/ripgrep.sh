@@ -5,6 +5,7 @@ HOMEPAGE=https://github.com/BurntSushi/ripgrep
 LICENSE="mit OR unlicense"
 CATEGORIES=textproc
 VERSION=16.0.0
+PKGREVISION=1
 URL=https://static.crates.io/crates/ripgrep/ripgrep-$VERSION.crate
 CARGO_BINS=rg
 port_configure() { cargo_configure; }

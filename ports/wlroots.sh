@@ -9,6 +9,7 @@ HOMEPAGE=https://gitlab.freedesktop.org/wlroots/wlroots
 LICENSE=mit
 CATEGORIES=wayland
 VERSION=677a3f2f8847ed2de49dd60868f9d9487a546f58
+PKGREVISION=1
 # package version: the commit is wlroots 0.17.0-dev (newer than 0.16.x)
 PKGVERSION=0.16.99
 URL=https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/$VERSION/wlroots-$VERSION.tar.gz

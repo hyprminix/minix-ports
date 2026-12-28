@@ -5,5 +5,6 @@ HOMEPAGE=https://wpewebkit.org/
 LICENSE=2-clause-bsd
 CATEGORIES=www
 VERSION=1.16.0
+PKGREVISION=1
 URL=https://wpewebkit.org/releases/libwpe-$VERSION.tar.xz
 MESON_OPTS="-Dbuild-docs=false"

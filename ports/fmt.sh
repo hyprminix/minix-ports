@@ -4,6 +4,7 @@ HOMEPAGE=https://fmt.dev/
 LICENSE=mit
 CATEGORIES=devel
 VERSION=10.2.1
+PKGREVISION=1
 URL=https://github.com/fmtlib/fmt/archive/refs/tags/$VERSION.tar.gz
 TARBALL=fmt-$VERSION.tar.gz
 

@@ -5,6 +5,7 @@ HOMEPAGE=https://www.pcre.org/
 LICENSE=modified-bsd
 CATEGORIES=textproc
 VERSION=10.44
+PKGREVISION=1
 URL=https://github.com/PCRE2Project/pcre2/releases/download/pcre2-$VERSION/pcre2-$VERSION.tar.bz2
 
 port_configure() {

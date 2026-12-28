@@ -12,6 +12,7 @@ HOMEPAGE=https://www.mesa3d.org/
 LICENSE=mit
 CATEGORIES=graphics
 VERSION=24.0.9
+PKGREVISION=1
 URL=https://archive.mesa3d.org/mesa-$VERSION.tar.xz
 MESON_OPTS="-Dplatforms=wayland -Degl-native-platform=wayland -Dgallium-drivers=swrast -Dvulkan-drivers= -Dllvm=enabled -Dshared-llvm=disabled -Ddraw-use-llvm=true -Dcpp_rtti=false -Dglx=disabled -Degl=enabled -Dgbm=enabled -Dgles1=disabled -Dgles2=enabled -Dopengl=true -Dshared-glapi=enabled -Dglvnd=false -Ddri3=disabled -Dgallium-vdpau=disabled -Dgallium-va=disabled -Dgallium-xa=disabled -Dgallium-nine=false -Dgallium-opencl=disabled -Dgallium-rusticl=false -Dgallium-omx=disabled -Dvideo-codecs= -Dshader-cache=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dlmsensors=disabled -Dzstd=disabled -Dexpat=disabled -Dxmlconfig=disabled -Dbuild-tests=false -Dosmesa=false -Dtools= -Dperfetto=false -Dselinux=false -Dandroid-libbacktrace=disabled -Dmicrosoft-clc=disabled -Dintel-clc=disabled -Dspirv-to-dxil=false"
 

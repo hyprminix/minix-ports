@@ -6,5 +6,6 @@ HOMEPAGE=https://harfbuzz.github.io/
 LICENSE=mit
 CATEGORIES="fonts textproc"
 VERSION=8.5.0
+PKGREVISION=1
 URL=https://github.com/harfbuzz/harfbuzz/releases/download/$VERSION/harfbuzz-$VERSION.tar.xz
 MESON_OPTS="-Dglib=disabled -Dgobject=disabled -Dcairo=disabled -Dchafa=disabled -Dicu=enabled -Dgraphite=disabled -Dgraphite2=disabled -Dfreetype=enabled -Dgdi=disabled -Ddirectwrite=disabled -Dcoretext=disabled -Dwasm=disabled -Dtests=disabled -Dintrospection=disabled -Ddocs=disabled -Ddoc_tests=false -Dutilities=disabled -Dbenchmark=disabled -Dragel_subproject=false"

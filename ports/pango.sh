@@ -5,6 +5,7 @@ HOMEPAGE=https://www.gtk.org/docs/architecture/pango
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES="graphics textproc"
 VERSION=1.52.2
+PKGREVISION=1
 URL=https://download.gnome.org/sources/pango/1.52/pango-$VERSION.tar.xz
 EXTRA_CFLAGS="-D_NETBSD_SOURCE"
 MESON_OPTS="-Dgtk_doc=false -Dintrospection=disabled -Dinstall-tests=false -Dfontconfig=enabled -Dfreetype=enabled -Dcairo=enabled -Dxft=disabled -Dlibthai=disabled -Dsysprof=disabled"

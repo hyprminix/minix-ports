@@ -5,6 +5,7 @@ HOMEPAGE=https://juliastrings.github.io/utf8proc/
 LICENSE=mit
 CATEGORIES=textproc
 VERSION=2.12.0
+PKGREVISION=1
 URL=https://github.com/juliastrings/utf8proc/archive/v$VERSION.tar.gz
 TARBALL=utf8proc-$VERSION.tar.gz
 

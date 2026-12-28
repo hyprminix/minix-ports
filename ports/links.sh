@@ -8,6 +8,7 @@ HOMEPAGE=http://links.twibright.com/
 LICENSE=gnu-gpl-v2
 CATEGORIES=www
 VERSION=2.30
+PKGREVISION=1
 URL=http://links.twibright.com/download/links-$VERSION.tar.bz2
 
 case "$ARCH" in

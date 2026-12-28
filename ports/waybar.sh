@@ -6,6 +6,7 @@ HOMEPAGE=https://github.com/Alexays/Waybar
 LICENSE=mit
 CATEGORIES=wayland
 VERSION=0.9.17
+PKGREVISION=1
 URL=https://github.com/Alexays/Waybar/archive/refs/tags/$VERSION.tar.gz
 TARBALL=Waybar-$VERSION.tar.gz
 SRCNAME=Waybar-$VERSION

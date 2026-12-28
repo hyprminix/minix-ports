@@ -13,7 +13,7 @@ CATEGORIES=devel
 DEPENDS=git
 VERSION=0.68.0
 # nb1: built with go-1.27.5nb1 (its runtime no longer hangs on SMP).
-PKGREVISION=1
+PKGREVISION=2
 URL=https://github.com/jesseduffield/lazygit/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=lazygit-$VERSION.tar.gz
 

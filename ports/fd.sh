@@ -5,6 +5,7 @@ HOMEPAGE=https://github.com/sharkdp/fd
 LICENSE="mit OR apache-2.0"
 CATEGORIES=sysutils
 VERSION=10.5.2
+PKGREVISION=1
 URL=https://static.crates.io/crates/fd-find/fd-find-$VERSION.crate
 SRCNAME=fd-find-$VERSION
 CARGO_BINS=fd
