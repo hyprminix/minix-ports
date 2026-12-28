@@ -5,8 +5,8 @@
 # system's pkg_add, then mpkg update/search/info/install/list/upgrade/
 # remove/autoremove; a broken signature and a swapped package refused; a
 # full disk refused; no downloads left.  With a fourth argument the default
-# repository need not be there yet.  ZLIBV and GITV: the versions of the
-# zlib and git packages.
+# repository need not be there yet.  ZLIBV, GITV, LAZYGITV: the
+# versions of these packages, ZLIBNEXT: zlib's in the repository "next".
 B=$1 V=$2 MV=$3 UNPUBLISHED=$4
 PATH=/sbin:/usr/sbin:/bin:/usr/bin:/usr/pkg/sbin:/usr/pkg/bin; export PATH
 fails=0
@@ -22,7 +22,7 @@ dhcpcd -qM -4 -w em0 > /dev/null 2>&1 && ok "network (DHCP on em0)" || bad "dhcp
 [ "$(uname -r)" = "$V" ] && ok "uname -r: $V" || bad "uname -r: $(uname -r), not $V"
 [ "$(pkg_info -e mpkg)" = "mpkg-$MV" ] && pkg_admin check mpkg > /dev/null 2>&1 &&
     ok "preinstalled: mpkg-$MV, pkg_admin check" || bad "preinstalled mpkg: $(pkg_info -e mpkg)"
-[ "$(mpkg version 2>&1)" = "mpkg $MV" ] && ok "mpkg $MV runs" || bad "mpkg version: $(mpkg version 2>&1)"
+[ "$(mpkg version 2>&1)" = "mpkg ${MV%nb*}" ] && ok "mpkg ${MV%nb*} runs" || bad "mpkg version: $(mpkg version 2>&1)"
 # Default repository: the GitHub release for this release (uname -r).
 mpkg update > /tmp/out 2>&1
 has "from https://github.com/hyprminix/minix-ports/releases/download/packages-minix-$V-amd64\$" &&
@@ -46,7 +46,7 @@ else
 	bad "bootstrap pkg_add:"; cat /tmp/out
 fi
 v=$(mpkg version 2>&1)
-[ "$v" = "mpkg $MV" ] && ok "$v runs" || bad "mpkg version: $v"
+[ "$v" = "mpkg ${MV%nb*}" ] && ok "$v runs" || bad "mpkg version: $v"
 
 export MPKG_REPO=$B/gh
 mpkg update > /tmp/out 2>&1 && has "packages, signed by key b18989747edb566b" &&
@@ -97,18 +97,18 @@ grep -E "^  |packages? \(" /tmp/out
 for p in lazygit git openssl zlib gcc-runtime; do
 	pkg_info -qe $p || bad "$p not installed"
 done
-lazygit --version | grep -q "version=0.68.0" && ok "lazygit runs" || bad "lazygit does not run"
+lazygit --version | grep -q "version=${LAZYGITV%nb*}" && ok "lazygit runs" || bad "lazygit does not run"
 mpkg list > /tmp/out 2>&1
-has "^\*git-$GITV" && has '^ lazygit-0.68.0' && has "^ mpkg-$MV" &&
+has "^\*git-$GITV" && has "^ lazygit-$LAZYGITV" && has "^ mpkg-$MV" &&
     ok "list: dependencies marked" || { bad "list:"; cat /tmp/out; }
 mpkg -y install lazygit > /tmp/out 2>&1 && has "is installed" && ok "install again: already installed" ||
     { bad "install again:"; cat /tmp/out; }
 
-# Upgrade: the next repository has zlib-${ZLIBV}nb1.
+# Upgrade: the next repository has zlib-$ZLIBNEXT.
 MPKG_REPO=$B/next mpkg -y upgrade > /tmp/out 2>&1 && ok "upgrade" || { bad "upgrade:"; cat /tmp/out; }
 grep "^  " /tmp/out
 [ "$(cached)" = 0 ] && ok "no downloads left after install and upgrade" || bad "$(cached) downloads left"
-[ "$(pkg_info -e zlib)" = zlib-${ZLIBV}nb1 ] && ok "zlib is now $(pkg_info -e zlib)" || bad "zlib: $(pkg_info -e zlib)"
+[ "$(pkg_info -e zlib)" = zlib-$ZLIBNEXT ] && ok "zlib is now $(pkg_info -e zlib)" || bad "zlib: $(pkg_info -e zlib)"
 rm -rf /tmp/r && mkdir /tmp/r && cd /tmp/r && git init -q && echo x > x && git add x &&
     git -c user.name=t -c user.email=t@t commit -qm x && ok "git works after the upgrade" || bad "git after upgrade"
 cd /

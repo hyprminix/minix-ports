@@ -22,12 +22,20 @@ trap 'kill $SERVER 2>/dev/null' EXIT
 i=0; while [ ! -f "$WORK/port" ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
 PORT=$(cat "$WORK/port")
 OSREL=$(sh "$REPO/sys/conf/osrelease.sh")
-MPKGV=$(sed -n 's/^VERSION=//p' "$HERE/ports/mpkg.sh")
-ZLIBV=$(sed -n 's/^VERSION=//p' "$HERE/ports/zlib.sh")
-GITV=$(sed -n 's/^VERSION=//p' "$HERE/ports/git.sh")
+# The version of a port's package: <VERSION>[nb<PKGREVISION>]
+pkgv() {
+	sed -n -e 's/^VERSION=//p' -e 's/^PKGREVISION=/nb/p' "$HERE/ports/$1.sh" | tr -d '\n'
+}
+MPKGV=$(pkgv mpkg)
+ZLIBV=$(pkgv zlib)
+GITV=$(pkgv git)
+LAZYGITV=$(pkgv lazygit)
+# as tests/mpkg/mkrepos.py names it
+_r=${ZLIBV##*nb}; [ "$_r" = "$ZLIBV" ] && _r=0
+ZLIBNEXT=${ZLIBV%nb*}nb$((_r + 1))
 "$REPO/releasetools/x86_qemu.py" --arch amd64 ${IMAGE:+--image "$IMAGE"} --net \
 	--payload "$WORK/payload" --timeout 900 --mem ${MEM:-1024} \
-	--cmd "ZLIBV=$ZLIBV GITV=$GITV sh /mnt/scripts/mpkg.sh http://10.0.2.2:$PORT $OSREL $MPKGV ${UNPUBLISHED:+1}" \
+	--cmd "ZLIBV=$ZLIBV ZLIBNEXT=$ZLIBNEXT GITV=$GITV LAZYGITV=$LAZYGITV sh /mnt/scripts/mpkg.sh http://10.0.2.2:$PORT $OSREL $MPKGV ${UNPUBLISHED:+1}" \
 	--expect 'MPKG-OK' \
 	--log "$LOG" > /dev/null || rc=$?
 grep -a '^MPKG\|^  \|packages* (' "$LOG" | tr -d '\r'
