@@ -8,6 +8,7 @@ HOMEPAGE=https://www.freedesktop.org/wiki/Software/libevdev/
 LICENSE=mit
 CATEGORIES=devel
 VERSION=1.13.3
+PKGREVISION=1
 URL=https://www.freedesktop.org/software/libevdev/libevdev-$VERSION.tar.xz
 MESON_OPTS="-Dtests=disabled -Dtools=disabled -Ddocumentation=disabled"
 

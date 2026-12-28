@@ -5,6 +5,7 @@ HOMEPAGE=https://gitlab.gnome.org/GNOME/gdk-pixbuf
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=graphics
 VERSION=2.42.12
+PKGREVISION=1
 URL=https://download.gnome.org/sources/gdk-pixbuf/2.42/gdk-pixbuf-$VERSION.tar.xz
 REGEN_EXCLUDE="subprojects"
 MESON_BASE="-Dpng=enabled -Dgif=enabled -Dtiff=disabled -Dothers=disabled -Dbuiltin_loaders=all -Dnative_windows_loaders=false -Dgio_sniffing=false -Dintrospection=disabled -Dgtk_doc=false -Ddocs=false -Dman=false -Dtests=false -Dinstalled_tests=false -Drelocatable=false"

@@ -6,5 +6,6 @@ HOMEPAGE=https://www.freedesktop.org/wiki/Software/libinput/
 LICENSE=mit
 CATEGORIES=wayland
 VERSION=1.26.2
+PKGREVISION=1
 URL=https://gitlab.freedesktop.org/libinput/libinput/-/archive/$VERSION/libinput-$VERSION.tar.gz
 MESON_OPTS="-Dlibwacom=false -Ddebug-gui=false -Dtests=false -Ddocumentation=false -Dzshcompletiondir=no"

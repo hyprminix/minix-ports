@@ -5,6 +5,7 @@ HOMEPAGE=https://nghttp2.org/
 LICENSE=mit
 CATEGORIES="net www"
 VERSION=1.62.1
+PKGREVISION=1
 URL=https://github.com/nghttp2/nghttp2/releases/download/v$VERSION/nghttp2-$VERSION.tar.xz
 
 port_configure() {

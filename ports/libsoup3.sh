@@ -8,6 +8,7 @@ LICENSE=gnu-lgpl-v2.1
 CATEGORIES="net www"
 DEPENDS=glib-networking
 VERSION=3.8.2
+PKGREVISION=1
 URL=https://download.gnome.org/sources/libsoup/3.8/libsoup-$VERSION.tar.xz
 SRCNAME=libsoup-$VERSION
 EXTRA_CFLAGS="-D_NETBSD_SOURCE"

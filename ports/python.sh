@@ -18,6 +18,7 @@ HOMEPAGE=https://www.python.org/
 LICENSE=python-software-foundation
 CATEGORIES=lang
 VERSION=3.14.11
+PKGREVISION=1
 URL=https://www.python.org/ftp/python/$VERSION/Python-$VERSION.tar.xz
 SRCNAME=Python-$VERSION
 TARBALL=Python-$VERSION.tar.xz

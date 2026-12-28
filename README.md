@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.6);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.7);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -255,6 +255,32 @@ load libmthread.so.0 and hand it NetBSD-layout pthread objects).  Rebuilt
 binaries need `libpthread.so.1`, none libmthread.  `os-pc` no longer
 replaces the zlib port's `zlib.pc`, so the build order does not matter
 there.
+
+## Random addresses and stack protection (amd64, 2026-12-28)
+
+Since MINIX loads position independent programs at random addresses
+(minix docs/UPDATING 20261228), the toolchain makes them by default:
+
+- gcc is configured with `--enable-default-pie` and
+  `--enable-default-ssp` (`-fstack-protector-strong`; the functions are in
+  MINIX's libc).  `-no-pie` and `-fno-stack-protector` turn them off.
+  Programs have 4 KB segment alignment, which leaves 9 more bits of the
+  address random than the linker's default of 2 MB.
+- Rust: `position-independent-executables` in the target file.
+- Go: `-buildmode=pie` is the default for minix, with the internal linker
+  (`-buildmode=exe` turns it off).  The linker puts the relocated
+  read-only data into the data segment (two PT_LOADs, see below), and the
+  assembler uses the direct form for g (`-8(FS)`) in this mode too.
+
+**These programs need MINIX with that change** (4.0.7 or later).  The older
+ld.elf_so puts a position independent program between the libraries, where
+its heap has no room: the first malloc() fails.  The package repository is
+per MINIX release, so `mpkg` on an older system does not see them.
+
+After such a change of the toolchain everything has to be rebuilt:
+build-toolchain.sh, test-toolchain.sh, build-rust.sh, then every port with
+`clean`, best from an empty rootfs in dependency order, and `PKGREVISION`
+raised in every recipe with compiled files.
 
 ## Prereqs
 
@@ -769,7 +795,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.6-amd64/mpkg-0.3.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.7-amd64/mpkg-0.3.0.tgz
 mpkg update | search WORD... | info PKG... | list
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 ```

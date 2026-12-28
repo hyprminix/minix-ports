@@ -5,4 +5,5 @@ HOMEPAGE=https://gitlab.freedesktop.org/emersion/libdisplay-info
 LICENSE=mit
 CATEGORIES=graphics
 VERSION=0.2.0
+PKGREVISION=1
 URL=https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/$VERSION/downloads/libdisplay-info-$VERSION.tar.xz

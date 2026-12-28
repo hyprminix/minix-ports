@@ -5,6 +5,7 @@ HOMEPAGE=https://gnupg.org/software/libgpg-error/
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=security
 VERSION=1.50
+PKGREVISION=1
 URL=https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-$VERSION.tar.bz2
 
 port_configure() {

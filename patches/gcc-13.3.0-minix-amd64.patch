@@ -20,7 +20,7 @@ diff --git a/gcc/config/i386/minix64.h b/gcc/config/i386/minix64.h
 new file mode 100644
 --- /dev/null
 +++ b/gcc/config/i386/minix64.h
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,36 @@
 +/* x86_64 MINIX linker definitions.  The common MINIX startup files come
 +   from i386/minix.h; i386/x86-64.h then selects the LP64 data model.  */
 +
@@ -28,13 +28,33 @@ new file mode 100644
 +   each object's PT_GNU_EH_FRAME segment.  */
 +#define TARGET_DL_ITERATE_PHDR 1
 +
++/* Programs are position independent by default (build-toolchain.sh:
++   --enable-default-pie): MINIX loads those at a random address.  4 KB
++   segment alignment (the linker's default is 2 MB) leaves 9 more bits of
++   the address random.  */
 +#undef  LINK_SPEC
 +#define LINK_SPEC "  -m elf_x86_64_minix \
-+  %{!static:--eh-frame-hdr} \
++  %{!static:%{!static-pie:--eh-frame-hdr}} \
 +  %{shared:-Bshareable} \
-+  %{!shared: \
-+    %{!static:-dynamic-linker /usr/libexec/ld.elf_so} \
-+    %{static:-Bstatic}}"
++  %{!shared:%{!r:-z max-page-size=4096} \
++    %{!static:%{!static-pie:-dynamic-linker /usr/libexec/ld.elf_so}} \
++    %{static:-Bstatic} \
++    %{static-pie:-Bstatic -pie --no-dynamic-linker -z text}}"
++
++/* crtbeginS.o/crtendS.o are the position independent ones.  The system's
++   crt0.o serves all kinds of programs.  */
++#undef  STARTFILE_SPEC
++#define STARTFILE_SPEC "  %{!shared:crt0%O%s} \
++  crti%O%s \
++  %{static:crtbegin%O%s; \
++    shared|static-pie|" PIE_SPEC ":crtbeginS%O%s; \
++    :crtbegin%O%s}"
++
++#undef  ENDFILE_SPEC
++#define ENDFILE_SPEC "  %{static:crtend%O%s; \
++    shared|static-pie|" PIE_SPEC ":crtendS%O%s; \
++    :crtend%O%s} \
++  crtn%O%s"
 +
 +/* Multilib and the x32 ABI are not supported by the MINIX amd64 sysroot.  */
 diff --git a/libgcc/unwind-dw2-fde-dip.c b/libgcc/unwind-dw2-fde-dip.c

@@ -5,7 +5,7 @@ packages in PKGDIR (build/amd64/packages/All), each OUT/<name>/:
         shared-mime-info, signed
   bad   good with a broken signature            (mpkg update must refuse)
   evil  good's signed index, zlib's file swapped (mpkg install must refuse)
-  next  good with zlib-<version>nb1 (same files) (mpkg upgrade)
+  next  good with the next nb<N> of zlib (same files) (mpkg upgrade)
 Signing: pkg/signrepo.sh (the minix-ports key)."""
 import importlib.util
 import io
@@ -77,7 +77,9 @@ def main():
     nxt = os.path.join(out, "next")
     shutil.copytree(good, nxt)
     os.unlink(os.path.join(nxt, z))
-    bump(os.path.join(good, z), os.path.join(nxt, z[:-4] + "nb1.tgz"), z[:-4] + "nb1")
+    base, _, rev = z[:-4].partition("nb")
+    new = "%snb%d" % (base, int(rev or 0) + 1)
+    bump(os.path.join(good, z), os.path.join(nxt, new + ".tgz"), new)
     index(nxt)
     print("mkrepos: %d packages: %s" % (len(files), " ".join(files)))
 

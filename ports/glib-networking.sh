@@ -6,6 +6,7 @@ HOMEPAGE=https://gitlab.gnome.org/GNOME/glib-networking
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=net
 VERSION=2.90.1
+PKGREVISION=1
 URL=https://download.gnome.org/sources/glib-networking/2.90/glib-networking-$VERSION.tar.xz
 EXTRA_CFLAGS="-D_NETBSD_SOURCE"
 MESON_OPTS="-Dgnutls=disabled -Dopenssl=enabled -Dlibproxy=disabled -Dgnome_proxy=disabled -Dtests=false -Dinstalled_tests=false -Denvironment_proxy=enabled"

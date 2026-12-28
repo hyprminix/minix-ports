@@ -6,6 +6,7 @@ HOMEPAGE=https://gitlab.gnome.org/GNOME/libxml2
 LICENSE=mit
 CATEGORIES=textproc
 VERSION=2.15.4
+PKGREVISION=1
 URL=https://download.gnome.org/sources/libxml2/2.15/libxml2-$VERSION.tar.xz
 
 port_configure() {

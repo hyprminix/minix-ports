@@ -5,6 +5,7 @@ HOMEPAGE=https://www.littlecms.com/
 LICENSE=mit
 CATEGORIES=graphics
 VERSION=2.20
+PKGREVISION=1
 URL=https://github.com/mm2/Little-CMS/releases/download/lcms$VERSION/lcms2-$VERSION.tar.gz
 port_configure() {
 	autotools_configure --enable-shared --disable-static --without-jpeg \

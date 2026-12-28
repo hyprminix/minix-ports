@@ -7,6 +7,7 @@ HOMEPAGE=https://codeberg.org/dnkl/fcft
 LICENSE=mit
 CATEGORIES=fonts
 VERSION=3.1.10
+PKGREVISION=1
 URL=https://codeberg.org/dnkl/fcft/archive/$VERSION.tar.gz
 TARBALL=fcft-$VERSION.tar.gz
 SRCNAME=fcft

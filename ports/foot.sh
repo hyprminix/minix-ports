@@ -8,6 +8,7 @@ HOMEPAGE=https://codeberg.org/dnkl/foot
 LICENSE=mit
 CATEGORIES=wayland
 VERSION=1.20.2
+PKGREVISION=1
 URL=https://codeberg.org/dnkl/foot/archive/$VERSION.tar.gz
 TARBALL=foot-$VERSION.tar.gz
 SRCNAME=foot

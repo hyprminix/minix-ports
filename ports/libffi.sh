@@ -4,6 +4,7 @@ HOMEPAGE=https://sourceware.org/libffi/
 LICENSE=mit
 CATEGORIES=devel
 VERSION=3.4.6
+PKGREVISION=1
 URL=https://github.com/libffi/libffi/releases/download/v$VERSION/libffi-$VERSION.tar.gz
 port_configure() {
 	autotools_configure --disable-docs --disable-multi-os-directory \
