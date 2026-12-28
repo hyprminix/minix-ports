@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.5);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.6);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -722,6 +722,11 @@ pkg/publish.py            # publish (gh, logged in)
   database in `/usr/pkg/var/db/pkg`.  `+BUILD_INFO` says `OPSYS=Minix`,
   `MACHINE_ARCH=x86_64`, `OS_VERSION=` the tree's `OS_RELEASE`.  ELF files
   are stripped; static libraries and headers stay (native builds).
+- No paths of the build computer: mkpkgs.py replaces the directory that
+  contains the checkouts by `/usr/src` while packing (in ELF files,
+  archives and compiled Python with slashes added, so that the length
+  stays the same) and drops the cross build's `--sysroot` from text files
+  such as `curl-config`.  A package in which one is left is not made.
 - Dependencies: every ELF file's `DT_NEEDED`, mapped to the package that
   ships the library (base system libraries need none), plus the recipe's
   `DEPENDS=` for what ELF does not show (programs run, data, fonts).
@@ -764,7 +769,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.5-amd64/mpkg-0.3.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.6-amd64/mpkg-0.3.0.tgz
 mpkg update | search WORD... | info PKG... | list
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 ```
