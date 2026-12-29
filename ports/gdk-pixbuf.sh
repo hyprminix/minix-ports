@@ -4,11 +4,10 @@ COMMENT="Image loading library for GTK"
 HOMEPAGE=https://gitlab.gnome.org/GNOME/gdk-pixbuf
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=graphics
-VERSION=2.42.12
-PKGREVISION=1
-URL=https://download.gnome.org/sources/gdk-pixbuf/2.42/gdk-pixbuf-$VERSION.tar.xz
+VERSION=2.44.8
+URL=https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-$VERSION.tar.xz
 REGEN_EXCLUDE="subprojects"
-MESON_BASE="-Dpng=enabled -Dgif=enabled -Dtiff=disabled -Dothers=disabled -Dbuiltin_loaders=all -Dnative_windows_loaders=false -Dgio_sniffing=false -Dintrospection=disabled -Dgtk_doc=false -Ddocs=false -Dman=false -Dtests=false -Dinstalled_tests=false -Drelocatable=false"
+MESON_BASE="-Dpng=enabled -Dgif=enabled -Dtiff=disabled -Dglycin=disabled -Dothers=disabled -Dthumbnailer=enabled -Dbuiltin_loaders=all -Dnative_windows_loaders=false -Dgio_sniffing=false -Dintrospection=disabled -Ddocumentation=false -Dman=false -Dtests=false -Dinstalled_tests=false -Drelocatable=false"
 MESON_OPTS="$MESON_BASE -Djpeg=enabled"
 
 # GTK's resource compiler needs a native gdk-pixbuf-pixdata.  The existing

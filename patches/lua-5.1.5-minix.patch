@@ -1,0 +1,12 @@
+diff -ruN a/src/ldo.c b/src/ldo.c
+--- a/src/ldo.c	2012-01-18 04:27:10.000000000 +0200
++++ b/src/ldo.c	2026-12-29 20:23:22.873152991 +0200
+@@ -274,7 +274,7 @@
+     CallInfo *ci;
+     StkId st, base;
+     Proto *p = cl->p;
+-    luaD_checkstack(L, p->maxstacksize);
++    luaD_checkstack(L, p->maxstacksize + p->numparams);
+     func = restorestack(L, funcr);
+     if (!p->is_vararg) {  /* no varargs? */
+       base = func + 1;

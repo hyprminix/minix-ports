@@ -9,7 +9,7 @@ HOMEPAGE=https://curl.se/
 LICENSE=mit
 CATEGORIES="net www"
 VERSION=8.24.0
-PKGREVISION=1
+PKGREVISION=2
 URL=https://curl.se/download/curl-$VERSION.tar.xz
 
 port_configure() {

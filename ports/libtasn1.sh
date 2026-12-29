@@ -4,8 +4,7 @@ COMMENT="ASN.1 structure parser library"
 HOMEPAGE=https://www.gnu.org/software/libtasn1/
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=security
-VERSION=4.19.0
-PKGREVISION=1
+VERSION=4.21.0
 URL=https://ftp.gnu.org/gnu/libtasn1/libtasn1-$VERSION.tar.gz
 
 port_configure() {

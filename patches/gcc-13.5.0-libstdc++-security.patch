@@ -1,0 +1,260 @@
+Security fixes for libstdc++ that came after GCC 13.5.0, from Debian's
+gcc-13 13.5.0-5 (they are from GCC's own branches), without the tests:
+CVE-2026-102010 (PR 127656), CVE-2026-95619, CVE-2026-114691,
+CVE-2026-115455 (PR 124370), CVE-2026-115456 (PR 127666),
+CVE-2026-125709 (PR 118099).
+
+--- a/libstdc++-v3/include/bits/fstream.tcc	2026-09-11 09:09:00.615477020 +0200
++++ b/libstdc++-v3/include/bits/fstream.tcc	2026-12-29 20:32:31.485914851 +0200
+@@ -556,11 +556,18 @@
+             }
+ 	  if (this->pbase() < this->pptr())
+ 	    {
++	      struct _Guard {
++		~_Guard() { if (_M_p) _M_p->pbump(-1); }
++		basic_filebuf* _M_p;
++	      };
++	      _Guard __g = { };
++
+ 	      // If appropriate, append the overflow char.
+ 	      if (!__testeof)
+ 		{
+ 		  *this->pptr() = traits_type::to_char_type(__c);
+ 		  this->pbump(1);
++		  __g._M_p = this;
+ 		}
+ 
+ 	      // Convert pending sequence to external representation,
+@@ -568,6 +575,7 @@
+ 	      if (_M_convert_to_external(this->pbase(),
+ 					 this->pptr() - this->pbase()))
+ 		{
++		  __g._M_p = 0;
+ 		  _M_set_buffer(0);
+ 		  __ret = traits_type::not_eof(__c);
+ 		}
+--- a/libstdc++-v3/include/bits/stl_bvector.h	2026-09-11 09:09:00.624477161 +0200
++++ b/libstdc++-v3/include/bits/stl_bvector.h	2026-12-29 20:32:31.484840340 +0200
+@@ -709,6 +709,7 @@
+       { _M_impl._M_move_data(std::move(__x._M_impl)); }
+ #endif
+ 
++      // Caller must ensure the addition won't overflow.
+       _GLIBCXX_CONSTEXPR
+       static size_t
+       _S_nword(size_t __n)
+@@ -801,7 +802,7 @@
+ #endif
+       : _Base(__a)
+       {
+-	_M_initialize(__n);
++	_M_check_and_initialize(__n);
+ 	_M_initialize_value(__value);
+       }
+ 
+@@ -1348,6 +1349,9 @@
+       void
+       _M_initialize(size_type __n)
+       {
++	// Caller must ensure this, to avoid overflow in _S_nword.
++	_GLIBCXX_DEBUG_ASSERT(__n <= (size_t)-_S_word_bit);
++
+ 	if (__n)
+ 	  {
+ 	    _Bit_pointer __q = this->_M_allocate(__n);
+@@ -1358,6 +1362,17 @@
+ 	  }
+       }
+ 
++      template<typename _SizeT>
++	_GLIBCXX20_CONSTEXPR
++	void
++	_M_check_and_initialize(_SizeT __n)
++	{
++	  if (__n > max_size() || __n < 0)
++	    __throw_length_error(
++	      __N("Cannot create std::vector<bool> larger than max_size()"));
++	  _M_initialize(static_cast<size_type>(__n));
++	}
++
+       _GLIBCXX20_CONSTEXPR
+       void
+       _M_initialize_value(bool __x) _GLIBCXX_NOEXCEPT
+@@ -1383,7 +1398,7 @@
+ 	void
+ 	_M_initialize_dispatch(_Integer __n, _Integer __x, __true_type)
+ 	{
+-	  _M_initialize(static_cast<size_type>(__n));
++	  _M_check_and_initialize(static_cast<size_type>(__n));
+ 	  _M_initialize_value(__x);
+ 	}
+ 
+@@ -1411,8 +1426,7 @@
+ 	_M_initialize_range(_ForwardIterator __first, _ForwardIterator __last,
+ 			    std::forward_iterator_tag)
+ 	{
+-	  const size_type __n = std::distance(__first, __last);
+-	  _M_initialize(__n);
++	  _M_check_and_initialize(std::distance(__first, __last));
+ 	  std::copy(__first, __last, begin());
+ 	}
+ 
+--- a/libstdc++-v3/include/ext/pb_ds/detail/binary_heap_/erase_fn_imps.hpp	2026-09-11 09:09:00.645477488 +0200
++++ b/libstdc++-v3/include/ext/pb_ds/detail/binary_heap_/erase_fn_imps.hpp	2026-12-29 20:32:31.484399770 +0200
+@@ -121,6 +121,7 @@
+       entry_pointer new_entries = s_entry_allocator.allocate(new_size);
+       std::copy(m_a_entries, m_a_entries + left, new_entries);
+       s_entry_allocator.deallocate(m_a_entries, m_actual_size);
++      m_a_entries = new_entries;
+       m_actual_size = new_size;
+       resize_policy::notify_arbitrary(m_actual_size);
+     }
+--- a/libstdc++-v3/include/std/bitset	2026-09-11 09:09:00.661054223 +0200
++++ b/libstdc++-v3/include/std/bitset	2026-12-29 20:32:31.485366231 +0200
+@@ -1596,26 +1596,29 @@
+       typedef std::basic_istream<_CharT, _Traits>  __istream_type;
+       typedef typename __istream_type::ios_base    __ios_base;
+ 
++      static const bool __use_local = _Nb * sizeof(_CharT) <= 256;
++      static const size_t __array_len = _Nb != 0 ? _Nb : 1;
++
+       struct _Buffer
+       {
+-	static _GLIBCXX_CONSTEXPR bool _S_use_alloca() { return _Nb <= 256; }
+-
+-	explicit _Buffer(_CharT* __p) : _M_ptr(__p) { }
++	_Buffer() : _M_ptr(_M_local)
++	{
++	  if _GLIBCXX17_CONSTEXPR (!__use_local)
++	    _M_ptr = new _CharT[__array_len];
++	}
+ 
+ 	~_Buffer()
+ 	{
+-	  if _GLIBCXX17_CONSTEXPR (!_S_use_alloca())
++	  if _GLIBCXX17_CONSTEXPR (!__use_local)
+ 	    delete[] _M_ptr;
+ 	}
+ 
+-	_CharT* const _M_ptr;
++	_CharT* _M_ptr;
++	_CharT _M_local[__use_local ? __array_len : 1];
+       };
+-      _CharT* __ptr;
+-      if _GLIBCXX17_CONSTEXPR (_Buffer::_S_use_alloca())
+-	__ptr = (_CharT*)__builtin_alloca(_Nb);
+-      else
+-	__ptr = new _CharT[_Nb];
+-      const _Buffer __buf(__ptr);
++      _Buffer __buf __attribute__((__uninitialized__));
++
++      _CharT* __ptr = __buf._M_ptr;
+ 
+       // _GLIBCXX_RESOLVE_LIB_DEFECTS
+       // 303. Bitset input operator underspecified
+--- a/libstdc++-v3/libsupc++/new_opa.cc	2026-09-11 09:09:00.676477972 +0200
++++ b/libstdc++-v3/libsupc++/new_opa.cc	2026-12-29 20:32:31.484643110 +0200
+@@ -81,12 +81,38 @@
+   return nullptr;
+ }
+ #elif _GLIBCXX_HAVE_ALIGNED_ALLOC
+-using ::aligned_alloc;
++// We have C11 aligned_alloc but we need to satisfy its preconditions.
++static inline void*
++aligned_alloc (std::size_t al, std::size_t sz)
++{
++# if defined _AIX || defined __APPLE__
++  /* AIX 7.2.0.0 aligned_alloc incorrectly has posix_memalign's requirement
++   * that alignment is a multiple of sizeof(void*).
++   * OS X 10.15 has the same requirement.  */
++  if (al < sizeof(void*))
++    al = sizeof(void*);
++# endif
++  /* C11: the value of size shall be an integral multiple of alignment.  */
++  if (__builtin_add_overflow(sz, al - 1, &sz)) [[__unlikely__]]
++    return nullptr;
++  sz &= ~(al - 1);
++  return ::aligned_alloc(al, sz);
++}
+ #elif _GLIBCXX_HAVE__ALIGNED_MALLOC
++// Use Windows _aligned_malloc
+ static inline void*
+ aligned_alloc (std::size_t al, std::size_t sz)
+-{ return _aligned_malloc(sz, al); }
++{
++  // The Wine msvcrt.dll version of _aligned_malloc doesn't detect overflow
++  // so do it ourselves. We know al + 2 * sizeof(void*) won't overflow because
++  // has_single_bit(al) was already checked by the caller.
++  std::size_t check;
++  if (__builtin_add_overflow(sz, al + 2 * sizeof(void*), &check)) [[__unlikely__]]
++    return nullptr;
++  return _aligned_malloc(sz, al);
++}
+ #elif _GLIBCXX_HAVE_MEMALIGN
++// Use memalign (and assume that what it returns can be passed to free).
+ static inline void*
+ aligned_alloc (std::size_t al, std::size_t sz)
+ {
+@@ -103,8 +129,10 @@
+   // We need extra bytes to store the original value returned by malloc.
+   if (al < sizeof(void*))
+     al = sizeof(void*);
+-  void* const malloc_ptr = malloc(sz + al);
+-  if (!malloc_ptr)
++  if (__builtin_add_overflow(sz, al, &sz)) [[__unlikely__]]
++    return nullptr;
++  void* const malloc_ptr = malloc(sz);
++  if (!malloc_ptr) [[__unlikely__]]
+     return nullptr;
+   // Align to the requested value, leaving room for the original malloc value.
+   void* const aligned_ptr = (void *) (((uintptr_t) malloc_ptr + al) & -al);
+@@ -131,19 +159,6 @@
+   if (__builtin_expect (sz == 0, false))
+     sz = 1;
+ 
+-#if _GLIBCXX_HAVE_POSIX_MEMALIGN
+-#elif _GLIBCXX_HAVE_ALIGNED_ALLOC
+-# if defined _AIX || defined __APPLE__
+-  /* AIX 7.2.0.0 aligned_alloc incorrectly has posix_memalign's requirement
+-   * that alignment is a multiple of sizeof(void*).
+-   * OS X 10.15 has the same requirement.  */
+-  if (align < sizeof(void*))
+-    align = sizeof(void*);
+-# endif
+-  /* C11: the value of size shall be an integral multiple of alignment.  */
+-  sz = (sz + align - 1) & ~(align - 1);
+-#endif
+-
+   void *p;
+ 
+   while ((p = __gnu_cxx::aligned_alloc (align, sz)) == nullptr)
+--- a/libstdc++-v3/src/c++17/floating_from_chars.cc	2026-09-11 09:09:00.684478097 +0200
++++ b/libstdc++-v3/src/c++17/floating_from_chars.cc	2026-12-29 20:32:31.485641131 +0200
+@@ -452,13 +452,16 @@
+     // fmt has the value of one of the enumerators of chars_format.
+     __glibcxx_assert(valid_fmt(fmt));
+ 
+-    string_view res;
+-
++    // Fail if the input is empty or starts with '+'
+     if (first == last || *first == '+') [[unlikely]]
+ 	return nullptr;
+ 
+     const int neg = (*first == '-');
+ 
++    // Fail if the input consists of a lone '-'
++    if (first + neg == last)
++      return nullptr;
++
+     if (std::memchr("iInN", (unsigned char)first[neg], 4))
+       {
+ 	ptrdiff_t len = last - first;
+@@ -490,7 +493,7 @@
+ 	else // Only need 4 chars for "-NAN"
+ 	  len = neg + 3;
+ 
+-	buf.assign(first, 0, len);
++	buf.assign(first, len);
+ 	// prevent make_result correcting for "0x"
+ 	fmt = chars_format::general;
+ 	return buf.c_str();

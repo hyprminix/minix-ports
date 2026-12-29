@@ -16,7 +16,7 @@ HOMEPAGE=https://git-scm.com/
 LICENSE=gnu-gpl-v2
 CATEGORIES=devel
 VERSION=2.98.0
-PKGREVISION=1
+PKGREVISION=2
 URL=https://www.kernel.org/pub/software/scm/git/git-$VERSION.tar.xz
 
 case "$ARCH" in

@@ -12,11 +12,10 @@ COMMENT="International Components for Unicode"
 HOMEPAGE=https://icu.unicode.org/
 LICENSE=unicode
 CATEGORIES=textproc
-VERSION=74.2
-PKGREVISION=1
-URL=https://github.com/unicode-org/icu/releases/download/release-74-2/icu4c-74_2-src.tgz
+VERSION=78.3
+URL=https://github.com/unicode-org/icu/releases/download/release-$VERSION/icu4c-$VERSION-sources.tgz
 SRCNAME=icu
-TARBALL=icu4c-74_2-src.tgz
+TARBALL=icu4c-$VERSION-sources.tgz
 
 icu_host() {
 	_h="$BUILD/host"

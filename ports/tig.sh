@@ -8,7 +8,7 @@ LICENSE=gnu-gpl-v2
 CATEGORIES=devel
 DEPENDS=git
 VERSION=2.6.1
-PKGREVISION=1
+PKGREVISION=2
 URL=https://github.com/jonas/tig/releases/download/tig-$VERSION/tig-$VERSION.tar.gz
 
 port_configure() {

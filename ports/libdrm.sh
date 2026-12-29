@@ -6,7 +6,7 @@ HOMEPAGE=https://gitlab.freedesktop.org/mesa/drm
 LICENSE=mit
 CATEGORIES=graphics
 VERSION=2.4.123
-PKGREVISION=1
+PKGREVISION=2
 URL=https://dri.freedesktop.org/libdrm/libdrm-$VERSION.tar.xz
 MESON_OPTS="-Dintel=disabled -Dradeon=disabled -Damdgpu=disabled
  -Dnouveau=disabled -Dvmwgfx=disabled -Domap=disabled -Dexynos=disabled

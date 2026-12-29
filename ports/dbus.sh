@@ -6,7 +6,7 @@ HOMEPAGE=https://www.freedesktop.org/wiki/Software/dbus/
 LICENSE="afl-2.1 OR gnu-gpl-v2"
 CATEGORIES=sysutils
 VERSION=1.16.6
-PKGREVISION=1
+PKGREVISION=2
 URL=https://dbus.freedesktop.org/releases/dbus/dbus-$VERSION.tar.xz
 MESON_OPTS="-Dmessage_bus=false -Dtools=false -Dmodular_tests=disabled
  -Dsystemd=disabled -Dx11_autolaunch=disabled -Dselinux=disabled

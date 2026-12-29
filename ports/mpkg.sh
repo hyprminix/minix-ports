@@ -8,7 +8,7 @@ LICENSE=2-clause-bsd
 CATEGORIES=pkgtools
 LOCAL=yes
 VERSION=0.3.0
-PKGREVISION=1
+PKGREVISION=2
 CARGO_BINS=mpkg
 port_configure() { cargo_configure; }
 port_build() { cargo_build; }

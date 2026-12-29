@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the gcc-13.3.0 i586-elf32-minix target edits to the extracted tree
+"""Apply the gcc-13.5.0 i586-elf32-minix target edits to the extracted tree
 in CWD. Each string replacement is anchor-checked exactly once."""
 
 import os

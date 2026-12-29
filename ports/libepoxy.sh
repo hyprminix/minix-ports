@@ -4,6 +4,6 @@ HOMEPAGE=https://github.com/anholt/libepoxy
 LICENSE=mit
 CATEGORIES=graphics
 VERSION=1.5.10
-PKGREVISION=1
+PKGREVISION=2
 URL=https://download.gnome.org/sources/libepoxy/1.5/libepoxy-$VERSION.tar.xz
 MESON_OPTS="-Dx11=false -Dglx=no -Degl=yes -Ddocs=false -Dtests=false"

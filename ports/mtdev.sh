@@ -5,7 +5,7 @@ HOMEPAGE=https://bitmath.org/code/mtdev/
 LICENSE=mit
 CATEGORIES=devel
 VERSION=1.1.7
-PKGREVISION=1
+PKGREVISION=2
 URL=https://bitmath.org/code/mtdev/mtdev-$VERSION.tar.bz2
 
 port_configure() {

@@ -51,7 +51,7 @@ case "$ARCH" in
         SYSDEF="$HERE/../obj.docker.amd64/destdir.amd64"
         [ -d "$SYSDEF" ] || SYSDEF="$HERE/../obj.amd64/destdir.amd64"
         BINUTILS_ARCH_PATCH="$PATCHES/binutils-2.43.1-minix-amd64.patch"
-        GCC_ARCH_PATCH="$PATCHES/gcc-13.3.0-minix-amd64.patch"
+        GCC_ARCH_PATCH="$PATCHES/gcc-13.5.0-minix-amd64.patch"
         # libstdc++ is normally linked statically, including into shared
         # objects such as Mesa's DRI megadriver.  x86_64 requires PIC there.
         TARGET_LIBRARY_FLAGS="CFLAGS_FOR_TARGET=-fPIC CXXFLAGS_FOR_TARGET=-fPIC"
@@ -66,7 +66,7 @@ SYSROOT=$(cd "${MINIX_SYSROOT:-$SYSDEF}" && pwd)
 JOBS=$(nproc 2>/dev/null || echo 4)
 
 BINUTILS_VER=2.43.1
-GCC_VER=13.3.0
+GCC_VER=13.5.0
 
 log() { echo "==> $*"; }
 die() { echo "build-toolchain: ERROR: $*" >&2; exit 1; }
@@ -129,6 +129,17 @@ build_binutils() {
 build_gcc() {
     prep "gcc-$GCC_VER" "gcc-$GCC_VER.tar.xz" \
         "$PATCHES/gcc-$GCC_VER-minix.patch" "$GCC_ARCH_PATCH"
+    # Later security fixes of libstdc++.  Programs contain this library:
+    # rebuild those in C++ after a change (build-toolchain.sh gcc first).
+    p="gcc-$GCC_VER-libstdc++-security"
+    if ! cmp -s "$PATCHES/$p.patch" "$SRC/gcc-$GCC_VER/.$p"; then
+        [ ! -f "$SRC/gcc-$GCC_VER/.$p" ] || \
+            die "$p.patch changed: remove $SRC/gcc-$GCC_VER"
+        log "applying $p.patch"
+        (cd "$SRC/gcc-$GCC_VER" && patch -s -p1 --no-backup-if-mismatch \
+            < "$PATCHES/$p.patch") || die "$p.patch failed"
+        cp "$PATCHES/$p.patch" "$SRC/gcc-$GCC_VER/.$p"
+    fi
     b="$BUILD/gcc"
     mkdir -p "$b"
     # MINIX's libc has the stack protector's functions (no libssp needed);

@@ -99,8 +99,16 @@ if [ "$LOCAL" != yes ]; then
 TARBALL="$HERE/src/${TARBALL:-$(basename "$URL")}"
 [ -f "$TARBALL" ] || curl -sSfL -o "$TARBALL" "$URL"
 fi
+# A source directory without the version in its name may be that of another
+# version: a file in it says which.
+if [ "$LOCAL" != yes ] && [ -d "$SRC" ] &&
+    [ "${SRCNAME%"$VERSION"*}" = "$SRCNAME" ] &&
+    [ "$(cat "$SRC/.port-version" 2> /dev/null)" != "$VERSION" ]; then
+	echo "$NAME: $SRC is not version $VERSION: move it away" >&2; exit 1
+fi
 if [ ! -d "$SRC" ]; then
 	tar -C "$HERE/src" -xf "$TARBALL"
+	echo "$VERSION" > "$SRC/.port-version"
 	P="$HERE/patches/$NAME-$VERSION-minix.patch"
 	if [ -f "$P" ]; then
 		(cd "$SRC" && patch -p1 < "$P")

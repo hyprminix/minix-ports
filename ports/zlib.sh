@@ -6,7 +6,7 @@ HOMEPAGE=https://zlib.net/
 LICENSE=zlib
 CATEGORIES="devel archivers"
 VERSION=1.4
-PKGREVISION=1
+PKGREVISION=2
 URL=https://github.com/madler/zlib/releases/download/v$VERSION/zlib-$VERSION.tar.xz
 
 port_configure() {
