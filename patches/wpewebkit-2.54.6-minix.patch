@@ -1,6 +1,6 @@
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/JavaScriptCore/heap/BlockDirectory.cpp b/Source/JavaScriptCore/heap/BlockDirectory.cpp
 --- a/Source/JavaScriptCore/heap/BlockDirectory.cpp	2026-10-09 18:42:48.064907600 +0200
-+++ b/Source/JavaScriptCore/heap/BlockDirectory.cpp	2026-12-25 17:13:09.739270693 +0200
++++ b/Source/JavaScriptCore/heap/BlockDirectory.cpp	2026-12-25 18:12:04.793911596 +0200
 @@ -68,8 +68,8 @@
  {
      // FIXME: We should figure out a solution for Windows and PlayStation.
@@ -14,7 +14,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      auto numberOfPagesInMarkedBlock = MarkedBlock::blockSize / pageSize;
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp b/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp
 --- a/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp	2026-07-27 17:40:28.661404600 +0200
-+++ b/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp	2026-12-25 17:24:41.445110306 +0200
++++ b/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp	2026-12-25 18:12:04.794101316 +0200
 @@ -68,7 +68,7 @@
          }
          cacheVersion.construct(0);
@@ -26,7 +26,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
              if (!dladdr(jsFunctionAddr, &info))
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp b/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp
 --- a/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp	2026-10-09 18:43:02.382652500 +0200
-+++ b/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp	2026-12-25 17:26:52.912445778 +0200
++++ b/Source/ThirdParty/skia/src/ports/SkMemory_malloc.cpp	2026-12-25 18:12:04.794195657 +0200
 @@ -126,7 +126,7 @@
      #elif defined(SK_BUILD_FOR_ANDROID) && __ANDROID_API__ >= 17
          completeSize = malloc_usable_size(addr);
@@ -38,7 +38,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      #elif defined(SK_BUILD_FOR_WIN)
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/ThirdParty/xdgmime/src/xdgmime.c b/Source/ThirdParty/xdgmime/src/xdgmime.c
 --- a/Source/ThirdParty/xdgmime/src/xdgmime.c	2026-07-27 17:40:36.070233600 +0200
-+++ b/Source/ThirdParty/xdgmime/src/xdgmime.c	2026-12-25 17:13:09.752882786 +0200
++++ b/Source/ThirdParty/xdgmime/src/xdgmime.c	2026-12-25 18:12:04.794326297 +0200
 @@ -259,7 +259,12 @@
  
    xdg_data_dirs = getenv ("XDG_DATA_DIRS");
@@ -52,9 +52,421 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
  
    ptr = xdg_data_dirs;
  
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebCore/page/SecurityOrigin.cpp b/Source/WebCore/page/SecurityOrigin.cpp
+--- a/Source/WebCore/page/SecurityOrigin.cpp	2026-10-09 18:43:08.257549000 +0200
++++ b/Source/WebCore/page/SecurityOrigin.cpp	2026-12-29 08:55:09.538455466 +0200
+@@ -375,7 +375,7 @@
+     if (m_universalAccess)
+         return true;
+ 
+-#if !PLATFORM(IOS_FAMILY) && !ENABLE(BUBBLEWRAP_SANDBOX)
++#if !PLATFORM(IOS_FAMILY) && !ENABLE(BUBBLEWRAP_SANDBOX) && !OS(MINIX) // The web process cannot see the files.
+     if (m_data.protocol() == "file"_s && url.protocolIsFile() && !FileSystem::filesHaveSameVolume(m_filePath, url.fileSystemPath()))
+         return false;
+ #endif
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebCore/platform/unix/SharedMemoryUnix.cpp b/Source/WebCore/platform/unix/SharedMemoryUnix.cpp
+--- a/Source/WebCore/platform/unix/SharedMemoryUnix.cpp	2026-07-27 17:40:39.163670800 +0200
++++ b/Source/WebCore/platform/unix/SharedMemoryUnix.cpp	2026-12-29 08:09:56.837371911 +0200
+@@ -108,7 +108,7 @@
+         tempName = name.utf8();
+ 
+         do {
+-            fileDescriptor = shm_open(tempName.data(), O_CREAT | O_RDWR, S_IRUSR | S_IWUSR);
++            fileDescriptor = shm_open(tempName.data(), O_CREAT | O_EXCL | O_RDWR, S_IRUSR | S_IWUSR);
+         } while (fileDescriptor == -1 && errno == EINTR);
+     }
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.cpp b/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.cpp
+--- a/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.cpp	2026-12-08 02:29:40.152021600 +0200
++++ b/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.cpp	2026-12-29 08:09:56.833191101 +0200
+@@ -611,6 +611,9 @@
+         RELEASE_LOG_ERROR(Loading, "scheduleResourceLoad: dropping load from process %" PRIu64 " for pageID not in allow-list", m_webProcessIdentifier.toUInt64());
+         return;
+     }
++#if OS(MINIX)
++    MESSAGE_CHECK(areFilesOfRequestAllowed(loadParameters.request));
++#endif
+ 
+     CONNECTION_RELEASE_LOG(Loading, "scheduleResourceLoad: (parentPID=%d, pageProxyID=%" PRIu64 ", webPageID=%" PRIu64 ", frameID=%" PRIu64 ", resourceID=%" PRIu64 ", existingLoaderToResume=%" PRIu64 ")", loadParameters.parentPID, loadParameters.webPageProxyID.toUInt64(), loadParameters.webPageID.toUInt64(), loadParameters.webFrameID.toUInt64(), loadParameters.identifier ? loadParameters.identifier->toUInt64() : 0, existingLoaderToResume ? existingLoaderToResume->toUInt64() : 0);
+ 
+@@ -692,6 +695,9 @@
+         RELEASE_LOG_ERROR(Loading, "performSynchronousLoad: dropping load from process %" PRIu64 " for pageID not in allow-list", m_webProcessIdentifier.toUInt64());
+         return reply({ }, { }, { });
+     }
++#if OS(MINIX)
++    MESSAGE_CHECK_COMPLETION(areFilesOfRequestAllowed(loadParameters.request), reply({ }, { }, { }));
++#endif
+     CONNECTION_RELEASE_LOG(Loading, "performSynchronousLoad: (parentPID=%d, pageProxyID=%" PRIu64 ", webPageID=%" PRIu64 ", frameID=%" PRIu64 ", resourceID=%" PRIu64 ")", loadParameters.parentPID, loadParameters.webPageProxyID.toUInt64(), loadParameters.webPageID.toUInt64(), loadParameters.webFrameID.toUInt64(), loadParameters.identifier ? loadParameters.identifier->toUInt64() : 0);
+ 
+     auto identifier = loadParameters.identifier;
+@@ -718,6 +724,9 @@
+         RELEASE_LOG_ERROR(Loading, "loadPing: dropping ping from process %" PRIu64 " for pageID not in allow-list", m_webProcessIdentifier.toUInt64());
+         return;
+     }
++#if OS(MINIX)
++    MESSAGE_CHECK(areFilesOfRequestAllowed(loadParameters.request));
++#endif
+     CONNECTION_RELEASE_LOG(Loading, "loadPing: (parentPID=%d, pageProxyID=%" PRIu64 ", webPageID=%" PRIu64 ", frameID=%" PRIu64 ", resourceID=%" PRIu64 ")", loadParameters.parentPID, loadParameters.webPageProxyID.toUInt64(), loadParameters.webPageID.toUInt64(), loadParameters.webFrameID.toUInt64(), loadParameters.identifier ? loadParameters.identifier->toUInt64() : 0);
+ 
+     auto completionHandler = [connection = m_connection, identifier = *loadParameters.identifier] (const ResourceError& error, const ResourceResponse& response) {
+@@ -805,6 +814,9 @@
+ void NetworkConnectionToWebProcess::preconnectTo(PreconnectRequest&& preconnectRequest)
+ {
+     MESSAGE_CHECK(!preconnectRequest.request.httpBody());
++#if OS(MINIX)
++    MESSAGE_CHECK(areFilesOfRequestAllowed(preconnectRequest.request));
++#endif
+ 
+     CONNECTION_RELEASE_LOG(Loading, "preconnectTo: (parentPID=%d, pageProxyID=%" PRIu64 ", webPageID=%" PRIu64 ", frameID=%" PRIu64 ", resourceID=%" PRIu64 ")", legacyPresentingApplicationPID(), preconnectRequest.webPageProxyID.toUInt64(), preconnectRequest.webPageID.toUInt64(), preconnectRequest.webFrameID.toUInt64(), preconnectRequest.preconnectionIdentifier ? preconnectRequest.preconnectionIdentifier->toUInt64() : 0);
+ 
+@@ -886,6 +898,10 @@
+     if (!request.firstPartyForCookies().isEmpty())
+         MESSAGE_CHECK(m_networkProcess->allowsFirstPartyForCookies(m_webProcessIdentifier, request.firstPartyForCookies()) == NetworkProcess::AllowCookieAccess::Allow);
+ 
++#if OS(MINIX)
++    MESSAGE_CHECK(areFilesOfRequestAllowed(request));
++#endif
++
+     protect(m_networkProcess->downloadManager())->startDownload(m_sessionID, downloadID, request, topOrigin, isNavigatingToAppBoundDomain, suggestedName, fromDownloadAttribute, frameID, pageID, webProcessIdentifier());
+ }
+ 
+@@ -904,6 +920,10 @@
+     if (!request.firstPartyForCookies().isEmpty())
+         MESSAGE_CHECK(m_networkProcess->allowsFirstPartyForCookies(m_webProcessIdentifier, request.firstPartyForCookies()) == NetworkProcess::AllowCookieAccess::Allow);
+ 
++#if OS(MINIX)
++    MESSAGE_CHECK(areFilesOfRequestAllowed(request));
++#endif
++
+     if (!mainResourceLoadIdentifier) {
+         protect(m_networkProcess->downloadManager())->startDownload(m_sessionID, downloadID, request, topOrigin, isNavigatingToAppBoundDomain);
+         return;
+@@ -1263,9 +1283,33 @@
+         path = parentPath;
+         parentPath = FileSystem::parentPath(path);
+     }
++#if OS(MINIX)
++    // The process loads file: URLs for the user; see WebPageProxy.
++    return m_allowedFilePaths.contains("/"_s);
++#else
+     return false;
++#endif
+ }
+ 
++#if OS(MINIX)
++// The web process is in a sandbox, and this process is what reads files for
++// it: only those that the UI process has told us about.
++bool NetworkConnectionToWebProcess::areFilesOfRequestAllowed(const ResourceRequest& request)
++{
++    if (request.url().protocolIsFile() && !isFilePathAllowed(request.url().fileSystemPath()))
++        return false;
++
++    if (RefPtr body = request.httpBody()) {
++        for (auto& element : body->elements()) {
++            auto* fileData = std::get_if<FormDataElement::EncodedFileData>(&element.data);
++            if (fileData && !isFilePathAllowed(fileData->filename))
++                return false;
++        }
++    }
++    return true;
++}
++#endif
++
+ static bool shouldCheckBlobFileAccess()
+ {
+ #if PLATFORM(COCOA)
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.h b/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.h
+--- a/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.h	2026-12-08 02:29:40.153021600 +0200
++++ b/Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.h	2026-12-29 08:09:56.832489781 +0200
+@@ -355,6 +355,11 @@
+     void registerBlobPathForTesting(const String& path, CompletionHandler<void()>&&);
+     void generalStoragePathForTesting(CompletionHandler<void(String&&)>&&);
+     bool isFilePathAllowed(String path);
++#if OS(MINIX)
++public:
++    bool areFilesOfRequestAllowed(const WebCore::ResourceRequest&);
++private:
++#endif
+ 
+     void registerBlobURLHandle(const URL&, const std::optional<WebCore::SecurityOriginData>& topOrigin);
+     void unregisterBlobURLHandle(const URL&, const std::optional<WebCore::SecurityOriginData>& topOrigin);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/NetworkProcess/NetworkProcess.cpp b/Source/WebKit/NetworkProcess/NetworkProcess.cpp
+--- a/Source/WebKit/NetworkProcess/NetworkProcess.cpp	2026-12-18 14:09:49.408563600 +0200
++++ b/Source/WebKit/NetworkProcess/NetworkProcess.cpp	2026-12-29 08:09:56.834328941 +0200
+@@ -424,6 +424,10 @@
+ 
+     ASSERT(!m_webProcessConnections.contains(identifier));
+     m_webProcessConnections.add(identifier, WTF::move(newConnection));
++#if OS(MINIX)
++    for (auto& path : m_pendingAllowedFilePaths.take(identifier))
++        connection->allowAccessToFile(path);
++#endif
+ 
+     CheckedPtr storage = storageSession(sessionID);
+ 
+@@ -3531,6 +3535,10 @@
+         for (auto& path : paths)
+             connection->allowAccessToFile(path);
+     }
++#if OS(MINIX)
++    else
++        m_pendingAllowedFilePaths.ensure(processID, [] { return Vector<String> { }; }).iterator->value.appendVector(paths);
++#endif
+     completionHandler();
+ }
+ 
+@@ -3541,6 +3549,10 @@
+             SandboxExtension::consumePermanently(*handle);
+         connection->allowAccessToFile(path);
+     }
++#if OS(MINIX)
++    else
++        m_pendingAllowedFilePaths.ensure(processID, [] { return Vector<String> { }; }).iterator->value.append(path);
++#endif
+     completionHandler();
+ }
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/NetworkProcess/NetworkProcess.h b/Source/WebKit/NetworkProcess/NetworkProcess.h
+--- a/Source/WebKit/NetworkProcess/NetworkProcess.h	2026-12-18 14:09:49.409563500 +0200
++++ b/Source/WebKit/NetworkProcess/NetworkProcess.h	2026-12-29 08:09:56.833939701 +0200
+@@ -680,6 +680,10 @@
+     HashMap<WebCore::ProcessIdentifier, AllowedFirstParties> m_allowedFirstPartiesForCookies;
+     HashMap<WebCore::ProcessIdentifier, HashSet<WebPageProxyIdentifier>> m_allowedWebPageProxyIdentifiers;
+     HashMap<DownloadID, WebCore::ProcessIdentifier> m_authorizedDownloads;
++#if OS(MINIX)
++    // For web processes that have not connected yet.
++    HashMap<WebCore::ProcessIdentifier, Vector<String>> m_pendingAllowedFilePaths;
++#endif
+ 
+ #if PLATFORM(COCOA)
+     void platformInitializeNetworkProcessCocoa(const NetworkProcessCreationParameters&);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
+--- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp	2026-12-18 14:09:49.410563700 +0200
++++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp	2026-12-29 08:09:56.833551961 +0200
+@@ -1570,6 +1570,16 @@
+ {
+     LOADER_RELEASE_LOG("continueWillSendRequest: (isAllowedToAskUserForCredentials=%d)", isAllowedToAskUserForCredentials);
+ 
++#if OS(MINIX)
++    // The web process may have changed the request.
++    if (newRequest.url().protocolIsFile() || !protect(connectionToWebProcess())->areFilesOfRequestAllowed(newRequest)) {
++        LOADER_RELEASE_LOG_ERROR("continueWillSendRequest: the request has files that are not allowed");
++        completionHandler({ });
++        abort();
++        return;
++    }
++#endif
++
+     // If there is a match in the network cache, we need to reuse the original cache policy and partition.
+     // This must happen before any branch below that may store a redirect in the disk cache, otherwise a
+     // compromised WebContent process could poison the cache for an arbitrary partition.
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/NetworkProcess/soup/NetworkDataTaskSoup.cpp b/Source/WebKit/NetworkProcess/soup/NetworkDataTaskSoup.cpp
+--- a/Source/WebKit/NetworkProcess/soup/NetworkDataTaskSoup.cpp	2026-12-18 14:09:49.415563600 +0200
++++ b/Source/WebKit/NetworkProcess/soup/NetworkDataTaskSoup.cpp	2026-12-29 08:41:44.810815764 +0200
+@@ -1227,6 +1227,9 @@
+     else
+         outputStream = adoptGRef(g_file_create(m_downloadDestinationFile.get(), G_FILE_CREATE_NONE, nullptr, &error.outPtr()));
+     if (!outputStream) {
++        // It is not ours: do not let cleanDownloadFiles() delete a file that
++        // was there before.
++        m_downloadDestinationFile = nullptr;
+         didFailDownload(downloadDestinationError(m_response, String::fromUTF8(error->message)));
+         return;
+     }
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/NetworkProcess/soup/NetworkProcessMainSoup.cpp b/Source/WebKit/NetworkProcess/soup/NetworkProcessMainSoup.cpp
+--- a/Source/WebKit/NetworkProcess/soup/NetworkProcessMainSoup.cpp	2026-07-27 17:40:39.794386400 +0200
++++ b/Source/WebKit/NetworkProcess/soup/NetworkProcessMainSoup.cpp	2026-12-29 08:38:38.497285851 +0200
+@@ -36,8 +36,42 @@
+ #include <pal/crypto/gcrypt/Initialization.h>
+ #endif
+ 
++#if OS(MINIX)
++#include "SandboxMinix.h"
++#endif
++
+ namespace WebKit {
+ 
++#if OS(MINIX)
++// The network process handles answers of servers, and keeps cookies, caches
++// and databases.  It reads any file, as it loads file: URLs, but it writes
++// only to the folders for data and downloads, and does not start programs or
++// talk to other ones.
++static void enterSandbox()
++{
++    if (!SandboxMinix::isEnabled())
++        return;
++
++    const int readWrite = SANDBOX_READ | SANDBOX_WRITE;
++
++    SandboxMinix sandbox;
++    sandbox.add("/"_s, SANDBOX_READ);
++    sandbox.addSystem();
++    // Where downloads go if the application does not say: see WebKitDownload.
++    GUniquePtr<char> downloads(g_strdup(g_get_user_special_dir(G_USER_DIRECTORY_DOWNLOAD)));
++    if (!downloads)
++        downloads.reset(g_build_filename(g_get_home_dir(), "Downloads", nullptr));
++    for (const char* path : std::initializer_list<const char*> { g_get_user_data_dir(), g_get_user_cache_dir(), downloads.get() }) {
++        g_mkdir_with_parents(path, 0700);
++        sandbox.add(CString(path), readWrite);
++    }
++    // For all libraries the same one, instead of /tmp for some.
++    g_setenv("TMPDIR", "/var/tmp", FALSE);
++    sandbox.add(CString(g_getenv("TMPDIR")), readWrite);
++    sandbox.enter(SANDBOX_INET | SANDBOX_SYSCTL);
++}
++#endif
++
+ class NetworkProcessMainSoup final: public AuxiliaryProcessMainBaseNoSingleton<NetworkProcess> {
+ public:
+     bool platformInitialize() override
+@@ -45,6 +79,9 @@
+ #if USE(GCRYPT)
+         PAL::GCrypt::initialize();
+ #endif
++#if OS(MINIX)
++        enterSandbox();
++#endif
+         return true;
+     }
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/Shared/glib/SandboxMinix.h b/Source/WebKit/Shared/glib/SandboxMinix.h
+--- a/Source/WebKit/Shared/glib/SandboxMinix.h	1970-01-01 02:00:00.000000000 +0200
++++ b/Source/WebKit/Shared/glib/SandboxMinix.h	2026-12-29 08:34:32.887834241 +0200
+@@ -0,0 +1,94 @@
++/*
++ * The sandbox of the web and network processes on MINIX: sandbox_enter(2).
++ * It is entered before the process handles anything from the network, and
++ * there is no way back.  What it needs and is not in the lists has to be
++ * opened by the UI process, which sends the file descriptor.
++ *
++ * WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 turns it off, as on Linux.
++ */
++
++#pragma once
++
++#if OS(MINIX)
++
++#include <minix/sandbox.h>
++
++#include <errno.h>
++#include <glib.h>
++#include <string.h>
++#include <wtf/AvailableMemory.h>
++#include <wtf/NumberOfCores.h>
++#include <wtf/RAMSize.h>
++#include <wtf/Vector.h>
++#include <wtf/text/CString.h>
++
++WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
++
++namespace WebKit {
++
++class SandboxMinix {
++public:
++    static bool isEnabled()
++    {
++        const char* disabled = g_getenv("WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS");
++        return !disabled || !strcmp(disabled, "0");
++    }
++
++    void add(CString&& path, int access)
++    {
++        if (!path.isNull() && path.length() && path.data()[0] == '/')
++            m_rules.append({ WTF::move(path), access | SANDBOX_OPTIONAL });
++    }
++
++    void addIn(const char* directory, const char* name, int access)
++    {
++        GUniquePtr<char> path(g_build_filename(directory, name, nullptr));
++        add(CString(path.get()), access);
++    }
++
++    // What every program needs: libraries, data files and random numbers.
++    void addSystem()
++    {
++        for (const char* path : { "/etc", "/lib", "/libexec", "/usr/lib", "/usr/libexec", "/usr/share",
++            "/usr/pkg/etc", "/usr/pkg/lib", "/usr/pkg/libexec", "/usr/pkg/share",
++            "/dev/random", "/dev/urandom", "/dev/zero" })
++            add(CString(path), SANDBOX_READ);
++        add("/dev/null"_s, SANDBOX_READ | SANDBOX_WRITE);
++
++        // Shared memory: only new files, not those of other programs.
++        add("/dev/shm"_s, SANDBOX_CREATE);
++
++        if (const char* libraryPath = g_getenv("LD_LIBRARY_PATH")) {
++            GUniquePtr<char*> paths(g_strsplit(libraryPath, ":", 16));
++            for (char** path = paths.get(); *path; ++path)
++                add(CString(*path), SANDBOX_READ);
++        }
++    }
++
++    void enter(int flags)
++    {
++        // These are kept, and cannot be asked for later.
++        WTF::numberOfProcessorCores();
++        WTF::availableMemory();
++        ramSize();
++
++        Vector<struct sandbox_rule> rules;
++        for (auto& rule : m_rules)
++            rules.append({ rule.path.data(), rule.access });
++        if (sandbox_enter(rules.span().data(), rules.size(), flags))
++            g_error("Failed to enter the sandbox: %s", g_strerror(errno));
++    }
++
++private:
++    struct Rule {
++        CString path;
++        int access;
++    };
++    Vector<Rule> m_rules;
++};
++
++} // namespace WebKit
++
++WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
++
++#endif // OS(MINIX)
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/UIProcess/API/glib/WebKitDownload.cpp b/Source/WebKit/UIProcess/API/glib/WebKitDownload.cpp
+--- a/Source/WebKit/UIProcess/API/glib/WebKitDownload.cpp	2026-10-09 18:43:10.701506400 +0200
++++ b/Source/WebKit/UIProcess/API/glib/WebKitDownload.cpp	2026-12-29 08:36:44.682841687 +0200
+@@ -155,6 +155,12 @@
+     if (!downloadsDir) {
+         // If we don't have XDG user dirs info, set just to HOME.
+         downloadsDir = g_get_home_dir();
++#if OS(MINIX)
++        // The network process may not write there: see its enterSandbox(),
++        // which has made this directory.
++        static NeverDestroyed<GUniquePtr<char>> homeDownloads(g_build_filename(downloadsDir, "Downloads", nullptr));
++        downloadsDir = homeDownloads->get();
++#endif
+     }
+     download->priv->destination.reset(g_build_filename(downloadsDir, filename.get(), nullptr));
+ #if !ENABLE(2022_GLIB_API)
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
+--- a/Source/WebKit/UIProcess/WebPageProxy.cpp	2026-12-18 19:14:52.058167000 +0200
++++ b/Source/WebKit/UIProcess/WebPageProxy.cpp	2026-12-29 08:10:08.516328964 +0200
+@@ -2138,8 +2138,17 @@
+     if (auto sandboxExtensionHandle = createSandboxExtension("/"_s)) {
+         WEBPAGEPROXY_RELEASE_LOG(Sandbox, "maybeInitializeSandboxExtensionHandle: created sandbox extension to root of filesystem");
+         willAcquireUniversalFileReadSandboxExtension(process);
++#if OS(MINIX)
++        // A page from a file may refer to files in other directories, so this
++        // process may load all.  The network process checks it, and has to be
++        // told again if it is started again.
++        if (RefPtr dataStore = process.websiteDataStore())
++            protect(dataStore->networkProcess())->addAllowedFilePaths(process, { "/"_s });
++        String basePath { "file:///"_s };
++#else
+         auto baseURL = url.truncatedForUseAsBase();
+         auto basePath = baseURL.fileSystemPath();
++#endif
+         process.assumeReadAccessToBaseURL(*this, basePath, [sandboxExtensionHandle = WTF::move(*sandboxExtensionHandle), completionHandler = WTF::move(completionHandler)] () mutable {
+             completionHandler(WTF::move(sandboxExtensionHandle));
+         });
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
 --- a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp	2026-10-09 18:43:11.579491000 +0200
-+++ b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp	2026-12-25 18:06:34.239811822 +0200
++++ b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp	2026-12-25 18:12:04.794510457 +0200
 @@ -214,6 +214,12 @@
  
      const char* enableCPURendering = getenv("WEBKIT_SKIA_ENABLE_CPU_RENDERING");
@@ -68,9 +480,83 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      if (enableCPURendering && strcmp(enableCPURendering, "0"))
          ProcessCapabilities::setCanUseAcceleratedBuffers(false);
      IGNORE_CLANG_WARNINGS_END
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WebKit/WebProcess/wpe/WebProcessMainWPE.cpp b/Source/WebKit/WebProcess/wpe/WebProcessMainWPE.cpp
+--- a/Source/WebKit/WebProcess/wpe/WebProcessMainWPE.cpp	2026-10-09 18:43:11.580491000 +0200
++++ b/Source/WebKit/WebProcess/wpe/WebProcessMainWPE.cpp	2026-12-29 08:34:19.496439052 +0200
+@@ -50,9 +50,47 @@
+ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
+ #endif
+ 
++#if OS(MINIX)
++#include "SandboxMinix.h"
++#include <WebCore/UserAgent.h>
++#include <fontconfig/fontconfig.h>
++#endif
++
+ namespace WebKit {
+ using namespace WebCore;
+ 
++#if OS(MINIX)
++// The web process runs the code of web pages.  It reads fonts and other data
++// of the system; it does not start programs, use the network, or see the
++// user's files.
++static void enterSandbox()
++{
++    if (!SandboxMinix::isEnabled())
++        return;
++
++    // The name of the system, which is kept, and the list of fonts, for which
++    // fontconfig may write its cache.
++    standardUserAgent();
++    FcInit();
++
++    // Mesa makes the buffers for the compositor here.
++    g_setenv("XDG_RUNTIME_DIR", "/dev/shm", TRUE);
++    g_setenv("TMPDIR", "/dev/shm", TRUE);
++    GUniquePtr<char> cores(g_strdup_printf("%d", WTF::numberOfProcessorCores()));
++    g_setenv("LP_NUM_THREADS", cores.get(), FALSE);
++
++    SandboxMinix sandbox;
++    sandbox.addSystem();
++    sandbox.add("/usr/pkg/var/cache/fontconfig"_s, SANDBOX_READ);
++    sandbox.addIn(g_get_home_dir(), ".fonts", SANDBOX_READ);
++    sandbox.addIn(g_get_home_dir(), ".fontconfig", SANDBOX_READ);
++    sandbox.addIn(g_get_user_data_dir(), "fonts", SANDBOX_READ);
++    sandbox.addIn(g_get_user_config_dir(), "fontconfig", SANDBOX_READ);
++    sandbox.addIn(g_get_user_cache_dir(), "fontconfig", SANDBOX_READ);
++    sandbox.enter(0);
++}
++#endif
++
+ class WebProcessMainWPE final : public AuxiliaryProcessMainBase<WebProcess> {
+ public:
+     bool platformInitialize() override
+@@ -79,6 +117,10 @@
+         // FIXME: This should be probably called in other processes as well.
+         g_set_prgname("WPEWebProcess");
+ 
++#if OS(MINIX)
++        enterSandbox();
++#endif
++
+         return true;
+     }
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml b/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
+--- a/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml	2026-12-09 21:25:01.072927500 +0200
++++ b/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml	2026-12-29 08:09:56.837614171 +0200
+@@ -964,7 +964,7 @@
+       "PLATFORM(COCOA)": true
+       default: false
+     WebKit:
+-      "PLATFORM(COCOA)": true
++      "PLATFORM(COCOA) || OS(MINIX)": true
+       default: false
+     WebCore:
+       "PLATFORM(COCOA)": true
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp
 --- a/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp	2026-10-09 18:43:04.751610800 +0200
-+++ b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp	2026-12-25 17:15:55.506071638 +0200
++++ b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp	2026-12-25 18:12:04.794610607 +0200
 @@ -33,8 +33,13 @@
  
  size_t memoryFootprint()
@@ -87,7 +573,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
  } // namespace WTF
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/InlineASM.h b/Source/WTF/wtf/InlineASM.h
 --- a/Source/WTF/wtf/InlineASM.h	2026-07-27 17:40:36.204392200 +0200
-+++ b/Source/WTF/wtf/InlineASM.h	2026-12-25 17:13:09.739458563 +0200
++++ b/Source/WTF/wtf/InlineASM.h	2026-12-25 18:12:04.794666787 +0200
 @@ -43,7 +43,7 @@
  #define THUMB_FUNC_PARAM(name)
  #endif
@@ -115,7 +601,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      || OS(WINDOWS)
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/linux/HighPriorityThreads.cpp b/Source/WTF/wtf/linux/HighPriorityThreads.cpp
 --- a/Source/WTF/wtf/linux/HighPriorityThreads.cpp	2026-12-04 11:32:56.092026700 +0200
-+++ b/Source/WTF/wtf/linux/HighPriorityThreads.cpp	2026-12-25 17:15:38.863923344 +0200
++++ b/Source/WTF/wtf/linux/HighPriorityThreads.cpp	2026-12-25 18:12:04.794730267 +0200
 @@ -102,9 +102,15 @@
  
  void HighPriorityThreads::applyState(const Thread& thread, Thread::SchedulingState state)
@@ -135,7 +621,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      if (state == Thread::SchedulingState::Full)
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/MemoryPressureHandler.cpp b/Source/WTF/wtf/MemoryPressureHandler.cpp
 --- a/Source/WTF/wtf/MemoryPressureHandler.cpp	2026-10-09 18:43:04.652612400 +0200
-+++ b/Source/WTF/wtf/MemoryPressureHandler.cpp	2026-12-25 17:13:09.739791913 +0200
++++ b/Source/WTF/wtf/MemoryPressureHandler.cpp	2026-12-25 18:12:04.794825308 +0200
 @@ -67,7 +67,7 @@
  }
  
@@ -147,7 +633,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      : m_windowsMeasurementTimer(RunLoop::mainSingleton(), "MemoryPressureHandler::WindowsMeasurementTimer"_s, this, &MemoryPressureHandler::windowsMeasurementTimerFired)
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/MemoryPressureHandler.h b/Source/WTF/wtf/MemoryPressureHandler.h
 --- a/Source/WTF/wtf/MemoryPressureHandler.h	2026-12-18 14:09:49.218566700 +0200
-+++ b/Source/WTF/wtf/MemoryPressureHandler.h	2026-12-25 17:13:09.739651473 +0200
++++ b/Source/WTF/wtf/MemoryPressureHandler.h	2026-12-25 18:12:04.794924718 +0200
 @@ -98,7 +98,7 @@
      WTF_EXPORT_PRIVATE void NODELETE setMemoryFootprintPollIntervalForTesting(Seconds);
      WTF_EXPORT_PRIVATE void setShouldUsePeriodicMemoryMonitor(bool);
@@ -168,7 +654,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      void holdOffTimerFired();
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/NumberOfCores.cpp b/Source/WTF/wtf/NumberOfCores.cpp
 --- a/Source/WTF/wtf/NumberOfCores.cpp	2026-10-09 18:43:04.654612500 +0200
-+++ b/Source/WTF/wtf/NumberOfCores.cpp	2026-12-25 18:06:34.239699752 +0200
++++ b/Source/WTF/wtf/NumberOfCores.cpp	2026-12-25 18:12:04.795071818 +0200
 @@ -33,7 +33,7 @@
  
  #if OS(DARWIN)
@@ -189,7 +675,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      s_numberOfCores = sysconfResult < 0 ? defaultIfUnavailable : static_cast<int>(sysconfResult);
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/PlatformOS.h b/Source/WTF/wtf/PlatformOS.h
 --- a/Source/WTF/wtf/PlatformOS.h	2026-07-27 17:40:36.231392100 +0200
-+++ b/Source/WTF/wtf/PlatformOS.h	2026-12-25 17:13:09.739522663 +0200
++++ b/Source/WTF/wtf/PlatformOS.h	2026-12-25 18:12:04.795125168 +0200
 @@ -112,6 +112,11 @@
  #define WTF_OS_LINUX 1
  #endif
@@ -212,7 +698,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
      || defined(unix)        \
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/PlatformWPE.cmake b/Source/WTF/wtf/PlatformWPE.cmake
 --- a/Source/WTF/wtf/PlatformWPE.cmake	2026-10-09 18:43:04.668612200 +0200
-+++ b/Source/WTF/wtf/PlatformWPE.cmake	2026-12-25 17:15:38.863771484 +0200
++++ b/Source/WTF/wtf/PlatformWPE.cmake	2026-12-25 18:12:04.795219358 +0200
 @@ -20,7 +20,6 @@
      glib/TimeZoneGLib.cpp
      glib/URLGLib.cpp
@@ -240,7 +726,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
          unix/MemoryPressureHandlerUnix.cpp
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/posix/CPUTimePOSIX.cpp b/Source/WTF/wtf/posix/CPUTimePOSIX.cpp
 --- a/Source/WTF/wtf/posix/CPUTimePOSIX.cpp	2026-10-09 18:43:04.767610500 +0200
-+++ b/Source/WTF/wtf/posix/CPUTimePOSIX.cpp	2026-12-25 17:13:09.753134837 +0200
++++ b/Source/WTF/wtf/posix/CPUTimePOSIX.cpp	2026-12-25 18:12:04.795279838 +0200
 @@ -46,10 +46,18 @@
  
  Seconds CPUTime::forCurrentThread()
@@ -262,7 +748,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/So
  }
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp b/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp
 --- a/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp	2026-12-18 14:09:49.222566600 +0200
-+++ b/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp	2026-12-25 17:13:09.753216147 +0200
++++ b/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp	2026-12-25 18:12:04.795333598 +0200
 @@ -147,6 +147,10 @@
          return 0;
  
