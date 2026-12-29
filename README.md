@@ -422,8 +422,23 @@ NONET=1 ./test-git.sh       # local part only
   overrides it).
 - JavaScriptCore runs on its portable interpreter (C_LOOP): no JIT and no
   WebAssembly, so script-heavy sites are slow; system malloc instead of
-  bmalloc/libpas.  No media (GStreamer), WebGL, accessibility, sandbox or
-  Web Inspector; see the list in `ports/wpewebkit.sh`.
+  bmalloc/libpas.  No media (GStreamer), WebGL, accessibility or Web
+  Inspector; see the list in `ports/wpewebkit.sh`.
+- Sandbox (since 2.54.6nb2; needs an OS with `sandbox_enter(2)`, after
+  4.0.7: `Shared/glib/SandboxMinix.h`).  The web process, which runs the
+  pages' scripts, reads only libraries, data files and fonts: no files of
+  the user, programs, network, or signals to others.  The network process,
+  which reads files for it, does so only for pages that the user opened as a
+  `file:` URL and for files that the user chose.  It writes only to
+  `$XDG_DATA_HOME`, `$XDG_CACHE_HOME`, the download directory (`~/Downloads`
+  if none is configured) and `$TMPDIR` (`/var/tmp`): an application that
+  keeps the data of sites or downloads elsewhere cannot do so.  The UI
+  process has no limits.  `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1` turns
+  the limits of both processes off, not the check of `file:` URLs.
+  The gate tries it with an extension that acts as a hostile page
+  (`tests/wpewebkit/wk-hostile.c`).
+- A download whose file exists fails, as before, but no longer deletes that
+  file (a fault in WebKit's libsoup code).
 - Needs MINIX kernel threads (Phase 13): WebKit runs a UI, a web and a
   network process with many threads each.  OS fixes it needed (minix
   tree): `mmap(MAP_ALIGNED)`, partial `munmap()` of huge regions,
@@ -440,8 +455,8 @@ NONET=1 ./test-git.sh       # local part only
 - `patches/cog-0.18.4-minix.patch`: the Wayland platform tells WebKit its
   activity state (visible, in a window, keyboard focus): without it typing
   reached a page only after a click.  The MINIX keys and the `minix-web:`
-  scheme for the desktop start page are there too: without the bubblewrap
-  sandbox WebKit lets a `file:` page open only files on its own partition
+  scheme for the desktop start page are there too: until
+  2.54.6nb1 WebKit let a `file:` page open only files on its own partition
   (`/usr` vs `/`), so the start page hands typed addresses to cog.
 - The headless gate draws through WPEBackend-fdo's SHM export with Mesa's
   software EGL (`LIBGL_ALWAYS_SOFTWARE=1`) in the web process; amd64 needs

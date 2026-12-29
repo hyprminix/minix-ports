@@ -52,7 +52,7 @@ if [ -n "$PSDUMP" ]; then
 	echo "PSDUMP1 $L"; cat /tmp/ps1; echo "PSDUMPEND"
 	echo "PSDUMP2 $L"; cat /tmp/ps2; echo "PSDUMPEND"
 fi
-grep -a 'Config error\|error' /tmp/hypr-$L.out | head -3
+grep -a 'error' /tmp/hypr-$L.out | head -3
 # HYPRLAND_MINIX_FRAMESTATS=1: Hyprland's per-frame time breakdown
 grep -a '^FRAMESTATS' /tmp/hypr-$L.out | sed "s/^/$L /"
 C=$(ps ax | grep '[w]eston-simple-egl' | awk '{print $1}' | head -1)

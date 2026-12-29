@@ -3,7 +3,8 @@
 # (tests/wpewebkit/wpewebkit.sh): the jsc shell, a local page through the
 # headless probe tests/wpewebkit/wk-probe.c (scripts, a Web Worker, the
 # drawn frame), and an https page (QEMU user-mode networking; NONET=1
-# skips it).  IMAGE=<path> overrides the image.
+# skips it).  IMAGE=<path> overrides the image,
+# BOOTDIR=<dir> the kernel and boot modules.
 # amd64 (LP64) is the default; ARCH=i386 selects the 32-bit rootfs and guest.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -40,6 +41,14 @@ cp "$HERE/tests/wpewebkit/wpewebkit.sh" "$WORK/payload/scripts/"
 	$("$PC" --cflags wpe-webkit-2.0 wpebackend-fdo-1.0 wayland-server) \
 	-o "$WORK/payload/bin/wk-probe" "$HERE/tests/wpewebkit/wk-probe.c" \
 	$("$PC" --libs wpe-webkit-2.0 wpebackend-fdo-1.0 wayland-server) \
+	-Wl,-rpath,/usr/pkg/lib -Wl,-rpath-link,"$SR/usr/pkg/lib"
+
+mkdir -p "$WORK/payload/pkg/lib/wk-hostile"
+"$TC-gcc" --sysroot="$SR" -std=gnu99 -O2 -Wall -Wl,-z,noexecstack -fPIC -shared \
+	$("$PC" --cflags wpe-web-process-extension-2.0) \
+	-o "$WORK/payload/pkg/lib/wk-hostile/libwk-hostile.so" \
+	"$HERE/tests/wpewebkit/wk-hostile.c" \
+	$("$PC" --libs wpe-web-process-extension-2.0) \
 	-Wl,-rpath,/usr/pkg/lib -Wl,-rpath-link,"$SR/usr/pkg/lib"
 
 W="$WORK/payload/wk"
@@ -86,16 +95,56 @@ document.addEventListener('DOMContentLoaded', () => {
 <body><div id="r">running</div><p>WPE WebKit on MINIX</p></body></html>
 HTML
 
+# h.html, over http: asks for a file that wk-hostile changes into a local one.
+mkdir -p "$W/www"
+cat > "$W/www/h.html" <<'HTML'
+<!DOCTYPE html>
+<html><head><title>pending</title></head><body>hostile
+<script src="steal" onload="document.title = 'GOT ' + window.secret"
+	onerror="document.title = 'REFUSED'"></script></body></html>
+HTML
+# s.html: keeps data (localStorage, IndexedDB with a blob, a cache) and downloads
+# a file; loaded again, it finds the data.
+echo wk-download > "$W/www/file.bin"
+cat > "$W/www/s.html" <<'HTML'
+<!DOCTYPE html>
+<html><head><title>pending</title><script>
+const wait = r => new Promise((ok, no) => {
+	r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function run() {
+	const open = indexedDB.open('db', 1);
+	open.onupgradeneeded = () => open.result.createObjectStore('s');
+	const db = await wait(open);
+	const store = m => db.transaction('s', m).objectStore('s');
+	const old = await wait(store('readonly').get('k'));
+	const was = [localStorage.getItem('k'), old ? await old.text() : null,
+	    document.cookie.includes('k=cookie')].join();
+	localStorage.setItem('k', 'local');
+	document.cookie = 'k=cookie; max-age=3600';
+	await wait(store('readwrite').put(new Blob(['blob']), 'k'));
+	const a = document.createElement('a');
+	a.href = 'file.bin'; a.download = 'wk-file.bin';
+	document.body.append(a); a.click();
+	await new Promise(r => setTimeout(r, 4000));
+	return was;
+}
+addEventListener('load', () => run().then(t => { document.title = 'WAS ' + t; },
+	e => { document.title = 'ERROR ' + e; }));
+</script></head><body>storage</body></html>
+HTML
+echo "var secret = 'wk-secret';" > "$W/secret.txt"
+
 net=--net; [ "${NONET:-0}" = 1 ] && net=
 rc=0
 # Installed with tar, which keeps the hard links (git's tools) that cp -R
 # would turn into copies: the whole ports tree no longer fits otherwise.
-"$REPO/releasetools/x86_qemu.py" --arch "$ARCH" ${IMAGE:+--image "$IMAGE"} $net \
+"$REPO/releasetools/x86_qemu.py" --arch "$ARCH" ${IMAGE:+--image "$IMAGE"} \
+	${BOOTDIR:+--bootdir "$BOOTDIR"} $net \
 	--payload "$WORK/payload" --timeout 2400 --mem "$MEM" \
 	--cmd '(cd /mnt/pkg && tar cf - .) | (cd /usr/pkg && tar xpf -) && df -k /usr' \
 	--cmd "NONET=${NONET:-0} NETURL=$NETURL sh /mnt/scripts/wpewebkit.sh" \
 	--expect 'WPEWEBKIT-OK' \
 	--expect 'HARNESS:DONE:0' \
 	--log "$LOG" > /dev/null || rc=$?
-grep -a '^WPEWEBKIT\|^  PROBE' "$LOG" | tr -d '\r'
+grep -a '^WPEWEBKIT\|^  PROBE\|^  HOSTILE' "$LOG" | tr -d '\r'
 exit $rc

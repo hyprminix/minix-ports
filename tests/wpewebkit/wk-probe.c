@@ -1,7 +1,8 @@
 /*
  * wk-probe.c - headless WPE WebKit probe for the Phase 13.6 gate.
  *
- *   wk-probe [-s shot.ppm] [-c rrggbb] [-t seconds] [-w W -h H] <uri> [<script>]
+ *   wk-probe [-s shot.ppm] [-c rrggbb] [-t seconds] [-w W -h H] [-e dir]
+ *            <uri> [<script>]
  *
  * Creates a web view on a WPEBackend-fdo exportable backend in SHM mode
  * (the web process draws with Mesa's software EGL into wl_shm buffers),
@@ -12,7 +13,8 @@
  * the latest frame the web process exports; a few frames after the script
  * it writes that frame as a PPM (-s), prints the share of its pixels close
  * to a colour (-c: "PROBE: colour rrggbb NN%") and exits 0.  Load failures, web
- * process crashes and the timeout (-t, default 120 s) exit 1.
+ * process crashes and the timeout (-t, default 120 s) exit 1.  The web process
+ * loads the extensions in the directory of -e.
  */
 #include <wpe/webkit.h>
 #include <wpe/fdo.h>
@@ -29,6 +31,7 @@ static GMainLoop *loop;
 static WebKitWebView *view;
 static const char *shot_path;
 static const char *colour;
+static const char *extensions;
 static const char *script = "document.title";
 static int status = 1;
 static int script_done;
@@ -248,6 +251,14 @@ web_process_terminated(WebKitWebView *v, WebKitWebProcessTerminationReason r,
 	quit(1);
 }
 
+static void
+initialize_extensions(WebKitWebContext *context, gpointer data)
+{
+	(void)data;
+	webkit_web_context_set_web_process_extensions_directory(context,
+	    extensions);
+}
+
 static gboolean
 timeout(gpointer data)
 {
@@ -264,16 +275,18 @@ main(int argc, char **argv)
 	struct wpe_view_backend *wpe_backend;
 	WebKitWebViewBackend *backend;
 
-	while ((c = getopt(argc, argv, "s:c:t:w:h:")) != -1)
+	while ((c = getopt(argc, argv, "s:c:t:w:h:e:")) != -1)
 		switch (c) {
 		case 's': shot_path = optarg; break;
 		case 'c': colour = optarg; break;
 		case 't': secs = atoi(optarg); break;
 		case 'w': w = atoi(optarg); break;
 		case 'h': h = atoi(optarg); break;
+		case 'e': extensions = optarg; break;
 		default:
 			fprintf(stderr, "usage: wk-probe [-s shot.ppm] "
-			    "[-c rrggbb] [-t secs] [-w W -h H] uri [script]\n");
+			    "[-c rrggbb] [-t secs] [-w W -h H] [-e dir] "
+			    "uri [script]\n");
 			return 2;
 		}
 	if (optind >= argc)
@@ -290,6 +303,10 @@ main(int argc, char **argv)
 		printf("PROBE: wpe_fdo_initialize_shm failed\n");
 		return 1;
 	}
+	if (extensions)
+		g_signal_connect(webkit_web_context_get_default(),
+		    "initialize-web-process-extensions",
+		    G_CALLBACK(initialize_extensions), NULL);
 	loop = g_main_loop_new(NULL, FALSE);
 	exportable = wpe_view_backend_exportable_fdo_create(&client, NULL, w, h);
 	wpe_backend = wpe_view_backend_exportable_fdo_get_view_backend(exportable);

@@ -9,6 +9,10 @@
 #              GLib logs no warnings
 #   https      (unless NONET=1) wk-probe loads $NETURL through the network
 #              process (libsoup, glib-networking/OpenSSL) and reads the title
+#   sandbox    the extension wk-hostile.c does in the web process what a page
+#              must not be able to do; and it asks the network process for a
+#              local file, for a page from the network
+#   storage    a site keeps data between two runs, and a file is downloaded
 # Prints WPEWEBKIT-OK.
 unset LD_LIBRARY_PATH
 ulimit -c 0
@@ -36,18 +40,18 @@ fi
 
 # page
 /mnt/bin/wk-probe -t 300 -c 00c000 -s /tmp/wk/a.ppm file:///tmp/wk/a.html \
-    "document.title + '|' + document.getElementById('r').textContent" \
+    "document.title + '|' + document.getElementById('r').textContent + '|' + navigator.userAgent" \
     > /tmp/wk/probe-a.out 2>&1
 rc=$?
 cat /tmp/wk/probe-a.out | sed 's/^/  /'
 if [ $rc -eq 0 ]; then ok "page: probe exit 0"; else bad "page: probe exit $rc"; fi
-if grep -q '^PROBE: js=WK-A|sum=500500 worker=5050$' /tmp/wk/probe-a.out; then
+if grep -q '^PROBE: js=WK-A|sum=500500 worker=5050|Mozilla/5.0 (X11; Minix [^)]*) ' /tmp/wk/probe-a.out; then
 	ok "page: scripts and worker ran"
 else
 	bad "page: script result"
 fi
 # GLib reports failing system calls (poll() EFAULT once) as warnings.
-if grep -q 'GLib[-A-Za-z]*-\(WARNING\|CRITICAL\)' /tmp/wk/probe-a.out; then
+if grep -E -q 'GLib[-A-Za-z]*-(WARNING|CRITICAL)' /tmp/wk/probe-a.out; then
 	bad "page: GLib warnings"
 else
 	ok "page: no GLib warnings"
@@ -57,6 +61,52 @@ if [ -n "$share" ] && [ "$share" -ge 60 ]; then
 	ok "page: frame is the page's green ($share%)"
 else
 	bad "page: frame colour (${share:-none}%)"
+fi
+
+# sandbox
+export WK_STEAL=/tmp/wk/secret.txt
+echo other > /dev/shm/wk-other
+WK_TRY=1 /mnt/bin/wk-probe -t 300 -e /usr/pkg/lib/wk-hostile \
+    file:///tmp/wk/a.html > /tmp/wk/probe-s.out 2>&1
+rc=$?
+sed 's/^/  /' /tmp/wk/probe-s.out
+if [ $rc -eq 0 ] && grep -q '^HOSTILE: done' /tmp/wk/probe-s.out &&
+    ! grep -q '^HOSTILE: FAIL' /tmp/wk/probe-s.out; then
+	ok "sandbox: the web process is limited"
+else
+	bad "sandbox: the web process"
+fi
+rm -f /dev/shm/wk-other
+# The web process is ended for this; WebKit loads the page once more.
+/usr/libexec/httpd -b -I 8099 /tmp/wk/www
+/mnt/bin/wk-probe -t 30 -e /usr/pkg/lib/wk-hostile \
+    http://127.0.0.1:8099/h.html > /tmp/wk/probe-h.out 2>&1
+sed 's/^/  /' /tmp/wk/probe-h.out
+if grep -q '^HOSTILE: asking' /tmp/wk/probe-h.out &&
+    ! grep -q 'wk-secret' /tmp/wk/probe-h.out &&
+    { grep -E -q 'js=REFUSED|web process terminated' /tmp/wk/probe-h.out ||
+    [ "$(grep -c '^PROBE: committed' /tmp/wk/probe-h.out)" -ge 2 ]; }; then
+	ok "sandbox: no local files for pages from the network"
+else
+	bad "sandbox: local file for a page from the network"
+fi
+
+# storage
+for i in 1 2; do
+	/mnt/bin/wk-probe -t 60 http://127.0.0.1:8099/s.html \
+	    > /tmp/wk/probe-$i.out 2>&1
+	sed 's/^/  /' /tmp/wk/probe-$i.out
+done
+if grep -q 'js=WAS ,,false$' /tmp/wk/probe-1.out &&
+    grep -q 'js=WAS local,blob,' /tmp/wk/probe-2.out; then
+	ok "storage: the data of a site is kept"
+else
+	bad "storage: the data of a site"
+fi
+if [ "$(cat $HOME/Downloads/wk-file.bin)" = wk-download ]; then
+	ok "storage: download, and the second one leaves the file alone"
+else
+	bad "storage: download"; ls -lR $HOME | head -40
 fi
 
 # https

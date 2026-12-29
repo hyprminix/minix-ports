@@ -8,8 +8,9 @@
 # WebCodecs, EME), WebGL/WebXR, gamepad (libmanette), accessibility (ATK +
 # at-spi), XSLT, WebDriver, woff2/avif/jxl/lcms, libbacktrace, journald,
 # documentation, introspection, the new WPE platform API (DRM/headless/
-# Wayland), the bubblewrap sandbox and the Qt API, spell checking (enchant),
-# hyphenation, sysprof tracing and OpenType SVG fonts.  GBM/libdrm (DMA-BUF
+# Wayland), the bubblewrap sandbox (sandbox_enter(2) is used instead) and
+# the Qt API, spell checking (enchant), hyphenation, sysprof tracing and
+# OpenType SVG fonts.  GBM/libdrm (DMA-BUF
 # sharing) are off: the browser draws through WPEBackend-fdo.  The jsc
 # shell is installed (libexec/wpe-webkit-2.0/jsc) for the JavaScriptCore gate.
 COMMENT="WebKit port for embedded and Wayland systems"
@@ -18,7 +19,7 @@ LICENSE="gnu-lgpl-v2.1 AND 2-clause-bsd"
 CATEGORIES=www
 DEPENDS=shared-mime-info
 VERSION=2.54.6
-PKGREVISION=1
+PKGREVISION=2
 URL=https://wpewebkit.org/releases/wpewebkit-$VERSION.tar.xz
 
 WEBKIT_OPTS="-DPORT=WPE -DCMAKE_BUILD_TYPE=Release \
