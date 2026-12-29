@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.7);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.8);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -424,8 +424,8 @@ NONET=1 ./test-git.sh       # local part only
   WebAssembly, so script-heavy sites are slow; system malloc instead of
   bmalloc/libpas.  No media (GStreamer), WebGL, accessibility or Web
   Inspector; see the list in `ports/wpewebkit.sh`.
-- Sandbox (since 2.54.6nb2; needs an OS with `sandbox_enter(2)`, after
-  4.0.7: `Shared/glib/SandboxMinix.h`).  The web process, which runs the
+- Sandbox (since 2.54.6nb2; needs an OS with `sandbox_enter(2)`, 4.0.8 or
+  later: `Shared/glib/SandboxMinix.h`).  The web process, which runs the
   pages' scripts, reads only libraries, data files and fonts: no files of
   the user, programs, network, or signals to others.  The network process,
   which reads files for it, does so only for pages that the user opened as a
@@ -810,7 +810,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.7-amd64/mpkg-0.3.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.8-amd64/mpkg-0.3.0.tgz
 mpkg update | search WORD... | info PKG... | list
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 ```
