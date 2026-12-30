@@ -1,6 +1,6 @@
-diff -ruN a/github.com/kovidgoyal/dbus/transport_unixcred_minix.go b/github.com/kovidgoyal/dbus/transport_unixcred_minix.go
+diff -ruN --no-dereference a/github.com/kovidgoyal/dbus/transport_unixcred_minix.go b/github.com/kovidgoyal/dbus/transport_unixcred_minix.go
 --- a/github.com/kovidgoyal/dbus/transport_unixcred_minix.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/github.com/kovidgoyal/dbus/transport_unixcred_minix.go	2026-12-13 14:24:52.238574718 +0200
++++ b/github.com/kovidgoyal/dbus/transport_unixcred_minix.go	2026-12-29 20:11:29.163546904 +0200
 @@ -0,0 +1,14 @@
 +package dbus
 +
@@ -16,9 +16,9 @@ diff -ruN a/github.com/kovidgoyal/dbus/transport_unixcred_minix.go b/github.com/
 +	}
 +	return nil
 +}
-diff -ruN a/github.com/kovidgoyal/go-shm/shm_fs.go b/github.com/kovidgoyal/go-shm/shm_fs.go
---- a/github.com/kovidgoyal/go-shm/shm_fs.go	2026-12-13 14:30:35.280528344 +0200
-+++ b/github.com/kovidgoyal/go-shm/shm_fs.go	2026-12-13 14:24:52.240132029 +0200
+diff -ruN --no-dereference a/github.com/kovidgoyal/go-shm/shm_fs.go b/github.com/kovidgoyal/go-shm/shm_fs.go
+--- a/github.com/kovidgoyal/go-shm/shm_fs.go	2026-12-29 20:11:28.564846037 +0200
++++ b/github.com/kovidgoyal/go-shm/shm_fs.go	2026-12-29 20:11:29.163811824 +0200
 @@ -1,5 +1,5 @@
  // License: GPLv3 Copyright: 2022, Kovid Goyal, <kovid at kovidgoyal.net>
 -//go:build linux || netbsd || openbsd || dragonfly
@@ -26,9 +26,9 @@ diff -ruN a/github.com/kovidgoyal/go-shm/shm_fs.go b/github.com/kovidgoyal/go-sh
  
  package shm
  
-diff -ruN a/github.com/kovidgoyal/go-shm/specific_minix.go b/github.com/kovidgoyal/go-shm/specific_minix.go
+diff -ruN --no-dereference a/github.com/kovidgoyal/go-shm/specific_minix.go b/github.com/kovidgoyal/go-shm/specific_minix.go
 --- a/github.com/kovidgoyal/go-shm/specific_minix.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/github.com/kovidgoyal/go-shm/specific_minix.go	2026-12-13 14:24:52.238574718 +0200
++++ b/github.com/kovidgoyal/go-shm/specific_minix.go	2026-12-29 20:11:29.164086275 +0200
 @@ -0,0 +1,12 @@
 +// License: GPLv3 Copyright: 2022, Kovid Goyal, <kovid at kovidgoyal.net>
 +
@@ -42,9 +42,35 @@ diff -ruN a/github.com/kovidgoyal/go-shm/specific_minix.go b/github.com/kovidgoy
 +
 +// MINIX's shm_open(3) keeps the objects as files in /dev/shm.
 +const SHM_DIR = "/dev/shm"
-diff -ruN a/github.com/sgtdi/fswatcher/watcher_minix.go b/github.com/sgtdi/fswatcher/watcher_minix.go
+diff -ruN --no-dereference a/github.com/kovidgoyal/go-shm/v2/shm_fs.go b/github.com/kovidgoyal/go-shm/v2/shm_fs.go
+--- a/github.com/kovidgoyal/go-shm/v2/shm_fs.go	2026-12-29 20:11:28.566846039 +0200
++++ b/github.com/kovidgoyal/go-shm/v2/shm_fs.go	2026-12-29 20:11:29.188846804 +0200
+@@ -1,5 +1,5 @@
+ // License: GPLv3 Copyright: 2022, Kovid Goyal, <kovid at kovidgoyal.net>
+-//go:build linux || netbsd || openbsd || dragonfly || illumos
++//go:build linux || minix || netbsd || openbsd || dragonfly || illumos
+ 
+ package shm
+ 
+diff -ruN --no-dereference a/github.com/kovidgoyal/go-shm/v2/specific_minix.go b/github.com/kovidgoyal/go-shm/v2/specific_minix.go
+--- a/github.com/kovidgoyal/go-shm/v2/specific_minix.go	1970-01-01 02:00:00.000000000 +0200
++++ b/github.com/kovidgoyal/go-shm/v2/specific_minix.go	2026-12-29 20:11:29.181846795 +0200
+@@ -0,0 +1,12 @@
++// License: GPLv3 Copyright: 2022, Kovid Goyal, <kovid at kovidgoyal.net>
++
++package shm
++
++import (
++	"fmt"
++)
++
++var _ = fmt.Print
++
++// MINIX's shm_open(3) keeps the objects as files in /dev/shm.
++const SHM_DIR = "/dev/shm"
+diff -ruN --no-dereference a/github.com/sgtdi/fswatcher/watcher_minix.go b/github.com/sgtdi/fswatcher/watcher_minix.go
 --- a/github.com/sgtdi/fswatcher/watcher_minix.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/github.com/sgtdi/fswatcher/watcher_minix.go	2026-12-13 14:24:52.238388218 +0200
++++ b/github.com/sgtdi/fswatcher/watcher_minix.go	2026-12-29 20:11:29.164226195 +0200
 @@ -0,0 +1,144 @@
 +//go:build minix
 +
@@ -190,9 +216,9 @@ diff -ruN a/github.com/sgtdi/fswatcher/watcher_minix.go b/github.com/sgtdi/fswat
 +	w.logInfo("Removed watch", "path", path)
 +	return nil
 +}
-diff -ruN a/golang.org/x/sys/unix/aliases.go b/golang.org/x/sys/unix/aliases.go
---- a/golang.org/x/sys/unix/aliases.go	2026-12-13 14:30:35.299207103 +0200
-+++ b/golang.org/x/sys/unix/aliases.go	2026-12-13 14:23:37.753203176 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/aliases.go b/golang.org/x/sys/unix/aliases.go
+--- a/golang.org/x/sys/unix/aliases.go	2026-12-29 20:11:28.834846369 +0200
++++ b/golang.org/x/sys/unix/aliases.go	2026-12-29 20:11:29.164330355 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -202,9 +228,9 @@ diff -ruN a/golang.org/x/sys/unix/aliases.go b/golang.org/x/sys/unix/aliases.go
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/asm_bsd_amd64.s b/golang.org/x/sys/unix/asm_bsd_amd64.s
---- a/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-13 14:30:35.299207103 +0200
-+++ b/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-13 14:23:38.074204786 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/asm_bsd_amd64.s b/golang.org/x/sys/unix/asm_bsd_amd64.s
+--- a/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-29 20:11:28.834846369 +0200
++++ b/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-29 20:11:29.164454025 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -214,9 +240,9 @@ diff -ruN a/golang.org/x/sys/unix/asm_bsd_amd64.s b/golang.org/x/sys/unix/asm_bs
  
  #include "textflag.h"
  
-diff -ruN a/golang.org/x/sys/unix/auxv.go b/golang.org/x/sys/unix/auxv.go
---- a/golang.org/x/sys/unix/auxv.go	2026-12-13 14:30:35.299207103 +0200
-+++ b/golang.org/x/sys/unix/auxv.go	2026-12-13 14:23:37.755203186 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/auxv.go b/golang.org/x/sys/unix/auxv.go
+--- a/golang.org/x/sys/unix/auxv.go	2026-12-29 20:11:28.837846372 +0200
++++ b/golang.org/x/sys/unix/auxv.go	2026-12-29 20:11:29.164540085 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -226,9 +252,9 @@ diff -ruN a/golang.org/x/sys/unix/auxv.go b/golang.org/x/sys/unix/auxv.go
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/auxv_unsupported.go b/golang.org/x/sys/unix/auxv_unsupported.go
---- a/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-13 14:30:35.299207103 +0200
-+++ b/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-13 14:23:37.757203196 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/auxv_unsupported.go b/golang.org/x/sys/unix/auxv_unsupported.go
+--- a/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-29 20:11:28.837846372 +0200
++++ b/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-29 20:11:29.164611655 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -238,9 +264,9 @@ diff -ruN a/golang.org/x/sys/unix/auxv_unsupported.go b/golang.org/x/sys/unix/au
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/constants.go b/golang.org/x/sys/unix/constants.go
---- a/golang.org/x/sys/unix/constants.go	2026-12-13 14:30:35.299207103 +0200
-+++ b/golang.org/x/sys/unix/constants.go	2026-12-13 14:23:37.762203221 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/constants.go b/golang.org/x/sys/unix/constants.go
+--- a/golang.org/x/sys/unix/constants.go	2026-12-29 20:11:28.841846377 +0200
++++ b/golang.org/x/sys/unix/constants.go	2026-12-29 20:11:29.164674265 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -250,9 +276,9 @@ diff -ruN a/golang.org/x/sys/unix/constants.go b/golang.org/x/sys/unix/constants
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/dirent.go b/golang.org/x/sys/unix/dirent.go
---- a/golang.org/x/sys/unix/dirent.go	2026-12-13 14:30:35.299207103 +0200
-+++ b/golang.org/x/sys/unix/dirent.go	2026-12-13 14:23:37.776203291 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/dirent.go b/golang.org/x/sys/unix/dirent.go
+--- a/golang.org/x/sys/unix/dirent.go	2026-12-29 20:11:28.842846378 +0200
++++ b/golang.org/x/sys/unix/dirent.go	2026-12-29 20:11:29.164748995 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -262,9 +288,9 @@ diff -ruN a/golang.org/x/sys/unix/dirent.go b/golang.org/x/sys/unix/dirent.go
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/env_unix.go b/golang.org/x/sys/unix/env_unix.go
---- a/golang.org/x/sys/unix/env_unix.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/env_unix.go	2026-12-13 14:23:37.781203316 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/env_unix.go b/golang.org/x/sys/unix/env_unix.go
+--- a/golang.org/x/sys/unix/env_unix.go	2026-12-29 20:11:28.842846378 +0200
++++ b/golang.org/x/sys/unix/env_unix.go	2026-12-29 20:11:29.164829395 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -274,9 +300,9 @@ diff -ruN a/golang.org/x/sys/unix/env_unix.go b/golang.org/x/sys/unix/env_unix.g
  
  // Unix environment variables.
  
-diff -ruN a/golang.org/x/sys/unix/fdset.go b/golang.org/x/sys/unix/fdset.go
---- a/golang.org/x/sys/unix/fdset.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/fdset.go	2026-12-13 14:23:37.787203346 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/fdset.go b/golang.org/x/sys/unix/fdset.go
+--- a/golang.org/x/sys/unix/fdset.go	2026-12-29 20:11:28.842846378 +0200
++++ b/golang.org/x/sys/unix/fdset.go	2026-12-29 20:11:29.164892445 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -286,9 +312,9 @@ diff -ruN a/golang.org/x/sys/unix/fdset.go b/golang.org/x/sys/unix/fdset.go
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/ioctl_unsigned.go b/golang.org/x/sys/unix/ioctl_unsigned.go
---- a/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-13 14:23:37.796203391 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/ioctl_unsigned.go b/golang.org/x/sys/unix/ioctl_unsigned.go
+--- a/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-29 20:11:28.845846382 +0200
++++ b/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-29 20:11:29.164962405 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -298,9 +324,9 @@ diff -ruN a/golang.org/x/sys/unix/ioctl_unsigned.go b/golang.org/x/sys/unix/ioct
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/mmap_nomremap.go b/golang.org/x/sys/unix/mmap_nomremap.go
---- a/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-13 14:23:37.802203422 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/mmap_nomremap.go b/golang.org/x/sys/unix/mmap_nomremap.go
+--- a/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-29 20:11:28.855846394 +0200
++++ b/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-29 20:11:29.165057525 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -310,9 +336,9 @@ diff -ruN a/golang.org/x/sys/unix/mmap_nomremap.go b/golang.org/x/sys/unix/mmap_
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/pagesize_unix.go b/golang.org/x/sys/unix/pagesize_unix.go
---- a/golang.org/x/sys/unix/pagesize_unix.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/pagesize_unix.go	2026-12-13 14:23:37.806203442 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/pagesize_unix.go b/golang.org/x/sys/unix/pagesize_unix.go
+--- a/golang.org/x/sys/unix/pagesize_unix.go	2026-12-29 20:11:28.855846394 +0200
++++ b/golang.org/x/sys/unix/pagesize_unix.go	2026-12-29 20:11:29.165141415 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -322,9 +348,9 @@ diff -ruN a/golang.org/x/sys/unix/pagesize_unix.go b/golang.org/x/sys/unix/pages
  
  // For Unix, get the pagesize from the runtime.
  
-diff -ruN a/golang.org/x/sys/unix/race0.go b/golang.org/x/sys/unix/race0.go
---- a/golang.org/x/sys/unix/race0.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/race0.go	2026-12-13 14:23:37.811203467 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/race0.go b/golang.org/x/sys/unix/race0.go
+--- a/golang.org/x/sys/unix/race0.go	2026-12-29 20:11:28.856846396 +0200
++++ b/golang.org/x/sys/unix/race0.go	2026-12-29 20:11:29.165214115 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -334,9 +360,9 @@ diff -ruN a/golang.org/x/sys/unix/race0.go b/golang.org/x/sys/unix/race0.go
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/readdirent_getdents.go b/golang.org/x/sys/unix/readdirent_getdents.go
---- a/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-13 14:23:37.813203477 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/readdirent_getdents.go b/golang.org/x/sys/unix/readdirent_getdents.go
+--- a/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-29 20:11:28.856846396 +0200
++++ b/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-29 20:11:29.165278185 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -346,9 +372,9 @@ diff -ruN a/golang.org/x/sys/unix/readdirent_getdents.go b/golang.org/x/sys/unix
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/sockcmsg_unix.go b/golang.org/x/sys/unix/sockcmsg_unix.go
---- a/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-13 14:23:37.819203507 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/sockcmsg_unix.go b/golang.org/x/sys/unix/sockcmsg_unix.go
+--- a/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-29 20:11:28.856846396 +0200
++++ b/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-29 20:11:29.165343515 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -358,9 +384,9 @@ diff -ruN a/golang.org/x/sys/unix/sockcmsg_unix.go b/golang.org/x/sys/unix/sockc
  
  // Socket control messages
  
-diff -ruN a/golang.org/x/sys/unix/sockcmsg_unix_other.go b/golang.org/x/sys/unix/sockcmsg_unix_other.go
---- a/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-13 14:23:37.820203512 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/sockcmsg_unix_other.go b/golang.org/x/sys/unix/sockcmsg_unix_other.go
+--- a/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-29 20:11:28.856846396 +0200
++++ b/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-29 20:11:29.165425325 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -370,9 +396,9 @@ diff -ruN a/golang.org/x/sys/unix/sockcmsg_unix_other.go b/golang.org/x/sys/unix
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/syscall_bsd.go b/golang.org/x/sys/unix/syscall_bsd.go
---- a/golang.org/x/sys/unix/syscall_bsd.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/syscall_bsd.go	2026-12-13 14:23:37.826203542 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/syscall_bsd.go b/golang.org/x/sys/unix/syscall_bsd.go
+--- a/golang.org/x/sys/unix/syscall_bsd.go	2026-12-29 20:11:28.857846397 +0200
++++ b/golang.org/x/sys/unix/syscall_bsd.go	2026-12-29 20:11:29.165805336 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -382,9 +408,9 @@ diff -ruN a/golang.org/x/sys/unix/syscall_bsd.go b/golang.org/x/sys/unix/syscall
  
  // BSD system call wrappers shared by *BSD based systems
  // including OS X (Darwin) and FreeBSD.  Like the other
-diff -ruN a/golang.org/x/sys/unix/syscall.go b/golang.org/x/sys/unix/syscall.go
---- a/golang.org/x/sys/unix/syscall.go	2026-12-13 14:30:35.299246244 +0200
-+++ b/golang.org/x/sys/unix/syscall.go	2026-12-13 14:23:37.840203612 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/syscall.go b/golang.org/x/sys/unix/syscall.go
+--- a/golang.org/x/sys/unix/syscall.go	2026-12-29 20:11:28.856846396 +0200
++++ b/golang.org/x/sys/unix/syscall.go	2026-12-29 20:11:29.166107316 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -394,9 +420,9 @@ diff -ruN a/golang.org/x/sys/unix/syscall.go b/golang.org/x/sys/unix/syscall.go
  
  // Package unix contains an interface to the low-level operating system
  // primitives. OS details vary depending on the underlying system, and
-diff -ruN a/golang.org/x/sys/unix/syscall_minix_amd64.go b/golang.org/x/sys/unix/syscall_minix_amd64.go
+diff -ruN --no-dereference a/golang.org/x/sys/unix/syscall_minix_amd64.go b/golang.org/x/sys/unix/syscall_minix_amd64.go
 --- a/golang.org/x/sys/unix/syscall_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/golang.org/x/sys/unix/syscall_minix_amd64.go	2026-12-13 14:23:38.102204926 +0200
++++ b/golang.org/x/sys/unix/syscall_minix_amd64.go	2026-12-29 20:11:29.168553508 +0200
 @@ -0,0 +1,37 @@
 +// Copyright 2009 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
@@ -435,9 +461,9 @@ diff -ruN a/golang.org/x/sys/unix/syscall_minix_amd64.go b/golang.org/x/sys/unix
 +func (cmsg *Cmsghdr) SetLen(length int) {
 +	cmsg.Len = uint32(length)
 +}
-diff -ruN a/golang.org/x/sys/unix/syscall_minix.go b/golang.org/x/sys/unix/syscall_minix.go
+diff -ruN --no-dereference a/golang.org/x/sys/unix/syscall_minix.go b/golang.org/x/sys/unix/syscall_minix.go
 --- a/golang.org/x/sys/unix/syscall_minix.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/golang.org/x/sys/unix/syscall_minix.go	2026-12-13 14:24:00.227315692 +0200
++++ b/golang.org/x/sys/unix/syscall_minix.go	2026-12-29 20:11:29.168609058 +0200
 @@ -0,0 +1,464 @@
 +// Copyright 2009,2010 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
@@ -903,9 +929,9 @@ diff -ruN a/golang.org/x/sys/unix/syscall_minix.go b/golang.org/x/sys/unix/sysca
 +//sys	munmap(addr uintptr, length uintptr) (err error)
 +//sys	utimensat(dirfd int, path string, times *[2]Timespec, flags int) (err error)
 +
-diff -ruN a/golang.org/x/sys/unix/syscall_minix_libc.go b/golang.org/x/sys/unix/syscall_minix_libc.go
+diff -ruN --no-dereference a/golang.org/x/sys/unix/syscall_minix_libc.go b/golang.org/x/sys/unix/syscall_minix_libc.go
 --- a/golang.org/x/sys/unix/syscall_minix_libc.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/golang.org/x/sys/unix/syscall_minix_libc.go	2026-12-13 14:23:38.102204926 +0200
++++ b/golang.org/x/sys/unix/syscall_minix_libc.go	2026-12-29 20:11:29.168735718 +0200
 @@ -0,0 +1,26 @@
 +// Copyright 2022 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
@@ -933,21 +959,21 @@ diff -ruN a/golang.org/x/sys/unix/syscall_minix_libc.go b/golang.org/x/sys/unix/
 +func syscall_syscall9(fn, a1, a2, a3, a4, a5, a6, a7, a8, a9 uintptr) (r1, r2 uintptr, err Errno) {
 +	return syscall_syscall10(fn, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0)
 +}
-diff -ruN a/golang.org/x/sys/unix/syscall_unix_gc.go b/golang.org/x/sys/unix/syscall_unix_gc.go
---- a/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-13 14:30:35.300246249 +0200
-+++ b/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-13 14:23:37.882203823 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/syscall_unix_gc.go b/golang.org/x/sys/unix/syscall_unix_gc.go
+--- a/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-29 20:11:28.879846424 +0200
++++ b/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-29 20:11:29.179664057 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
  
--//go:build (darwin || dragonfly || freebsd || (linux && !ppc64 && !ppc64le) || netbsd || openbsd || solaris) && gc
-+//go:build (darwin || dragonfly || freebsd || (linux && !ppc64 && !ppc64le) || minix || netbsd || openbsd || solaris) && gc
+-//go:build (darwin || dragonfly || freebsd || linux || netbsd || openbsd || solaris) && gc
++//go:build (darwin || dragonfly || freebsd || linux || minix || netbsd || openbsd || solaris) && gc
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/syscall_unix.go b/golang.org/x/sys/unix/syscall_unix.go
---- a/golang.org/x/sys/unix/syscall_unix.go	2026-12-13 14:30:35.300246249 +0200
-+++ b/golang.org/x/sys/unix/syscall_unix.go	2026-12-13 14:23:37.884203833 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/syscall_unix.go b/golang.org/x/sys/unix/syscall_unix.go
+--- a/golang.org/x/sys/unix/syscall_unix.go	2026-12-29 20:11:28.879846424 +0200
++++ b/golang.org/x/sys/unix/syscall_unix.go	2026-12-29 20:11:29.169114478 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -957,9 +983,9 @@ diff -ruN a/golang.org/x/sys/unix/syscall_unix.go b/golang.org/x/sys/unix/syscal
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/timestruct.go b/golang.org/x/sys/unix/timestruct.go
---- a/golang.org/x/sys/unix/timestruct.go	2026-12-13 14:30:35.300246249 +0200
-+++ b/golang.org/x/sys/unix/timestruct.go	2026-12-13 14:23:37.891203868 +0200
+diff -ruN --no-dereference a/golang.org/x/sys/unix/timestruct.go b/golang.org/x/sys/unix/timestruct.go
+--- a/golang.org/x/sys/unix/timestruct.go	2026-12-29 20:11:28.879846424 +0200
++++ b/golang.org/x/sys/unix/timestruct.go	2026-12-29 20:11:29.169485429 +0200
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -969,9 +995,9 @@ diff -ruN a/golang.org/x/sys/unix/timestruct.go b/golang.org/x/sys/unix/timestru
  
  package unix
  
-diff -ruN a/golang.org/x/sys/unix/zerrors_minix_amd64.go b/golang.org/x/sys/unix/zerrors_minix_amd64.go
+diff -ruN --no-dereference a/golang.org/x/sys/unix/zerrors_minix_amd64.go b/golang.org/x/sys/unix/zerrors_minix_amd64.go
 --- a/golang.org/x/sys/unix/zerrors_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/golang.org/x/sys/unix/zerrors_minix_amd64.go	2026-12-13 14:23:38.102204926 +0200
++++ b/golang.org/x/sys/unix/zerrors_minix_amd64.go	2026-12-29 20:11:29.169846780 +0200
 @@ -0,0 +1,2026 @@
 +// mkerrors.sh -m64 (MINIX: uname Minix, CC the cross compiler; the tables below from the program it builds, run on MINIX)
 +// Code generated by the command above; see README.md. DO NOT EDIT.
@@ -2999,9 +3025,9 @@ diff -ruN a/golang.org/x/sys/unix/zerrors_minix_amd64.go b/golang.org/x/sys/unix
 +	{73, "SIGKSIGSM", "unknown signal"},
 +	{74, "SIGKSIG", "unknown signal"},
 +}
-diff -ruN a/golang.org/x/sys/unix/zsyscall_minix_amd64.go b/golang.org/x/sys/unix/zsyscall_minix_amd64.go
+diff -ruN --no-dereference a/golang.org/x/sys/unix/zsyscall_minix_amd64.go b/golang.org/x/sys/unix/zsyscall_minix_amd64.go
 --- a/golang.org/x/sys/unix/zsyscall_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/golang.org/x/sys/unix/zsyscall_minix_amd64.go	2026-12-13 14:24:00.227315692 +0200
++++ b/golang.org/x/sys/unix/zsyscall_minix_amd64.go	2026-12-29 20:11:29.170069569 +0200
 @@ -0,0 +1,1961 @@
 +// go run mksyscall.go -openbsd -libc -tags minix,amd64 syscall_bsd.go (without kevent, mlock) syscall_minix.go syscall_minix_amd64.go
 +// Code generated by the command above; see README.md. DO NOT EDIT.
@@ -4964,9 +4990,9 @@ diff -ruN a/golang.org/x/sys/unix/zsyscall_minix_amd64.go b/golang.org/x/sys/uni
 +var libc_utimensat_trampoline_addr uintptr
 +
 +//go:cgo_import_dynamic libc_utimensat utimensat "libc.so.12"
-diff -ruN a/golang.org/x/sys/unix/zsyscall_minix_amd64.s b/golang.org/x/sys/unix/zsyscall_minix_amd64.s
+diff -ruN --no-dereference a/golang.org/x/sys/unix/zsyscall_minix_amd64.s b/golang.org/x/sys/unix/zsyscall_minix_amd64.s
 --- a/golang.org/x/sys/unix/zsyscall_minix_amd64.s	1970-01-01 02:00:00.000000000 +0200
-+++ b/golang.org/x/sys/unix/zsyscall_minix_amd64.s	2026-12-13 14:24:00.227315692 +0200
++++ b/golang.org/x/sys/unix/zsyscall_minix_amd64.s	2026-12-29 20:11:29.170426069 +0200
 @@ -0,0 +1,584 @@
 +// go run mkasm.go minix amd64
 +// Code generated by the command above; DO NOT EDIT.
@@ -5552,9 +5578,9 @@ diff -ruN a/golang.org/x/sys/unix/zsyscall_minix_amd64.s b/golang.org/x/sys/unix
 +	JMP	libc_utimensat(SB)
 +GLOBL	·libc_utimensat_trampoline_addr(SB), RODATA, $8
 +DATA	·libc_utimensat_trampoline_addr(SB)/8, $libc_utimensat_trampoline<>(SB)
-diff -ruN a/golang.org/x/sys/unix/ztypes_minix_amd64.go b/golang.org/x/sys/unix/ztypes_minix_amd64.go
+diff -ruN --no-dereference a/golang.org/x/sys/unix/ztypes_minix_amd64.go b/golang.org/x/sys/unix/ztypes_minix_amd64.go
 --- a/golang.org/x/sys/unix/ztypes_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/golang.org/x/sys/unix/ztypes_minix_amd64.go	2026-12-13 14:24:00.227315692 +0200
++++ b/golang.org/x/sys/unix/ztypes_minix_amd64.go	2026-12-29 20:11:29.170581259 +0200
 @@ -0,0 +1,577 @@
 +// cgo -godefs types_minix.go | go run mkpost.go
 +// Code generated by the command above; see README.md. DO NOT EDIT.

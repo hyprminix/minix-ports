@@ -1,0 +1,12 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/lib/parser_aux.c b/lib/parser_aux.c
+--- a/lib/parser_aux.c	2026-01-08 12:19:22.000000000 +0000
++++ b/lib/parser_aux.c	2026-12-29 18:33:36.869570411 +0000
+@@ -741,7 +741,7 @@
+ _asn1_expand_object_id (list_type **list, asn1_node node)
+ {
+   asn1_node p, p2, p3, p4, p5;
+-  char name_root[ASN1_MAX_NAME_SIZE], name2[2 * ASN1_MAX_NAME_SIZE + 1];
++  char name_root[ASN1_MAX_NAME_SIZE], name2[2 * ASN1_MAX_NAME_SIZE + 2];
+   int move, tlen, tries;
+   unsigned max_constants;
+ 

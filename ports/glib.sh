@@ -5,7 +5,7 @@ HOMEPAGE=https://gitlab.gnome.org/GNOME/glib
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=devel
 VERSION=2.90.3
-PKGREVISION=1
+PKGREVISION=2
 URL=https://download.gnome.org/sources/glib/2.90/glib-$VERSION.tar.xz
 # MINIX's ucontext.h needs the BSD namespace for stack_t.
 EXTRA_CFLAGS="-D_NETBSD_SOURCE"

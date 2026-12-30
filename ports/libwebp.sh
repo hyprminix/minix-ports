@@ -6,7 +6,7 @@ HOMEPAGE=https://developers.google.com/speed/webp
 LICENSE=modified-bsd
 CATEGORIES=graphics
 VERSION=1.4.0
-PKGREVISION=1
+PKGREVISION=2
 URL=https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$VERSION.tar.gz
 
 port_configure() {

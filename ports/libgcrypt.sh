@@ -5,8 +5,7 @@ COMMENT="General purpose cryptographic library"
 HOMEPAGE=https://gnupg.org/software/libgcrypt/
 LICENSE=gnu-lgpl-v2.1
 CATEGORIES=security
-VERSION=1.11.0
-PKGREVISION=1
+VERSION=1.12.5
 URL=https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-$VERSION.tar.bz2
 
 port_configure() {

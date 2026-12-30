@@ -7,7 +7,7 @@ HOMEPAGE=https://www.lua.org/
 LICENSE=mit
 CATEGORIES=lang
 VERSION=5.1.5
-PKGREVISION=1
+PKGREVISION=2
 URL=https://www.lua.org/ftp/lua-$VERSION.tar.gz
 
 LUA_CORE="lapi lcode ldebug ldo ldump lfunc lgc llex lmem lobject lopcodes

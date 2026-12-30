@@ -8,7 +8,7 @@ HOMEPAGE=https://libuv.org/
 LICENSE=mit
 CATEGORIES=devel
 VERSION=1.53.0
-PKGREVISION=1
+PKGREVISION=2
 URL=https://github.com/libuv/libuv/archive/v$VERSION.tar.gz
 TARBALL=libuv-$VERSION.tar.gz
 

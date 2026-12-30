@@ -9,7 +9,7 @@ LICENSE=modified-bsd
 CATEGORIES="wayland wm"
 VERSION=0.22.0beta
 # nb1: no SIGABRT at shutdown (frame event after the monitors are gone).
-PKGREVISION=2
+PKGREVISION=3
 URL=https://github.com/hyprwm/Hyprland/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=Hyprland-$VERSION.tar.gz
 SRCNAME=Hyprland-$VERSION

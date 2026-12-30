@@ -7,7 +7,7 @@ HOMEPAGE=https://libjpeg-turbo.org/
 LICENSE="ijg AND modified-bsd AND zlib"
 CATEGORIES=graphics
 VERSION=3.0.4
-PKGREVISION=1
+PKGREVISION=2
 URL=https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$VERSION/libjpeg-turbo-$VERSION.tar.gz
 
 port_configure() {

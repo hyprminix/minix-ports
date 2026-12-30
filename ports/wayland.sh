@@ -8,7 +8,7 @@ HOMEPAGE=https://wayland.freedesktop.org/
 LICENSE=mit
 CATEGORIES=wayland
 VERSION=1.23.1
-PKGREVISION=1
+PKGREVISION=2
 URL=https://gitlab.freedesktop.org/wayland/wayland/-/releases/$VERSION/downloads/wayland-$VERSION.tar.xz
 MESON_OPTS="-Ddocumentation=false -Dtests=false -Ddtd_validation=false -Dscanner=false"
 port_configure() {

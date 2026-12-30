@@ -4,7 +4,7 @@ HOMEPAGE=http://www.libpng.org/pub/png/libpng.html
 LICENSE=libpng-license
 CATEGORIES=graphics
 VERSION=1.6.59
-PKGREVISION=1
+PKGREVISION=2
 URL=https://download.sourceforge.net/libpng/libpng-$VERSION.tar.xz
 
 port_configure() {

@@ -5,7 +5,7 @@ HOMEPAGE=https://www.pixman.org/
 LICENSE=mit
 CATEGORIES=graphics
 VERSION=0.43.4
-PKGREVISION=1
+PKGREVISION=2
 URL=https://cairographics.org/releases/pixman-$VERSION.tar.gz
 MESON_OPTS="-Dgtk=disabled -Dlibpng=disabled -Dtests=disabled
  -Ddemos=disabled -Dopenmp=disabled -Dtimers=false"

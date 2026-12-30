@@ -1,0 +1,249 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/glfw/backend_utils.c b/glfw/backend_utils.c
+--- a/glfw/backend_utils.c	2026-11-23 05:41:26.000000000 +0000
++++ b/glfw/backend_utils.c	2026-12-29 18:08:59.419090495 +0000
+@@ -238,6 +238,7 @@
+     return timeout;
+ }
+ 
++#ifndef __minix
+ static struct timespec
+ calc_time(monotonic_t nsec) {
+     struct timespec result;
+@@ -245,11 +246,18 @@
+     result.tv_nsec = nsec % (1000LL * 1000LL * 1000LL);
+     return result;
+ }
++#endif
+ 
+ int
+ pollWithTimeout(struct pollfd *fds, nfds_t nfds, monotonic_t timeout) {
++#ifdef __minix
++    // MINIX: no ppoll()/pollts(); poll() in milliseconds, rounded up
++    monotonic_t ms = timeout <= 0 ? 0 : (timeout + 999999) / 1000000;
++    return poll(fds, nfds, ms > 0x7fffffff ? 0x7fffffff : (int)ms);
++#else
+     struct timespec tv = calc_time(timeout);
+     return ppoll(fds, nfds, &tv, NULL);
++#endif
+ }
+ 
+ static void
+@@ -572,7 +580,13 @@
+     if (fd < 0) return -1;
+ #endif
+     // posix_fallocate does not work on SHM descriptors
++#ifdef __minix
++    // MINIX: no posix_fallocate()
++    (void)shm_anon;
++    ret = ftruncate(fd, size) == 0 ? 0 : errno;
++#else
+     ret = shm_anon ? ftruncate(fd, size) : posix_fallocate(fd, 0, size);
++#endif
+     if (ret != 0) {
+         close(fd);
+         errno = ret;
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/binary.h b/kitty/binary.h
+--- a/kitty/binary.h	2026-11-23 05:41:26.000000000 +0000
++++ b/kitty/binary.h	2026-12-29 18:08:20.498780001 +0000
+@@ -8,6 +8,11 @@
+ 
+ #include <stdint.h>
+ 
++#ifdef __minix
++/* MINIX: <sys/endian.h> (which other headers pull in) has these. */
++#include <sys/endian.h>
++#else
++
+ static inline uint16_t
+ be16dec(const void *pp) {
+     uint8_t const *p = (uint8_t const *)pp;
+@@ -89,3 +94,4 @@
+     le32enc(p, (uint32_t)(u & 0xffffffffU));
+     le32enc(p + 4, (uint32_t)(u >> 32));
+ }
++#endif /* __minix */
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/child-monitor.c b/kitty/child-monitor.c
+--- a/kitty/child-monitor.c	2026-11-23 05:41:26.000000000 +0000
++++ b/kitty/child-monitor.c	2026-12-29 18:08:59.419455025 +0000
+@@ -23,7 +23,7 @@
+ #include <limits.h>
+ extern PyTypeObject Screen_Type;
+ 
+-#if defined(__APPLE__) || defined(__OpenBSD__)
++#if defined(__APPLE__) || defined(__OpenBSD__) || defined(__minix) /* MINIX: no sigqueue(), plain kill() */
+ #define NO_SIGQUEUE 1
+ #endif
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/crypto.c b/kitty/crypto.c
+--- a/kitty/crypto.c	2026-11-23 05:41:26.000000000 +0000
++++ b/kitty/crypto.c	2026-12-29 18:08:20.499238851 +0000
+@@ -19,6 +19,11 @@
+ #include <sys/mman.h>
+ #include <structmember.h>
+ 
++#ifdef __minix
++/* MINIX: no mlock(), and nothing to lock against: memory is never paged out. */
++#define mlock(addr, len) ((void)(addr), (void)(len), 0)
++#endif
++
+ #ifdef LIBRESSL_VERSION_NUMBER
+ /* from: https://github.com/libressl/portable/blob/master/include/compat/string.h#L63 */
+ #define explicit_bzero libressl_explicit_bzero
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/disk-cache.c b/kitty/disk-cache.c
+--- a/kitty/disk-cache.c	2026-11-23 05:41:26.000000000 +0000
++++ b/kitty/disk-cache.c	2026-12-29 18:08:59.419851305 +0000
+@@ -56,7 +56,7 @@
+ secure_zero(void *p, size_t sz) {
+ #ifdef __APPLE__
+     memset_s(p, sz, 0, sz);
+-#elif defined(__NetBSD__)
++#elif defined(__NetBSD__) || defined(__minix)
+     explicit_memset(p, 0, sz);
+ #else
+     explicit_bzero(p, sz);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/keys.c b/kitty/keys.c
+--- a/kitty/keys.c	2026-11-23 05:41:26.000000000 +0000
++++ b/kitty/keys.c	2026-12-29 18:08:59.420028115 +0000
+@@ -225,7 +225,7 @@
+                     debug("^[ ");
+                 } else if (encoded_key[ki] == ' ') {
+                     debug("SPC ");
+-                } else if (isprint(encoded_key[ki])) {
++                } else if (isprint((unsigned char)encoded_key[ki])) {
+                     debug("%c ", encoded_key[ki]);
+                 } else {
+                     debug("0x%x ", encoded_key[ki]);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/launcher/main.c b/kitty/launcher/main.c
+--- a/kitty/launcher/main.c	2026-11-23 05:41:26.000000000 +0000
++++ b/kitty/launcher/main.c	2026-12-29 18:08:20.501352343 +0000
+@@ -261,6 +261,23 @@
+     return true;
+ }
+ 
++#elif defined(__minix)
++// MINIX: no /proc/self/exe; exec passes the program's path in the aux vector.
++#include <dlfcn.h>
++#include <elf.h>
++
++static bool
++read_exe_path(char *exe, size_t buf_sz) {
++    for (const AuxInfo *a = _dlauxinfo(); a && a->a_type != AT_NULL; a++) {
++        if (a->a_type == AT_SUN_EXECNAME && a->a_v) {
++            if (safe_realpath((const char*)a->a_v, exe, buf_sz)) return true;
++            break;
++        }
++    }
++    fprintf(stderr, "Failed to get the executable path from AT_SUN_EXECNAME\n");
++    return false;
++}
++
+ #elif defined(__OpenBSD__)
+ static bool
+ read_exe_path(char *exe, size_t buf_sz) {
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/kitty/threading.h b/kitty/threading.h
+--- a/kitty/threading.h	2026-11-23 05:41:26.000000000 +0000
++++ b/kitty/threading.h	2026-12-29 18:08:20.504370065 +0000
+@@ -17,6 +17,8 @@
+ #elif defined(FREEBSD_SET_NAME)
+ // Function has a different name on FreeBSD
+ void pthread_set_name_np(pthread_t tid, const char *name);
++#elif defined(__NetBSD__) || defined(__minix)
++// MINIX: the NetBSD pthread_setname_np(), with a printf-style name
+ #else
+ // Need _GNU_SOURCE for pthread_setname_np on linux and that causes other issues on systems with old glibc
+ extern int pthread_setname_np(pthread_t, const char *name);
+@@ -30,6 +32,8 @@
+ #elif defined(FREEBSD_SET_NAME)
+     pthread_set_name_np(pthread_self(), name);
+     ret = 0;
++#elif defined(__NetBSD__) || defined(__minix)
++    ret = pthread_setname_np(pthread_self(), "%s", (void *)name);
+ #else
+     ret = pthread_setname_np(pthread_self(), name);
+ #endif
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/setup.py b/setup.py
+--- a/setup.py	2026-11-23 05:41:26.000000000 +0000
++++ b/setup.py	2026-12-29 18:24:38.606754686 +0000
+@@ -60,7 +60,9 @@
+         ).group(1, 2, 3),
+     )
+ )
+-_plat = sys.platform.lower()
++# MINIX: a cross build names its target platform (KITTY_CROSS_PLATFORM=minix).
++_plat = os.environ.get('KITTY_CROSS_PLATFORM', sys.platform).lower()
++is_minix = 'minix' in _plat
+ is_macos = 'darwin' in _plat
+ is_openbsd = 'openbsd' in _plat
+ is_freebsd = 'freebsd' in _plat
+@@ -809,13 +811,14 @@
+     cflags.extend(pkg_config('harfbuzz', '--cflags-only-I'))
+     platform_libs.extend(pkg_config('harfbuzz', '--libs'))
+     pylib = get_python_flags(args, cflags)
+-    gl_libs = ['-framework', 'OpenGL'] if is_macos else pkg_config('gl', '--libs')
++    # MINIX: Mesa without GLX has no libGL; glad gets GL from eglGetProcAddress.
++    gl_libs = ['-framework', 'OpenGL'] if is_macos else [] if is_minix else pkg_config('gl', '--libs')
+     libpng = pkg_config('libpng', '--libs')
+     lcms2 = pkg_config('lcms2', '--libs')
+     ans.ldpaths += pylib + platform_libs + gl_libs + libpng + lcms2 + libcrypto_ldflags + xxhash[1]
+     if is_macos:
+         ans.ldpaths.extend('-framework Cocoa'.split())
+-    elif not is_openbsd:
++    elif not is_openbsd and not is_minix:  # MINIX: no librt, dlopen() in libc
+         ans.ldpaths += ['-lrt']
+         if '-ldl' not in ans.ldpaths:
+             ans.ldpaths.append('-ldl')
+@@ -1232,7 +1235,7 @@
+     if module in ('x11', 'wayland'):
+         ans.cflags.append('-pthread')
+         ans.ldpaths.extend('-pthread -lm'.split())
+-        if not is_openbsd:
++        if not is_openbsd and not is_minix:  # MINIX: no librt, dlopen() in libc
+             ans.ldpaths.extend('-lrt -ldl'.split())
+         major, minor = pkg_version('xkbcommon')
+         if (major, minor) < (0, 5):
+@@ -1253,8 +1256,12 @@
+     elif module == 'wayland':
+         at_least_version('wayland-protocols', *sinfo['wayland_protocols'])
+         ans.wayland_packagedir = os.path.abspath(pkg_config('wayland-protocols', '--variable=pkgdatadir')[0])
+-        ans.wayland_scanner = os.path.abspath(pkg_config('wayland-scanner', '--variable=wayland_scanner')[0])
+-        scanner_version = tuple(map(int, pkg_config('wayland-scanner', '--modversion')[0].strip().split('.')))
++        if os.environ.get('WAYLAND_SCANNER'):  # MINIX: cross build, the native scanner
++            ans.wayland_scanner = os.environ['WAYLAND_SCANNER']
++            scanner_version = (1, 14, 91)
++        else:
++            ans.wayland_scanner = os.path.abspath(pkg_config('wayland-scanner', '--variable=wayland_scanner')[0])
++            scanner_version = tuple(map(int, pkg_config('wayland-scanner', '--modversion')[0].strip().split('.')))
+         ans.wayland_scanner_code = 'private-code' if scanner_version >= (1, 14, 91) else 'code'
+         ans.wayland_protocols = tuple(sinfo[module]['protocols'])
+         for p in ans.wayland_protocols:
+@@ -1303,7 +1310,7 @@
+ 
+ 
+ def compile_glfw(compilation_database: CompilationDatabase, build_dsym: bool = False) -> None:
+-    modules = 'cocoa' if is_macos else 'x11 wayland'
++    modules = 'cocoa' if is_macos else 'wayland' if is_minix else 'x11 wayland'
+     for module in modules.split():
+         try:
+             genv = glfw_init_env(env, pkg_config, pkg_version, at_least_version, test_compile, module)
+@@ -1533,6 +1540,11 @@
+ ) -> str:
+     sys.stdout.flush()
+     sys.stderr.flush()
++    if args.skip_building_kitten and is_minix:
++        # MINIX: generating the shaders and kitten's Go code needs a kitty
++        # that runs here: ports/kitty.sh does it, and builds the kitten.
++        print('Skipping building of the kitten binary because of a command line option. Build is incomplete', file=sys.stderr)
++        return ''
+     go = go_cmd()
+     if not go:
+         raise SystemExit('The go tool was not found on this system. Install Go')
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/tools/tty/tty_bsd.go b/tools/tty/tty_bsd.go
+--- a/tools/tty/tty_bsd.go	2026-11-23 05:41:26.000000000 +0000
++++ b/tools/tty/tty_bsd.go	2026-12-29 18:08:20.506189057 +0000
+@@ -1,5 +1,5 @@
+ // License: GPLv3 Copyright: 2022, Kovid Goyal, <kovid at kovidgoyal.net>
+-//go:build darwin || freebsd || openbsd || netbsd || dragonfly
++//go:build darwin || freebsd || minix || openbsd || netbsd || dragonfly
+ 
+ package tty
+ 
