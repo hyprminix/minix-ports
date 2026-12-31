@@ -188,7 +188,8 @@ for p in tllist fcft foot zlib openssl curl git vim links libjpeg-turbo netsurf;
 done
 # Desktop shell dependencies (see below for upgrading an existing build).
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
-    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar; do
+    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
+    fuzzel jetbrains-mono-nerd x11-compose; do
     ARCH=amd64 ./build-port.sh $p || exit
 done
 for t in blit foot mouse git vim links netsurf desktop desktop-shell; do
@@ -872,7 +873,8 @@ for p in cairo libxkbcommon libjpeg-turbo; do
     ./build-port.sh "$p" clean || exit
 done
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
-    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar; do
+    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
+    fuzzel jetbrains-mono-nerd x11-compose; do
     ./build-port.sh "$p" || exit
 done
 # then, in hyprminix: ./test-desktop-shell.sh and NOPREPARE=1 ./test-desktop.sh
