@@ -1,33 +1,53 @@
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go b/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go
---- a/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go	2026-12-13 15:13:45.231609044 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/pkg/gui/controllers/helpers/signal_handling.go b/pkg/gui/controllers/helpers/signal_handling.go
+--- a/pkg/gui/controllers/helpers/signal_handling.go	2026-12-12 15:21:01.000000000 +0000
++++ b/pkg/gui/controllers/helpers/signal_handling.go	2026-12-31 10:31:16.390914185 +0000
+@@ -5,6 +5,7 @@
+ import (
+ 	"os"
+ 	"os/signal"
++	"runtime"
+ 	"syscall"
+ 
+ 	"github.com/jesseduffield/lazygit/pkg/utils"
+@@ -13,7 +14,7 @@
+ )
+ 
+ func canSuspendApp() bool {
+-	return true
++	return runtime.GOOS != "minix" // there SIGSTOP ends processes
+ }
+ 
+ func sendStopSignal() error {
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go b/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go
+--- a/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/adrg/xdg/internal/pathutil/pathutil_unix.go	2026-12-13 13:13:45.231609044 +0000
 @@ -1,4 +1,4 @@
 -//go:build aix || darwin || dragonfly || freebsd || (js && wasm) || nacl || linux || netbsd || openbsd || solaris
 +//go:build aix || darwin || dragonfly || freebsd || (js && wasm) || nacl || linux || minix || netbsd || openbsd || solaris
  
  package pathutil
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go b/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go
---- a/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go	2026-12-13 15:14:17.125675912 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go b/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go
+--- a/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/adrg/xdg/internal/userdirs/config_unix.go	2026-12-13 13:14:17.125675912 +0000
 @@ -1,4 +1,4 @@
 -//go:build aix || dragonfly || freebsd || (js && wasm) || nacl || linux || netbsd || openbsd || solaris
 +//go:build aix || dragonfly || freebsd || (js && wasm) || nacl || linux || minix || netbsd || openbsd || solaris
  
  package userdirs
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/adrg/xdg/paths_unix.go b/vendor/github.com/adrg/xdg/paths_unix.go
---- a/vendor/github.com/adrg/xdg/paths_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/adrg/xdg/paths_unix.go	2026-12-13 15:13:45.231652824 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/adrg/xdg/paths_unix.go b/vendor/github.com/adrg/xdg/paths_unix.go
+--- a/vendor/github.com/adrg/xdg/paths_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/adrg/xdg/paths_unix.go	2026-12-13 13:13:45.231652824 +0000
 @@ -1,4 +1,4 @@
 -//go:build aix || dragonfly || freebsd || (js && wasm) || nacl || linux || netbsd || openbsd || solaris
 +//go:build aix || dragonfly || freebsd || (js && wasm) || nacl || linux || minix || netbsd || openbsd || solaris
  
  package xdg
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/atotto/clipboard/clipboard_unix.go b/vendor/github.com/atotto/clipboard/clipboard_unix.go
---- a/vendor/github.com/atotto/clipboard/clipboard_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/atotto/clipboard/clipboard_unix.go	2026-12-13 15:13:45.231519934 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/atotto/clipboard/clipboard_unix.go b/vendor/github.com/atotto/clipboard/clipboard_unix.go
+--- a/vendor/github.com/atotto/clipboard/clipboard_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/atotto/clipboard/clipboard_unix.go	2026-12-13 13:13:45.231519934 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -37,18 +57,18 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/a
  
  package clipboard
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go b/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go
---- a/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go	2026-12-13 15:14:17.125755772 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go b/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go
+--- a/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go	2026-12-13 13:14:17.125755772 +0000
 @@ -1,4 +1,4 @@
 -// +build darwin freebsd linux netbsd openbsd
 +// +build darwin freebsd linux minix netbsd openbsd
  
  package jibber_jabber
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/ioctl_bsd.go b/vendor/github.com/creack/pty/ioctl_bsd.go
---- a/vendor/github.com/creack/pty/ioctl_bsd.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/creack/pty/ioctl_bsd.go	2026-12-13 15:14:17.125801602 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/ioctl_bsd.go b/vendor/github.com/creack/pty/ioctl_bsd.go
+--- a/vendor/github.com/creack/pty/ioctl_bsd.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/creack/pty/ioctl_bsd.go	2026-12-13 13:14:17.125801602 +0000
 @@ -1,5 +1,5 @@
 -//go:build darwin || dragonfly || freebsd || netbsd || openbsd
 -// +build darwin dragonfly freebsd netbsd openbsd
@@ -57,9 +77,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/c
  
  package pty
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/pty_minix.go b/vendor/github.com/creack/pty/pty_minix.go
---- a/vendor/github.com/creack/pty/pty_minix.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/github.com/creack/pty/pty_minix.go	2026-12-13 15:14:35.492676047 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/pty_minix.go b/vendor/github.com/creack/pty/pty_minix.go
+--- a/vendor/github.com/creack/pty/pty_minix.go	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/github.com/creack/pty/pty_minix.go	2026-12-13 13:14:35.492676047 +0000
 @@ -0,0 +1,72 @@
 +//go:build minix
 +// +build minix
@@ -133,9 +153,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/c
 +	 */
 +	return ioctl(f, uintptr(ioctl_TIOCGRANTPT), 0)
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/pty_unsupported.go b/vendor/github.com/creack/pty/pty_unsupported.go
---- a/vendor/github.com/creack/pty/pty_unsupported.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/creack/pty/pty_unsupported.go	2026-12-13 15:14:17.125839422 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/pty_unsupported.go b/vendor/github.com/creack/pty/pty_unsupported.go
+--- a/vendor/github.com/creack/pty/pty_unsupported.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/creack/pty/pty_unsupported.go	2026-12-13 13:14:17.125839422 +0000
 @@ -1,5 +1,5 @@
 -//go:build !linux && !darwin && !freebsd && !dragonfly && !netbsd && !openbsd && !solaris && !zos
 -// +build !linux,!darwin,!freebsd,!dragonfly,!netbsd,!openbsd,!solaris,!zos
@@ -144,9 +164,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/c
  
  package pty
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go b/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go
---- a/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go	2026-12-13 15:14:17.113913514 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go b/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go
+--- a/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/creack/pty/ztypes_netbsd_32bit_int.go	2026-12-13 13:14:17.113913514 +0000
 @@ -1,6 +1,6 @@
 -//go:build (386 || amd64 || arm || arm64) && netbsd
 +//go:build (386 || amd64 || arm || arm64) && (minix || netbsd)
@@ -156,9 +176,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/c
  
  package pty
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/mattn/go-isatty/isatty_bsd.go b/vendor/github.com/mattn/go-isatty/isatty_bsd.go
---- a/vendor/github.com/mattn/go-isatty/isatty_bsd.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/mattn/go-isatty/isatty_bsd.go	2026-12-13 15:13:45.231692884 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/mattn/go-isatty/isatty_bsd.go b/vendor/github.com/mattn/go-isatty/isatty_bsd.go
+--- a/vendor/github.com/mattn/go-isatty/isatty_bsd.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/mattn/go-isatty/isatty_bsd.go	2026-12-13 13:13:45.231692884 +0000
 @@ -1,5 +1,5 @@
 -//go:build (darwin || freebsd || openbsd || netbsd || dragonfly || hurd) && !appengine && !tinygo
 -// +build darwin freebsd openbsd netbsd dragonfly hurd
@@ -167,18 +187,18 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/m
  // +build !appengine
  // +build !tinygo
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go b/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go
---- a/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go	2026-12-13 15:13:45.231720574 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go b/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go
+--- a/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/sirupsen/logrus/terminal_check_bsd.go	2026-12-13 13:13:45.231720574 +0000
 @@ -1,4 +1,4 @@
 -//go:build (darwin || dragonfly || freebsd || netbsd || openbsd || hurd) && !tinygo
 +//go:build (darwin || dragonfly || freebsd || minix || netbsd || openbsd || hurd) && !tinygo
  
  package logrus
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/spf13/afero/const_bsds.go b/vendor/github.com/spf13/afero/const_bsds.go
---- a/vendor/github.com/spf13/afero/const_bsds.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/spf13/afero/const_bsds.go	2026-12-13 15:13:45.232048394 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/spf13/afero/const_bsds.go b/vendor/github.com/spf13/afero/const_bsds.go
+--- a/vendor/github.com/spf13/afero/const_bsds.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/spf13/afero/const_bsds.go	2026-12-13 13:13:45.232048394 +0000
 @@ -11,8 +11,8 @@
  // See the License for the specific language governing permissions and
  // limitations under the License.
@@ -190,9 +210,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/s
  
  package afero
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/spf13/afero/const_win_unix.go b/vendor/github.com/spf13/afero/const_win_unix.go
---- a/vendor/github.com/spf13/afero/const_win_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/spf13/afero/const_win_unix.go	2026-12-13 15:13:45.232085834 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/spf13/afero/const_win_unix.go b/vendor/github.com/spf13/afero/const_win_unix.go
+--- a/vendor/github.com/spf13/afero/const_win_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/spf13/afero/const_win_unix.go	2026-12-13 13:13:45.232085834 +0000
 @@ -10,8 +10,8 @@
  // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  // See the License for the specific language governing permissions and
@@ -204,9 +224,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/s
  
  package afero
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go b/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go
---- a/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go	2026-12-13 15:13:45.231755244 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go b/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go
+--- a/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/stefanhaller/tcell/v3/tscreen_unix.go	2026-12-13 13:13:45.231755244 +0000
 @@ -12,8 +12,8 @@
  // See the License for the specific language governing permissions and
  // limitations under the License.
@@ -218,9 +238,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/s
  
  package tcell
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go b/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go
---- a/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go	2026-12-13 15:13:45.231788254 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go b/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go
+--- a/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/stefanhaller/tcell/v3/tty/nonblock_bsd.go	2026-12-13 13:13:45.231788254 +0000
 @@ -12,8 +12,8 @@
  // See the License for the specific language governing permissions and
  // limitations under the License.
@@ -232,9 +252,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/s
  
  package tty
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go b/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go
---- a/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go	2026-12-13 15:13:45.231825834 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go b/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go
+--- a/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/stefanhaller/tcell/v3/tty/stdin_unix.go	2026-12-13 13:13:45.231825834 +0000
 @@ -12,8 +12,8 @@
  // See the License for the specific language governing permissions and
  // limitations under the License.
@@ -246,9 +266,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/s
  
  package tty
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go b/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go
---- a/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go	2026-12-13 15:13:45.231876764 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go b/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go
+--- a/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/github.com/stefanhaller/tcell/v3/tty/tty_unix.go	2026-12-13 13:13:45.231876764 +0000
 @@ -12,8 +12,8 @@
  // See the License for the specific language governing permissions and
  // limitations under the License.
@@ -260,9 +280,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/github.com/s
  
  package tty
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/aliases.go b/vendor/golang.org/x/sys/unix/aliases.go
---- a/vendor/golang.org/x/sys/unix/aliases.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/aliases.go	2026-12-13 15:13:21.386686186 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/aliases.go b/vendor/golang.org/x/sys/unix/aliases.go
+--- a/vendor/golang.org/x/sys/unix/aliases.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/aliases.go	2026-12-13 13:13:21.386686186 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -272,9 +292,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s b/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s
---- a/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-13 15:13:21.390686202 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s b/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s
+--- a/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/asm_bsd_amd64.s	2026-12-13 13:13:21.390686202 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -284,9 +304,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  #include "textflag.h"
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/auxv.go b/vendor/golang.org/x/sys/unix/auxv.go
---- a/vendor/golang.org/x/sys/unix/auxv.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/auxv.go	2026-12-13 15:13:21.403686256 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/auxv.go b/vendor/golang.org/x/sys/unix/auxv.go
+--- a/vendor/golang.org/x/sys/unix/auxv.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/auxv.go	2026-12-13 13:13:21.403686256 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -296,9 +316,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/auxv_unsupported.go b/vendor/golang.org/x/sys/unix/auxv_unsupported.go
---- a/vendor/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-13 15:13:21.404686260 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/auxv_unsupported.go b/vendor/golang.org/x/sys/unix/auxv_unsupported.go
+--- a/vendor/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/auxv_unsupported.go	2026-12-13 13:13:21.404686260 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -308,9 +328,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/constants.go b/vendor/golang.org/x/sys/unix/constants.go
---- a/vendor/golang.org/x/sys/unix/constants.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/constants.go	2026-12-13 15:13:21.408686276 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/constants.go b/vendor/golang.org/x/sys/unix/constants.go
+--- a/vendor/golang.org/x/sys/unix/constants.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/constants.go	2026-12-13 13:13:21.408686276 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -320,9 +340,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/dirent.go b/vendor/golang.org/x/sys/unix/dirent.go
---- a/vendor/golang.org/x/sys/unix/dirent.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/dirent.go	2026-12-13 15:13:21.415686305 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/dirent.go b/vendor/golang.org/x/sys/unix/dirent.go
+--- a/vendor/golang.org/x/sys/unix/dirent.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/dirent.go	2026-12-13 13:13:21.415686305 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -332,9 +352,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/env_unix.go b/vendor/golang.org/x/sys/unix/env_unix.go
---- a/vendor/golang.org/x/sys/unix/env_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/env_unix.go	2026-12-13 15:13:21.418686318 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/env_unix.go b/vendor/golang.org/x/sys/unix/env_unix.go
+--- a/vendor/golang.org/x/sys/unix/env_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/env_unix.go	2026-12-13 13:13:21.418686318 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -344,9 +364,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  // Unix environment variables.
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/fdset.go b/vendor/golang.org/x/sys/unix/fdset.go
---- a/vendor/golang.org/x/sys/unix/fdset.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/fdset.go	2026-12-13 15:13:21.422686334 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/fdset.go b/vendor/golang.org/x/sys/unix/fdset.go
+--- a/vendor/golang.org/x/sys/unix/fdset.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/fdset.go	2026-12-13 13:13:21.422686334 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -356,9 +376,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/ioctl_unsigned.go b/vendor/golang.org/x/sys/unix/ioctl_unsigned.go
---- a/vendor/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-13 15:13:21.428686359 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/ioctl_unsigned.go b/vendor/golang.org/x/sys/unix/ioctl_unsigned.go
+--- a/vendor/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/ioctl_unsigned.go	2026-12-13 13:13:21.428686359 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -368,9 +388,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/mmap_nomremap.go b/vendor/golang.org/x/sys/unix/mmap_nomremap.go
---- a/vendor/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-13 15:13:21.434686384 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/mmap_nomremap.go b/vendor/golang.org/x/sys/unix/mmap_nomremap.go
+--- a/vendor/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/mmap_nomremap.go	2026-12-13 13:13:21.434686384 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -380,9 +400,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/pagesize_unix.go b/vendor/golang.org/x/sys/unix/pagesize_unix.go
---- a/vendor/golang.org/x/sys/unix/pagesize_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/pagesize_unix.go	2026-12-13 15:13:21.436686392 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/pagesize_unix.go b/vendor/golang.org/x/sys/unix/pagesize_unix.go
+--- a/vendor/golang.org/x/sys/unix/pagesize_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/pagesize_unix.go	2026-12-13 13:13:21.436686392 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -392,9 +412,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  // For Unix, get the pagesize from the runtime.
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/race0.go b/vendor/golang.org/x/sys/unix/race0.go
---- a/vendor/golang.org/x/sys/unix/race0.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/race0.go	2026-12-13 15:13:21.440686409 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/race0.go b/vendor/golang.org/x/sys/unix/race0.go
+--- a/vendor/golang.org/x/sys/unix/race0.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/race0.go	2026-12-13 13:13:21.440686409 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -404,9 +424,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/readdirent_getdents.go b/vendor/golang.org/x/sys/unix/readdirent_getdents.go
---- a/vendor/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-13 15:13:21.441686413 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/readdirent_getdents.go b/vendor/golang.org/x/sys/unix/readdirent_getdents.go
+--- a/vendor/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/readdirent_getdents.go	2026-12-13 13:13:21.441686413 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -416,9 +436,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/sockcmsg_unix.go b/vendor/golang.org/x/sys/unix/sockcmsg_unix.go
---- a/vendor/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-13 15:13:21.445686429 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/sockcmsg_unix.go b/vendor/golang.org/x/sys/unix/sockcmsg_unix.go
+--- a/vendor/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/sockcmsg_unix.go	2026-12-13 13:13:21.445686429 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -428,9 +448,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  // Socket control messages
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go b/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go
---- a/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-13 15:13:21.446686433 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go b/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go
+--- a/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/sockcmsg_unix_other.go	2026-12-13 13:13:21.446686433 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -440,21 +460,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_bsd.go b/vendor/golang.org/x/sys/unix/syscall_bsd.go
---- a/vendor/golang.org/x/sys/unix/syscall_bsd.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/syscall_bsd.go	2026-12-13 15:13:21.450686450 +0200
-@@ -2,7 +2,7 @@
- // Use of this source code is governed by a BSD-style
- // license that can be found in the LICENSE file.
- 
--//go:build darwin || dragonfly || freebsd || netbsd || openbsd
-+//go:build darwin || dragonfly || freebsd || minix || netbsd || openbsd
- 
- // BSD system call wrappers shared by *BSD based systems
- // including OS X (Darwin) and FreeBSD.  Like the other
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall.go b/vendor/golang.org/x/sys/unix/syscall.go
---- a/vendor/golang.org/x/sys/unix/syscall.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/syscall.go	2026-12-13 15:13:21.459686487 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall.go b/vendor/golang.org/x/sys/unix/syscall.go
+--- a/vendor/golang.org/x/sys/unix/syscall.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/syscall.go	2026-12-13 13:13:21.459686487 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -464,50 +472,21 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  // Package unix contains an interface to the low-level operating system
  // primitives. OS details vary depending on the underlying system, and
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go b/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go
---- a/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go	2026-12-13 15:13:21.476686557 +0200
-@@ -0,0 +1,37 @@
-+// Copyright 2009 The Go Authors. All rights reserved.
-+// Use of this source code is governed by a BSD-style
-+// license that can be found in the LICENSE file.
-+
-+//go:build amd64 && minix
-+
-+package unix
-+
-+func setTimespec(sec, nsec int64) Timespec {
-+	return Timespec{Sec: sec, Nsec: nsec}
-+}
-+
-+func setTimeval(sec, usec int64) Timeval {
-+	return Timeval{Sec: sec, Usec: int32(usec)}
-+}
-+
-+func SetKevent(k *Kevent_t, fd, mode, flags int) {
-+	k.Ident = uint64(fd)
-+	k.Filter = uint32(mode)
-+	k.Flags = uint32(flags)
-+}
-+
-+func (iov *Iovec) SetLen(length int) {
-+	iov.Len = uint64(length)
-+}
-+
-+func (msghdr *Msghdr) SetControllen(length int) {
-+	msghdr.Controllen = uint32(length)
-+}
-+
-+func (msghdr *Msghdr) SetIovlen(length int) {
-+	msghdr.Iovlen = int32(length)
-+}
-+
-+func (cmsg *Cmsghdr) SetLen(length int) {
-+	cmsg.Len = uint32(length)
-+}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_minix.go b/vendor/golang.org/x/sys/unix/syscall_minix.go
---- a/vendor/golang.org/x/sys/unix/syscall_minix.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/syscall_minix.go	2026-12-13 15:13:21.478686566 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_bsd.go b/vendor/golang.org/x/sys/unix/syscall_bsd.go
+--- a/vendor/golang.org/x/sys/unix/syscall_bsd.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/syscall_bsd.go	2026-12-13 13:13:21.450686450 +0000
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build darwin || dragonfly || freebsd || netbsd || openbsd
++//go:build darwin || dragonfly || freebsd || minix || netbsd || openbsd
+ 
+ // BSD system call wrappers shared by *BSD based systems
+ // including OS X (Darwin) and FreeBSD.  Like the other
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_minix.go b/vendor/golang.org/x/sys/unix/syscall_minix.go
+--- a/vendor/golang.org/x/sys/unix/syscall_minix.go	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/syscall_minix.go	2026-12-13 13:13:21.478686566 +0000
 @@ -0,0 +1,464 @@
 +// Copyright 2009,2010 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
@@ -973,9 +952,50 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
 +//sys	munmap(addr uintptr, length uintptr) (err error)
 +//sys	utimensat(dirfd int, path string, times *[2]Timespec, flags int) (err error)
 +
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_minix_libc.go b/vendor/golang.org/x/sys/unix/syscall_minix_libc.go
---- a/vendor/golang.org/x/sys/unix/syscall_minix_libc.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/syscall_minix_libc.go	2026-12-13 15:13:21.479686570 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go b/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go
+--- a/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/syscall_minix_amd64.go	2026-12-13 13:13:21.476686557 +0000
+@@ -0,0 +1,37 @@
++// Copyright 2009 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build amd64 && minix
++
++package unix
++
++func setTimespec(sec, nsec int64) Timespec {
++	return Timespec{Sec: sec, Nsec: nsec}
++}
++
++func setTimeval(sec, usec int64) Timeval {
++	return Timeval{Sec: sec, Usec: int32(usec)}
++}
++
++func SetKevent(k *Kevent_t, fd, mode, flags int) {
++	k.Ident = uint64(fd)
++	k.Filter = uint32(mode)
++	k.Flags = uint32(flags)
++}
++
++func (iov *Iovec) SetLen(length int) {
++	iov.Len = uint64(length)
++}
++
++func (msghdr *Msghdr) SetControllen(length int) {
++	msghdr.Controllen = uint32(length)
++}
++
++func (msghdr *Msghdr) SetIovlen(length int) {
++	msghdr.Iovlen = int32(length)
++}
++
++func (cmsg *Cmsghdr) SetLen(length int) {
++	cmsg.Len = uint32(length)
++}
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_minix_libc.go b/vendor/golang.org/x/sys/unix/syscall_minix_libc.go
+--- a/vendor/golang.org/x/sys/unix/syscall_minix_libc.go	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/syscall_minix_libc.go	2026-12-13 13:13:21.479686570 +0000
 @@ -0,0 +1,26 @@
 +// Copyright 2022 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
@@ -1003,21 +1023,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
 +func syscall_syscall9(fn, a1, a2, a3, a4, a5, a6, a7, a8, a9 uintptr) (r1, r2 uintptr, err Errno) {
 +	return syscall_syscall10(fn, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0)
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_unix_gc.go b/vendor/golang.org/x/sys/unix/syscall_unix_gc.go
---- a/vendor/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-13 15:13:21.491686619 +0200
-@@ -2,7 +2,7 @@
- // Use of this source code is governed by a BSD-style
- // license that can be found in the LICENSE file.
- 
--//go:build (darwin || dragonfly || freebsd || linux || netbsd || openbsd || solaris) && gc
-+//go:build (darwin || dragonfly || freebsd || linux || minix || netbsd || openbsd || solaris) && gc
- 
- package unix
- 
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_unix.go b/vendor/golang.org/x/sys/unix/syscall_unix.go
---- a/vendor/golang.org/x/sys/unix/syscall_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/syscall_unix.go	2026-12-13 15:13:21.492686624 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_unix.go b/vendor/golang.org/x/sys/unix/syscall_unix.go
+--- a/vendor/golang.org/x/sys/unix/syscall_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/syscall_unix.go	2026-12-13 13:13:21.492686624 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -1027,9 +1035,21 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/timestruct.go b/vendor/golang.org/x/sys/unix/timestruct.go
---- a/vendor/golang.org/x/sys/unix/timestruct.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/timestruct.go	2026-12-13 15:13:21.496686640 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/syscall_unix_gc.go b/vendor/golang.org/x/sys/unix/syscall_unix_gc.go
+--- a/vendor/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/syscall_unix_gc.go	2026-12-13 13:13:21.491686619 +0000
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build (darwin || dragonfly || freebsd || linux || netbsd || openbsd || solaris) && gc
++//go:build (darwin || dragonfly || freebsd || linux || minix || netbsd || openbsd || solaris) && gc
+ 
+ package unix
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/timestruct.go b/vendor/golang.org/x/sys/unix/timestruct.go
+--- a/vendor/golang.org/x/sys/unix/timestruct.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/timestruct.go	2026-12-13 13:13:21.496686640 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -1039,9 +1059,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package unix
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go b/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go
---- a/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go	2026-12-13 15:13:21.518686731 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go b/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go
+--- a/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/zerrors_minix_amd64.go	2026-12-13 13:13:21.518686731 +0000
 @@ -0,0 +1,2026 @@
 +// mkerrors.sh -m64 (MINIX: uname Minix, CC the cross compiler; the tables below from the program it builds, run on MINIX)
 +// Code generated by the command above; see README.md. DO NOT EDIT.
@@ -3069,9 +3089,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
 +	{73, "SIGKSIGSM", "unknown signal"},
 +	{74, "SIGKSIG", "unknown signal"},
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go
---- a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go	2026-12-13 15:13:21.549686859 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go
+--- a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.go	2026-12-13 13:13:21.549686859 +0000
 @@ -0,0 +1,1961 @@
 +// go run mksyscall.go -openbsd -libc -tags minix,amd64 syscall_bsd.go (without kevent, mlock) syscall_minix.go syscall_minix_amd64.go
 +// Code generated by the command above; see README.md. DO NOT EDIT.
@@ -5034,9 +5054,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
 +var libc_utimensat_trampoline_addr uintptr
 +
 +//go:cgo_import_dynamic libc_utimensat utimensat "libc.so.12"
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s
---- a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s	2026-12-13 15:13:21.550686863 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s
+--- a/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/zsyscall_minix_amd64.s	2026-12-13 13:13:21.550686863 +0000
 @@ -0,0 +1,584 @@
 +// go run mkasm.go minix amd64
 +// Code generated by the command above; DO NOT EDIT.
@@ -5622,9 +5642,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
 +	JMP	libc_utimensat(SB)
 +GLOBL	·libc_utimensat_trampoline_addr(SB), RODATA, $8
 +DATA	·libc_utimensat_trampoline_addr(SB)/8, $libc_utimensat_trampoline<>(SB)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go b/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go
---- a/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go	1970-01-01 02:00:00.000000000 +0200
-+++ b/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go	2026-12-13 15:13:21.602687078 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go b/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go
+--- a/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go	1970-01-01 00:00:00.000000000 +0000
++++ b/vendor/golang.org/x/sys/unix/ztypes_minix_amd64.go	2026-12-13 13:13:21.602687078 +0000
 @@ -0,0 +1,577 @@
 +// cgo -godefs types_minix.go | go run mkpost.go
 +// Code generated by the command above; see README.md. DO NOT EDIT.
@@ -6203,21 +6223,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
 +	Stathz  int32
 +	Profhz  int32
 +}
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/term/term_unix_bsd.go b/vendor/golang.org/x/term/term_unix_bsd.go
---- a/vendor/golang.org/x/term/term_unix_bsd.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/term/term_unix_bsd.go	2026-12-13 15:14:17.125916652 +0200
-@@ -2,7 +2,7 @@
- // Use of this source code is governed by a BSD-style
- // license that can be found in the LICENSE file.
- 
--//go:build darwin || dragonfly || freebsd || netbsd || openbsd
-+//go:build darwin || dragonfly || freebsd || minix || netbsd || openbsd
- 
- package term
- 
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/term/term_unix.go b/vendor/golang.org/x/term/term_unix.go
---- a/vendor/golang.org/x/term/term_unix.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/term/term_unix.go	2026-12-13 15:14:17.125880272 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/term/term_unix.go b/vendor/golang.org/x/term/term_unix.go
+--- a/vendor/golang.org/x/term/term_unix.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/term/term_unix.go	2026-12-13 13:14:17.125880272 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.
@@ -6227,9 +6235,21 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x
  
  package term
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/term/term_unsupported.go b/vendor/golang.org/x/term/term_unsupported.go
---- a/vendor/golang.org/x/term/term_unsupported.go	2026-12-12 17:21:01.000000000 +0200
-+++ b/vendor/golang.org/x/term/term_unsupported.go	2026-12-13 15:14:17.125946712 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/term/term_unix_bsd.go b/vendor/golang.org/x/term/term_unix_bsd.go
+--- a/vendor/golang.org/x/term/term_unix_bsd.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/term/term_unix_bsd.go	2026-12-13 13:14:17.125916652 +0000
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build darwin || dragonfly || freebsd || netbsd || openbsd
++//go:build darwin || dragonfly || freebsd || minix || netbsd || openbsd
+ 
+ package term
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/vendor/golang.org/x/term/term_unsupported.go b/vendor/golang.org/x/term/term_unsupported.go
+--- a/vendor/golang.org/x/term/term_unsupported.go	2026-12-12 15:21:01.000000000 +0000
++++ b/vendor/golang.org/x/term/term_unsupported.go	2026-12-13 13:14:17.125946712 +0000
 @@ -2,7 +2,7 @@
  // Use of this source code is governed by a BSD-style
  // license that can be found in the LICENSE file.

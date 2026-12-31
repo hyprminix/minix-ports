@@ -1,0 +1,68 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/go.mod b/go.mod
+--- a/go.mod	2026-12-26 15:51:42.000000000 +0000
++++ b/go.mod	2026-12-31 10:05:10.577418491 +0000
+@@ -6,9 +6,9 @@
+ 	github.com/junegunn/go-shellwords v0.0.0-20250127100254-2aa3b3277741
+ 	github.com/mattn/go-isatty v0.0.24
+ 	github.com/rivo/uniseg v0.4.7
+-	golang.org/x/sys v0.35.0
++	golang.org/x/sys v0.47.0
+ 	golang.org/x/term v0.34.0
+-	golang.org/x/text v0.28.0
++	golang.org/x/text v0.41.0
+ )
+ 
+ require (
+@@ -17,4 +17,4 @@
+ 	github.com/mattn/go-runewidth v0.0.16 // indirect
+ )
+ 
+-go 1.23.0
++go 1.25.0
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/go.sum b/go.sum
+--- a/go.sum	2026-12-26 15:51:42.000000000 +0000
++++ b/go.sum	2026-12-31 10:05:10.577418491 +0000
+@@ -35,6 +35,8 @@
+ golang.org/x/sys v0.5.0/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=
+ golang.org/x/sys v0.35.0 h1:vz1N37gP5bs89s7He8XuIYXpyY0+QlsKmzipCbUtyxI=
+ golang.org/x/sys v0.35.0/go.mod h1:BJP2sWEmIv4KK5OTEluFJCKSidICx8ciO85XgH3Ak8k=
++golang.org/x/sys v0.47.0 h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
++golang.org/x/sys v0.47.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
+ golang.org/x/term v0.0.0-20201126162022-7de9c90e9dd1/go.mod h1:bj7SfCRtBDWHUb9snDiAeCFNEtKQo2Wmx5Cou7ajbmo=
+ golang.org/x/term v0.0.0-20210927222741-03fcf44c2211/go.mod h1:jbD1KX2456YbFQfuXm/mYQcufACuNUgVhRMnK/tPxf8=
+ golang.org/x/term v0.5.0/go.mod h1:jMB1sMXY+tzblOD4FWmEbocvup2/aLOaQEp7JmGp78k=
+@@ -47,6 +49,8 @@
+ golang.org/x/text v0.14.0/go.mod h1:18ZOQIKpY8NJVqYksKHtTdi31H5itFRjB5/qKTNYzSU=
+ golang.org/x/text v0.28.0 h1:rhazDwis8INMIwQ4tpjLDzUhx6RlXqZNPEM0huQojng=
+ golang.org/x/text v0.28.0/go.mod h1:U8nCwOR8jO/marOQ0QbDiOngZVEBB7MAiitBuMjXiNU=
++golang.org/x/text v0.41.0 h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8=
++golang.org/x/text v0.41.0/go.mod h1:jvf1O8ajNzZqhSrQBPbutR/EB83Cc0CFrezNQIwbb5M=
+ golang.org/x/tools v0.0.0-20180917221912-90fa682c2a6e/go.mod h1:n7NCudcB/nEzxVGmLbDWY5pfWTLqBcC2KZ6jyYvM4mQ=
+ golang.org/x/tools v0.0.0-20191119224855-298f0cb1881e/go.mod h1:b+2E5dAYhXwXZwtnZ6UAqBI28+e2cm9otk0dWdXHAEo=
+ golang.org/x/tools v0.1.12/go.mod h1:hNGJHUnrk76NpqgfD5Aqm5Crs+Hm0VOH/i9J2+nxYbc=
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/shell/key-bindings.bash b/shell/key-bindings.bash
+--- a/shell/key-bindings.bash	2026-12-26 15:51:42.000000000 +0000
++++ b/shell/key-bindings.bash	2026-12-31 10:24:10.937555921 +0000
+@@ -140,13 +140,19 @@
+   else # awk - fallback for POSIX systems
+     script='
+       function emit() { if (n && !seen[cmd]++) printf "%s\t%s%c", n, cmd, 0 }
+-      (getline raw < "/dev/fd/3") <= 0 { exit }
+-      raw == $0 { cmd = cmd "\n\t" $0; next }
++      !listed { if ($0 == "\001") { listed = NR; next } plain[NR] = $0; next }
++      plain[NR - listed] == $0 { cmd = cmd "\n\t" $0; next }
+       { emit(); n = $1; sub(/^[0-9]+\t[ *]/, ""); cmd = $0 }
+       END { emit() }'
+     output=$(
+       set +o pipefail
+-      __fzf_history_entries __fzf_exec_awk "$script" | __fzf_history_fzf "$binds"
++      # MINIX has no /dev/fd: the list without numbers comes first.
++      set +o posix
++      {
++        builtin fc -lnr -2147483648 2> /dev/null
++        printf '\001\n'
++        builtin fc -lr -2147483648 2> /dev/null
++      } | __fzf_exec_awk "$script" | __fzf_history_fzf "$binds"
+     )
+     [[ -z $output ]] || output=$(__fzf_exec_awk '{ sub(/^[0-9]*\t/, ""); print }' <<< "$output")
+   fi

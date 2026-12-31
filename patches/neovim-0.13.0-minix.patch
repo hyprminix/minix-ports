@@ -1,6 +1,6 @@
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/runtime/lua/vim/_watch.lua b/runtime/lua/vim/_watch.lua
---- a/runtime/lua/vim/_watch.lua	2026-12-09 18:41:03.000000000 +0200
-+++ b/runtime/lua/vim/_watch.lua	2026-12-10 18:37:24.370530246 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/runtime/lua/vim/_watch.lua b/runtime/lua/vim/_watch.lua
+--- a/runtime/lua/vim/_watch.lua	2026-12-09 16:41:03.000000000 +0000
++++ b/runtime/lua/vim/_watch.lua	2026-12-10 16:37:24.370530246 +0000
 @@ -470,7 +470,16 @@
    end
  
@@ -19,9 +19,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/runtime/lua/vim/_wa
  
    local _, start_err = handle:start(path, opts.uvflags or {}, function(err, filename, events)
      if err then
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/CMakeLists.txt b/src/nvim/CMakeLists.txt
---- a/src/nvim/CMakeLists.txt	2026-12-09 18:41:03.000000000 +0200
-+++ b/src/nvim/CMakeLists.txt	2026-12-10 18:32:54.170488841 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/nvim/CMakeLists.txt b/src/nvim/CMakeLists.txt
+--- a/src/nvim/CMakeLists.txt	2026-12-09 16:41:03.000000000 +0000
++++ b/src/nvim/CMakeLists.txt	2026-12-10 16:32:54.170488841 +0000
 @@ -153,7 +153,9 @@
    if (CMAKE_SYSTEM_NAME STREQUAL "Haiku")
      target_link_libraries(main_lib INTERFACE bsd)
@@ -33,9 +33,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/CMakeLists
      target_link_libraries(main_lib INTERFACE util)
    endif()
  endif()
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/map_defs.h b/src/nvim/map_defs.h
---- a/src/nvim/map_defs.h	2026-12-09 18:41:03.000000000 +0200
-+++ b/src/nvim/map_defs.h	2026-12-10 18:32:14.989886981 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/nvim/map_defs.h b/src/nvim/map_defs.h
+--- a/src/nvim/map_defs.h	2026-12-09 16:41:03.000000000 +0000
++++ b/src/nvim/map_defs.h	2026-12-10 16:32:14.989886981 +0000
 @@ -10,10 +10,18 @@
  #include "nvim/statusline_defs.h"
  #include "nvim/types_defs.h"
@@ -56,9 +56,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/map_defs.h
  
  typedef const char *cstr_t;
  typedef const char *path_t;
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/os/proc.c b/src/nvim/os/proc.c
---- a/src/nvim/os/proc.c	2026-12-09 18:41:03.000000000 +0200
-+++ b/src/nvim/os/proc.c	2026-12-10 18:32:33.781946874 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/nvim/os/proc.c b/src/nvim/os/proc.c
+--- a/src/nvim/os/proc.c	2026-12-09 16:41:03.000000000 +0000
++++ b/src/nvim/os/proc.c	2026-12-10 16:32:33.781946874 +0000
 @@ -21,7 +21,7 @@
  # include <sys/user.h>
  #endif
@@ -86,9 +86,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/os/proc.c 
    struct kinfo_proc2 *p_list = xmalloc(len);
  # else
    struct kinfo_proc *p_list = xmalloc(len);
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/os/pty_proc_unix.c b/src/nvim/os/pty_proc_unix.c
---- a/src/nvim/os/pty_proc_unix.c	2026-12-09 18:41:03.000000000 +0200
-+++ b/src/nvim/os/pty_proc_unix.c	2026-12-10 18:33:13.397241918 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/nvim/os/pty_proc_unix.c b/src/nvim/os/pty_proc_unix.c
+--- a/src/nvim/os/pty_proc_unix.c	2026-12-09 16:41:03.000000000 +0000
++++ b/src/nvim/os/pty_proc_unix.c	2026-12-10 16:33:13.397241918 +0000
 @@ -16,7 +16,8 @@
  // TODO(bfredl): this is available on darwin, but there is an issue with cross-compile headers
  #elif defined(__APPLE__) && !defined(HAVE_FORKPTY)
@@ -116,3 +116,27 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/src/nvim/os/pty_pro
  #if !defined(HAVE_FORKPTY) && !defined(__APPLE__)
  
  // this header defines STR, just as nvim.h, but it is defined as ('S'<<8),
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/nvim/tui/tui.c b/src/nvim/tui/tui.c
+--- a/src/nvim/tui/tui.c	2026-12-09 16:41:03.000000000 +0000
++++ b/src/nvim/tui/tui.c	2026-12-31 10:31:16.389787064 +0000
+@@ -1804,8 +1804,9 @@
+ 
+ void tui_suspend(TUIData *tui)
+ {
+-// on a non-UNIX system, this is a no-op
+-#ifdef UNIX
++// on a non-UNIX system, this is a no-op; on MINIX too: it cannot stop
++// processes, SIGSTOP ends them (and the terminal with them)
++#if defined(UNIX) && !defined(__minix)
+   ui_client_detach();
+   tui->mouse_enabled_save = tui->mouse_enabled;
+   tui->input.callbacks.primary_device_attr = tui_suspend_cb;
+@@ -1813,7 +1814,7 @@
+ #endif
+ }
+ 
+-#ifdef UNIX
++#if defined(UNIX) && !defined(__minix)
+ static void tui_suspend_cb(TUIData *tui)
+   FUNC_ATTR_NONNULL_ALL
+ {

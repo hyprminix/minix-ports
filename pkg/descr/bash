@@ -1,0 +1,4 @@
+Bash is the GNU project's shell, compatible with sh, with command line
+editing, history, completion and arrays. It is the shell in
+the terminals of the HyprMinix desktop. This version has all official fixes
+up to 5.3.20. MINIX has no job control: Ctrl+Z, fg and bg do nothing.

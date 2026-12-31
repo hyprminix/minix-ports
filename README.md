@@ -743,6 +743,35 @@ GOOS=minix GOARCH=amd64 host/go/bin/go build ...   # cross build
   avoids it on an older image.  The gate checks the screendump for
   lazygit's selection bar.
 
+### Tools for the terminal (bash, starship, zoxide, eza, bat, fzf, btop, mini.nvim)
+
+Used by HyprMinix's desktop; gate: `test-desktop-tools.sh term` there.
+
+- Crates: a crate that needs more than `minixify.py` gets
+  `patches/crate-<name>-<version>-minix.patch`, which `cargo_configure`
+  applies to the vendored copy: `process_control` (starship; MINIX has no
+  `waitid()`) and `onig_sys` (bat; no `alloca.h`). `minixify.py` also
+  converts the conditions in `Cargo.toml`. `RUST_CFG` adds compiler flags:
+  bat's `mio` uses poll() and a pipe, since there is no kqueue.
+- Security updates of locked crates: `cargo update -p NAME --precise VERSION`
+  in `src/<port>`, then `regen-patch.sh`; `cargo_configure` vendors again
+  after `build-port.sh <port> clean`. The libc crate has to stay the one of std.
+- `eza` unwinds on a panic (its own profile aborts, for which std was not
+  built). It reads names from stdin if that is no terminal, as on Linux.
+- `fzf`: a Go program that is not vendored; `go mod vendor` in the build
+  directory, then the patch for `golang.org/x/sys` as for lazygit.
+- `bash` has no job control, since MINIX's process groups are sessions and
+  its terminals do not know them: `jobs`, `wait -n` and `kill %1` work,
+  Ctrl+Z, `fg` and `bg` do not. MINIX's PM even ends a process on SIGSTOP or
+  SIGTSTP, so Neovim, lazygit and btop do not suspend themselves (patches), and
+  the desktop's bashrc ignores SIGTSTP. The terminal driver acts on ^R and ^T outside
+  of canonical mode too, so readline turns both off while it reads a line.
+- `btop` takes the NetBSD code. No sensors, battery or disk counters; it
+  waits for keys with select() instead of pselect().
+- `mini-nvim` is plain Lua. libuv has no file change events on MINIX
+  (`vim.uv.new_fs_event()` returns nil); HyprMinix's `init.lua` puts polling
+  in its place.
+
 ## Packages (Phase 17)
 
 ```

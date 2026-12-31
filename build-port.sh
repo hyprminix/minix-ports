@@ -196,7 +196,8 @@ autotools_install() {
 # Rust crates (Phase 14), with the MINIX std of build-rust.sh.
 # cargo_configure: the crate's locked dependencies vendored into
 # $BUILD/vendor, every crate that knows NetBSD made to treat MINIX the same
-# (rust/minixify.py --crates; their checksums dropped).  The libc crate
+# (rust/minixify.py --crates; their checksums dropped), then
+# patches/crate-<name>-<version>-minix.patch where there is one.  The libc crate
 # comes from build-rust.sh's patched copy instead ([patch] in
 # cargo-minix.sh), so the lock file must ask for that version.
 cargo_configure() {
@@ -216,7 +217,12 @@ cargo_configure() {
 	for _c in "$BUILD/vendor"/*/; do
 		_n=$(python3 "$HERE/rust/minixify.py" --crates "$_c" |
 		    awk '{print $2}')
-		[ "$_n" = 0 ] && continue
+		_p="$HERE/patches/crate-$(basename "$_c")-minix.patch"
+		if [ -f "$_p" ]; then
+			patch -d "$_c" -p1 -s < "$_p"
+		elif [ "$_n" = 0 ]; then
+			continue
+		fi
 		python3 - "$_c.cargo-checksum.json" <<'EOT'
 import json, sys
 j = json.load(open(sys.argv[1])); j["files"] = {}

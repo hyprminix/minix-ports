@@ -3,7 +3,8 @@
 libc crate, ...): every `target_os = "netbsd"` in a cfg becomes
 `any(target_os = "netbsd", target_os = "minix")`.  With --crates (for
 vendored crates, not std) a `<expr> == "netbsd"` test of the target OS in
-a build script also becomes `(<expr> == "netbsd" || <expr> == "minix")`.  The MINIX differences
+a build script also becomes `(<expr> == "netbsd" || <expr> == "minix")`, and the
+`[target.'cfg(...)']` dependencies in Cargo.toml follow too.  The MINIX differences
 are then patched by hand (patches/rust-library-*-minix.patch).
 Lines that mention MINIX are left alone: a deliberately NetBSD-only cfg
 carries a "MINIX" comment on its line.  Run it on pristine sources
@@ -54,6 +55,6 @@ total = 0
 for top in args:
     for d, _, files in os.walk(top):
         for f in files:
-            if f.endswith('.rs'):
+            if f.endswith('.rs') or (CRATES and f == 'Cargo.toml'):
                 total += fix(os.path.join(d, f))
 print(f"minixify: {total} cfgs")

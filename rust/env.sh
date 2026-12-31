@@ -30,7 +30,7 @@ export CARGO_HOME="$HERE/host/cargo"
 export PATH="$RUST/bin:$TC:$PATH"
 export CARGO_BUILD_TARGET="$RUST_TARGET"
 export "CARGO_TARGET_${_T}_LINKER=$MINIX_CC"
-export "CARGO_TARGET_${_T}_RUSTFLAGS=-Z unstable-options -C link-arg=--sysroot=$SYSROOT"
+export "CARGO_TARGET_${_T}_RUSTFLAGS=-Z unstable-options -C link-arg=--sysroot=$SYSROOT${RUST_CFG:+ $RUST_CFG}"
 # C code built by build scripts (cc crate)
 export "CC_$(echo "$RUST_TARGET" | tr - _)=$MINIX_CC"
 export "CFLAGS_$(echo "$RUST_TARGET" | tr - _)=--sysroot=$SYSROOT"

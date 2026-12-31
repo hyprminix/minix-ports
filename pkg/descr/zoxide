@@ -1,0 +1,3 @@
+zoxide is a cd command that remembers the directories you use: "z proj"
+goes to the one that fits best. Add `eval "$(zoxide init bash)"` to
+~/.bashrc (HyprMinix's desktop does that).

@@ -1,0 +1,3 @@
+starship draws the prompt of a shell: directory, git branch and state,
+versions of programming languages. Add `eval "$(starship init bash)"` to
+~/.bashrc (HyprMinix's desktop does that).
