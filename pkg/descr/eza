@@ -1,0 +1,3 @@
+eza lists files, as ls does, with colors, icons (they need a Nerd Font),
+the state of files in a git repository, and as a tree. When its input is
+not a terminal it reads the names to list from there.

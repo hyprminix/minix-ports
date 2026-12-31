@@ -1,0 +1,6 @@
+swaylock locks the screen of a Wayland compositor (ext-session-lock)
+until the right password is typed. On MINIX the password is checked by
+the small set-user-ID program libexec/checkpw, so that swaylock itself
+runs without rights: a user without a password of their own who is a
+member of group wheel unlocks with the password of root. The option
+--hint shows a text below the ring.

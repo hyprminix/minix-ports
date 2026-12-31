@@ -1,0 +1,4 @@
+fzf finds a line in a list while you type parts of it: files, the history
+of the shell, processes, git branches. The key bindings for bash are in
+/usr/pkg/share/fzf: Ctrl+R searches the history, Ctrl+T files, Alt+C
+directories.

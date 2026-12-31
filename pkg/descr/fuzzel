@@ -1,0 +1,4 @@
+fuzzel is a fast application launcher for Wayland compositors with
+fuzzy search and icons. With --dmenu it shows any list of lines as a
+menu and prints the chosen one, for use in scripts. HyprMinix's menu
+(SUPER + Space) is made with it.

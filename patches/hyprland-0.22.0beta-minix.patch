@@ -1,6 +1,6 @@
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/meson.build b/meson.build
---- a/meson.build	2023-02-21 01:17:31.000000000 +0200
-+++ b/meson.build	2026-11-10 13:53:56.897384831 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/meson.build b/meson.build
+--- a/meson.build	2023-02-20 23:17:31.000000000 +0000
++++ b/meson.build	2026-11-10 11:53:56.897384831 +0000
 @@ -1,5 +1,6 @@
  project('Hyprland', 'cpp', 'c',
 -  version : run_command('jq', '-r', '.version', join_paths(meson.source_root(), 'props.json'), check: true).stdout().strip(),
@@ -25,9 +25,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
  add_project_arguments(
    [
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/Compositor.cpp b/src/Compositor.cpp
---- a/src/Compositor.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/Compositor.cpp	2026-11-10 14:06:05.437926536 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/Compositor.cpp b/src/Compositor.cpp
+--- a/src/Compositor.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/Compositor.cpp	2026-12-31 07:23:57.640881807 +0000
 @@ -45,7 +45,7 @@
  
      Debug::log(LOG, "Instance Signature: %s", m_szInstanceSignature.c_str());
@@ -37,7 +37,44 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
      Debug::log(LOG, "===== SYSTEM INFO: =====");
  
-@@ -1821,7 +1821,7 @@
+@@ -148,6 +148,9 @@
+ 
+     m_sWLRIdle = wlr_idle_create(m_sWLDisplay);
+ 
++    // ext-idle-notify-v1, the successor: current idle daemons know only this one
++    m_sWLRIdleNotifier = wlr_idle_notifier_v1_create(m_sWLDisplay);
++
+     m_sWLRLayerShell = wlr_layer_shell_v1_create(m_sWLDisplay, 4);
+ 
+     m_sWLRServerDecoMgr = wlr_server_decoration_manager_create(m_sWLDisplay);
+@@ -768,7 +771,7 @@
+ 
+ void CCompositor::focusWindow(CWindow* pWindow, wlr_surface* pSurface) {
+ 
+-    if (g_pCompositor->m_sSeat.exclusiveClient) {
++    if (g_pCompositor->m_sSeat.exclusiveClient || g_pSessionLockManager->isSessionLocked()) {
+         Debug::log(LOG, "Disallowing setting focus to a window due to there being an active input inhibitor layer.");
+         return;
+     }
+@@ -895,9 +898,14 @@
+         (pWindowOwner && m_sSeat.seat->keyboard_state.focused_surface == g_pXWaylandManager->getWindowSurface(pWindowOwner)))
+         return; // Don't focus when already focused on this.
+ 
+-    if (g_pSessionLockManager->isSessionLocked()) {
+-        wlr_seat_keyboard_clear_focus(m_sSeat.seat);
+-        m_pLastFocus = nullptr;
++    if (g_pSessionLockManager->isSessionLocked() && !g_pSessionLockManager->isSurfaceSessionLock(pSurface)) {
++        // Only the lock screen gets the keyboard, also when a window or a
++        // menu opens behind it, and also when the lock program is gone.
++        if (!g_pSessionLockManager->isSurfaceSessionLock(m_sSeat.seat->keyboard_state.focused_surface)) {
++            wlr_seat_keyboard_clear_focus(m_sSeat.seat);
++            m_pLastFocus = nullptr;
++        }
++        return;
+     }
+ 
+     // Unfocus last surface if should
+@@ -1821,7 +1829,7 @@
      if (pWorkspace->m_iMonitorID == pMonitor->ID)
          return;
  
@@ -46,9 +83,20 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
      const auto POLDMON = getMonitorFromID(pWorkspace->m_iMonitorID);
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/debug/CrashReporter.cpp b/src/debug/CrashReporter.cpp
---- a/src/debug/CrashReporter.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/debug/CrashReporter.cpp	2026-11-10 14:06:05.438314645 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/Compositor.hpp b/src/Compositor.hpp
+--- a/src/Compositor.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/Compositor.hpp	2026-12-31 07:23:57.640645937 +0000
+@@ -46,6 +46,7 @@
+     wlr_xdg_activation_v1*                     m_sWLRXDGActivation;
+     wlr_output_layout*                         m_sWLROutputLayout;
+     wlr_idle*                                  m_sWLRIdle;
++    wlr_idle_notifier_v1*                      m_sWLRIdleNotifier;
+     wlr_layer_shell_v1*                        m_sWLRLayerShell;
+     wlr_xdg_shell*                             m_sWLRXDGShell;
+     wlr_cursor*                                m_sWLRCursor;
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/debug/CrashReporter.cpp b/src/debug/CrashReporter.cpp
+--- a/src/debug/CrashReporter.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/debug/CrashReporter.cpp	2026-12-31 07:23:57.618899890 +0000
 @@ -91,6 +91,12 @@
  #elif defined(__OpenBSD__)
      // Neither KERN_PROC_PATHNAME nor /proc are supported
@@ -74,9 +122,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  #endif
          const auto ADDR2LINE = replaceInString(execAndGet(CMD.c_str()), "\n", "\n\t\t");
          finalCrashReport += "\t\t" + ADDR2LINE.substr(0, ADDR2LINE.length() - 2);
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/debug/HyprCtl.cpp b/src/debug/HyprCtl.cpp
---- a/src/debug/HyprCtl.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/debug/HyprCtl.cpp	2026-11-10 14:06:05.438915395 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/debug/HyprCtl.cpp b/src/debug/HyprCtl.cpp
+--- a/src/debug/HyprCtl.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/debug/HyprCtl.cpp	2026-12-31 07:23:57.618965340 +0000
 @@ -44,7 +44,7 @@
      "dpmsStatus": %s,
      "vrr": %s
@@ -113,9 +161,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
              (int)w->m_bPinned, (int)w->m_bIsFullscreen,
              (w->m_bIsFullscreen ? (g_pCompositor->getWorkspaceByID(w->m_iWorkspaceID) ? g_pCompositor->getWorkspaceByID(w->m_iWorkspaceID)->m_efFullscreenMode : 0) : 0),
              (int)w->m_bFakeFullscreenState, getGroupedData(w, format).c_str(), w->m_pSwallowed);
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/debug/Log.hpp b/src/debug/Log.hpp
---- a/src/debug/Log.hpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/debug/Log.hpp	2026-11-10 14:05:08.419679743 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/debug/Log.hpp b/src/debug/Log.hpp
+--- a/src/debug/Log.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/debug/Log.hpp	2026-12-31 07:23:57.619183520 +0000
 @@ -16,7 +16,7 @@
  
  namespace Debug {
@@ -125,9 +173,21 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
      void               wlrLog(wlr_log_importance level, const char* fmt, va_list args);
  
      inline std::string logFile;
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/events/Monitors.cpp b/src/events/Monitors.cpp
---- a/src/events/Monitors.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/events/Monitors.cpp	2026-12-14 16:35:35.624299440 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/events/Layers.cpp b/src/events/Layers.cpp
+--- a/src/events/Layers.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/events/Layers.cpp	2026-12-31 07:23:57.641973058 +0000
+@@ -144,7 +144,7 @@
+ 
+     wlr_surface_send_enter(layersurface->layerSurface->surface, layersurface->layerSurface->output);
+ 
+-    if (layersurface->layerSurface->current.keyboard_interactive &&
++    if (layersurface->layerSurface->current.keyboard_interactive && !g_pSessionLockManager->isSessionLocked() &&
+         (!g_pCompositor->m_sSeat.mouse || !g_pCompositor->m_sSeat.mouse->currentConstraint)) { // don't focus if constrained
+         g_pCompositor->focusSurface(layersurface->layerSurface->surface);
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/events/Monitors.cpp b/src/events/Monitors.cpp
+--- a/src/events/Monitors.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/events/Monitors.cpp	2026-12-31 07:23:57.619414571 +0000
 @@ -5,6 +5,59 @@
  #include "Events.hpp"
  #include "../debug/HyprCtl.hpp"
@@ -263,9 +323,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
          return;
  
      if (*PDAMAGEBLINK || *PVFR == 0)
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/events/Windows.cpp b/src/events/Windows.cpp
---- a/src/events/Windows.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/events/Windows.cpp	2026-11-10 14:06:05.439172984 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/events/Windows.cpp b/src/events/Windows.cpp
+--- a/src/events/Windows.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/events/Windows.cpp	2026-12-31 07:23:57.619533511 +0000
 @@ -140,7 +140,7 @@
                      PMONITOR = g_pCompositor->getMonitorFromID(PWINDOW->m_iMonitorID);
                  }
@@ -275,9 +335,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
              } catch (std::exception& e) { Debug::log(ERR, "Rule monitor failed, rule: %s -> %s | err: %s", r.szRule.c_str(), r.szValue.c_str(), e.what()); }
          } else if (r.szRule.find("workspace") == 0) {
              // check if it isnt unset
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/helpers/MiscFunctions.cpp b/src/helpers/MiscFunctions.cpp
---- a/src/helpers/MiscFunctions.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/helpers/MiscFunctions.cpp	2026-11-10 14:07:53.958349285 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/helpers/MiscFunctions.cpp b/src/helpers/MiscFunctions.cpp
+--- a/src/helpers/MiscFunctions.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/helpers/MiscFunctions.cpp	2026-12-31 07:23:57.619880641 +0000
 @@ -507,7 +507,7 @@
      if (VALUE.find("0x") == 0) {
          // Values with 0x are hex
@@ -305,9 +365,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
          return RGB + 0xFF000000; // 0xFF for opaque
      } else if (VALUE.find("true") == 0 || VALUE.find("on") == 0 || VALUE.find("yes") == 0) {
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/helpers/MiscFunctions.hpp b/src/helpers/MiscFunctions.hpp
---- a/src/helpers/MiscFunctions.hpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/helpers/MiscFunctions.hpp	2026-11-10 14:05:08.418904464 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/helpers/MiscFunctions.hpp b/src/helpers/MiscFunctions.hpp
+--- a/src/helpers/MiscFunctions.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/helpers/MiscFunctions.hpp	2026-12-31 07:23:57.620420251 +0000
 @@ -4,7 +4,7 @@
  
  std::string absolutePath(const std::string&, const std::string&);
@@ -317,9 +377,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  std::string escapeJSONStrings(const std::string& str);
  void        scaleBox(wlr_box*, float);
  std::string removeBeginEndSpacesTabs(std::string);
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/helpers/Monitor.cpp b/src/helpers/Monitor.cpp
---- a/src/helpers/Monitor.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/helpers/Monitor.cpp	2026-11-10 14:06:05.439410444 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/helpers/Monitor.cpp b/src/helpers/Monitor.cpp
+--- a/src/helpers/Monitor.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/helpers/Monitor.cpp	2026-12-31 07:23:57.619954161 +0000
 @@ -306,7 +306,7 @@
  
      auto PNEWWORKSPACE = g_pCompositor->getWorkspaceByID(WORKSPACEID);
@@ -329,9 +389,20 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
      if (PNEWWORKSPACE) {
          // workspace exists, move it to the newly connected monitor
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/layout/DwindleLayout.cpp b/src/layout/DwindleLayout.cpp
---- a/src/layout/DwindleLayout.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/layout/DwindleLayout.cpp	2026-11-10 14:06:05.439549554 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/includes.hpp b/src/includes.hpp
+--- a/src/includes.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/includes.hpp	2026-12-31 07:23:57.640555697 +0000
+@@ -48,6 +48,7 @@
+ #include <wlr/types/wlr_linux_dmabuf_v1.h>
+ #include <wlr/types/wlr_gamma_control_v1.h>
+ #include <wlr/types/wlr_idle.h>
++#include <wlr/types/wlr_idle_notify_v1.h>
+ #include <wlr/types/wlr_input_device.h>
+ #include <wlr/types/wlr_keyboard.h>
+ #include <wlr/types/wlr_layer_shell_v1.h>
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/layout/DwindleLayout.cpp b/src/layout/DwindleLayout.cpp
+--- a/src/layout/DwindleLayout.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/layout/DwindleLayout.cpp	2026-12-31 07:23:57.620591761 +0000
 @@ -247,7 +247,7 @@
      } else
          OPENINGON = getFirstNodeOnWorkspace(pWindow->m_iWorkspaceID);
@@ -341,9 +412,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
      if (OPENINGON && OPENINGON->workspaceID != PNODE->workspaceID) {
          // special workspace handling
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/main.cpp b/src/main.cpp
---- a/src/main.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/main.cpp	2026-11-10 14:08:54.767676432 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/main.cpp b/src/main.cpp
+--- a/src/main.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/main.cpp	2026-12-31 07:23:57.620989471 +0000
 @@ -79,6 +79,11 @@
      for (auto& c : g_pCompositor->m_dProcessPIDsOnShutdown)
          kill(c, SIGKILL);
@@ -356,9 +427,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
      wl_display_destroy(g_pCompositor->m_sWLDisplay);
  
      return EXIT_SUCCESS;
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/EventManager.cpp b/src/managers/EventManager.cpp
---- a/src/managers/EventManager.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/managers/EventManager.cpp	2026-12-12 10:51:55.203710135 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/EventManager.cpp b/src/managers/EventManager.cpp
+--- a/src/managers/EventManager.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/EventManager.cpp	2026-12-31 07:23:57.621128091 +0000
 @@ -34,50 +34,68 @@
      return 0;
  }
@@ -481,10 +552,31 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
 +
 +    flushEvents();
  }
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/KeybindManager.cpp b/src/managers/KeybindManager.cpp
---- a/src/managers/KeybindManager.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/managers/KeybindManager.cpp	2026-11-10 14:06:05.440168443 +0200
-@@ -1557,9 +1557,9 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/KeybindManager.cpp b/src/managers/KeybindManager.cpp
+--- a/src/managers/KeybindManager.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/KeybindManager.cpp	2026-12-31 07:23:57.641747168 +0000
+@@ -334,7 +334,10 @@
+ bool CKeybindManager::handleKeybinds(const uint32_t& modmask, const std::string& key, const xkb_keysym_t& keysym, const int& keycode, bool pressed, uint32_t time) {
+     bool found = false;
+ 
+-    if (g_pCompositor->m_sSeat.exclusiveClient)
++    // The session stays locked when the lock program dies, without an exclusive client.
++    const bool ONLYLOCKED = g_pCompositor->m_sSeat.exclusiveClient || g_pSessionLockManager->isSessionLocked();
++
++    if (ONLYLOCKED)
+         Debug::log(LOG, "Keybind handling only locked (inhibitor)");
+ 
+     if (pressed && m_kHeldBack) {
+@@ -344,7 +347,7 @@
+     }
+ 
+     for (auto& k : m_lKeybinds) {
+-        if (modmask != k.modmask || (g_pCompositor->m_sSeat.exclusiveClient && !k.locked) || k.submap != m_szCurrentSelectedSubmap ||
++        if (modmask != k.modmask || (ONLYLOCKED && !k.locked) || k.submap != m_szCurrentSelectedSubmap ||
+             (!pressed && !k.release && k.handler != "pass" && k.handler != "mouse") || k.shadowed)
+             continue;
+ 
+@@ -1557,9 +1560,9 @@
      }
  
      if (requestedWorkspaceIsAlreadyOpen && specialOpenOnMonitor == workspaceID)
@@ -496,9 +588,272 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
      if (requestedWorkspaceIsAlreadyOpen && specialOpenOnMonitor == workspaceID) {
          // already open on this monitor
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/meson.build b/src/meson.build
---- a/src/meson.build	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/meson.build	2026-11-10 13:53:36.998515937 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/SessionLockManager.cpp b/src/managers/SessionLockManager.cpp
+--- a/src/managers/SessionLockManager.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/SessionLockManager.cpp	2026-12-31 07:23:57.642400398 +0000
+@@ -15,7 +15,6 @@
+     if (PMONITOR)
+         g_pHyprRenderer->damageMonitor(PMONITOR);
+ 
+-    g_pSessionLockManager->activateLock(); // activate lock here to prevent the red screen from flashing before that
+ }
+ 
+ static void handleSurfaceCommit(void* owner, void* data) {
+@@ -42,9 +41,34 @@
+     g_pSessionLockManager->removeSessionLockSurface(PSURFACE);
+ }
+ 
++// After unlocking, the keyboard goes back to an open menu, else to the window
++// that had it, else to whatever is under the pointer.
++static void giveBackFocus() {
++    const auto PLASTWINDOW = g_pCompositor->m_pLastWindow;
++
++    g_pInputManager->refocus();
++
++    const auto PMONITOR = g_pCompositor->m_pLastMonitor;
++
++    if (PMONITOR) {
++        for (auto LAYER : {ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY, ZWLR_LAYER_SHELL_V1_LAYER_TOP}) {
++            for (auto& ls : PMONITOR->m_aLayerSurfaceLayers[LAYER]) {
++                if (ls->layerSurface && ls->mapped && !ls->fadingOut && ls->layerSurface->current.keyboard_interactive) {
++                    g_pCompositor->focusSurface(ls->layerSurface->surface);
++                    return;
++                }
++            }
++        }
++    }
++
++    if (g_pCompositor->windowValidMapped(PLASTWINDOW))
++        g_pCompositor->focusWindow(PLASTWINDOW);
++}
++
+ void CSessionLockManager::onNewSessionLock(wlr_session_lock_v1* pWlrLock) {
+ 
+-    if (m_sSessionLock.active) {
++    // A new lock program may take over when the one before died.
++    if (m_sSessionLock.pWlrLock) {
+         Debug::log(LOG, "Attempted to lock a locked session!");
+         wlr_session_lock_v1_destroy(pWlrLock);
+         return;
+@@ -56,6 +80,19 @@
+ 
+     g_pCompositor->m_sSeat.exclusiveClient = wl_resource_get_client(pWlrLock->resource);
+ 
++    // The client is told below that the session is locked, so it is from here
++    // on, not only when the lock screen appears.  An open popup menu holds
++    // the keyboard and the pointer; the lock screen would not get them.
++    m_sSessionLock.active = true;
++    wlr_seat_pointer_end_grab(g_pCompositor->m_sSeat.seat);
++    wlr_seat_keyboard_end_grab(g_pCompositor->m_sSeat.seat);
++    wlr_seat_touch_end_grab(g_pCompositor->m_sSeat.seat);
++    wlr_seat_pointer_clear_focus(g_pCompositor->m_sSeat.seat);
++    g_pCompositor->focusSurface(nullptr);
++
++    for (auto& m : g_pCompositor->m_vMonitors)
++        g_pHyprRenderer->damageMonitor(m.get());
++
+     m_sSessionLock.hyprListener_newSurface.initCallback(
+         &pWlrLock->events.new_surface,
+         [&](void* owner, void* data) {
+@@ -90,10 +127,11 @@
+             m_sSessionLock.hyprListener_newSurface.removeCallback();
+             m_sSessionLock.hyprListener_unlock.removeCallback();
+ 
+-            m_sSessionLock.active = false;
++            m_sSessionLock.active   = false;
++            m_sSessionLock.pWlrLock = nullptr;
+ 
+             g_pCompositor->m_sSeat.exclusiveClient = nullptr;
+-            g_pInputManager->refocus();
++            giveBackFocus();
+ 
+             for (auto& m : g_pCompositor->m_vMonitors)
+                 g_pHyprRenderer->damageMonitor(m.get());
+@@ -109,8 +147,12 @@
+             m_sSessionLock.hyprListener_newSurface.removeCallback();
+             m_sSessionLock.hyprListener_unlock.removeCallback();
+ 
++            // still locked: only a new lock program can end that
++            m_sSessionLock.pWlrLock = nullptr;
++
+             g_pCompositor->m_sSeat.exclusiveClient = nullptr;
+ 
++            wlr_seat_pointer_clear_focus(g_pCompositor->m_sSeat.seat);
+             g_pCompositor->focusSurface(nullptr);
+ 
+             for (auto& m : g_pCompositor->m_vMonitors)
+@@ -150,7 +192,3 @@
+ void CSessionLockManager::removeSessionLockSurface(SSessionLockSurface* pSLS) {
+     std::erase_if(m_sSessionLock.vSessionLockSurfaces, [&](const auto& other) { return pSLS == other.get(); });
+ }
+-
+-void CSessionLockManager::activateLock() {
+-    m_sSessionLock.active = true;
+-}
+\ No newline at end of file
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/SessionLockManager.hpp b/src/managers/SessionLockManager.hpp
+--- a/src/managers/SessionLockManager.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/SessionLockManager.hpp	2026-12-31 07:23:57.642466308 +0000
+@@ -37,8 +37,6 @@
+ 
+     void                 removeSessionLockSurface(SSessionLockSurface*);
+ 
+-    void                 activateLock();
+-
+   private:
+     SSessionLock m_sSessionLock;
+ };
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/input/IdleInhibitor.cpp b/src/managers/input/IdleInhibitor.cpp
+--- a/src/managers/input/IdleInhibitor.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/input/IdleInhibitor.cpp	2026-12-31 07:23:57.641607838 +0000
+@@ -38,14 +38,24 @@
+     recheckIdleInhibitorStatus();
+ }
+ 
++void CInputManager::notifyIdleActivity() {
++    wlr_idle_notify_activity(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat);
++    wlr_idle_notifier_v1_notify_activity(g_pCompositor->m_sWLRIdleNotifier, g_pCompositor->m_sSeat.seat);
++}
++
++void CInputManager::setIdleEnabled(bool enabled) {
++    wlr_idle_set_enabled(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat, enabled);
++    wlr_idle_notifier_v1_set_inhibited(g_pCompositor->m_sWLRIdleNotifier, !enabled);
++}
++
+ void CInputManager::recheckIdleInhibitorStatus() {
+ 
+     for (auto& ii : m_lIdleInhibitors) {
+         if (!ii.pWindow) {
+-            wlr_idle_set_enabled(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat, false);
++            setIdleEnabled(false);
+             return;
+         } else if (g_pHyprRenderer->shouldRenderWindow(ii.pWindow)) {
+-            wlr_idle_set_enabled(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat, false);
++            setIdleEnabled(false);
+             return;
+         }
+     }
+@@ -56,21 +66,21 @@
+             continue;
+ 
+         if (w->m_eIdleInhibitMode == IDLEINHIBIT_ALWAYS) {
+-            wlr_idle_set_enabled(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat, false);
++            setIdleEnabled(false);
+             return;
+         }
+ 
+         if (w->m_eIdleInhibitMode == IDLEINHIBIT_FOCUS && g_pCompositor->isWindowActive(w.get())) {
+-            wlr_idle_set_enabled(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat, false);
++            setIdleEnabled(false);
+             return;
+         }
+ 
+         if (w->m_eIdleInhibitMode == IDLEINHIBIT_FULLSCREEN && w->m_bIsFullscreen && g_pCompositor->isWorkspaceVisible(w->m_iWorkspaceID)) {
+-            wlr_idle_set_enabled(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat, false);
++            setIdleEnabled(false);
+             return;
+         }
+     }
+ 
+-    wlr_idle_set_enabled(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat, true);
++    setIdleEnabled(true);
+     return;
+-}
+\ No newline at end of file
++}
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/input/InputManager.cpp b/src/managers/input/InputManager.cpp
+--- a/src/managers/input/InputManager.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/input/InputManager.cpp	2026-12-31 07:23:57.641330718 +0000
+@@ -158,10 +158,13 @@
+     if (g_pSessionLockManager->isSessionLocked()) {
+         const auto PSLS = PMONITOR ? g_pSessionLockManager->getSessionLockSurfaceForMonitor(PMONITOR->ID) : nullptr;
+ 
+-        if (!PSLS)
++        if (!PSLS) {
++            wlr_seat_pointer_clear_focus(g_pCompositor->m_sSeat.seat);
+             return;
++        }
+ 
+         foundSurface = PSLS->pWlrLockSurface->surface;
++        g_pCompositor->focusSurface(foundSurface); // it may have lost the keyboard
+         surfacePos   = PMONITOR->vecPosition;
+     }
+ 
+@@ -274,7 +277,7 @@
+     m_bEmptyFocusCursorSet = false;
+ 
+     if (time)
+-        wlr_idle_notify_activity(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat);
++        notifyIdleActivity();
+ 
+     Vector2D surfaceLocal = surfacePos == Vector2D(-1337, -1337) ? surfaceCoords : mouseCoords - surfacePos;
+ 
+@@ -356,7 +359,7 @@
+ }
+ 
+ void CInputManager::onMouseButton(wlr_pointer_button_event* e) {
+-    wlr_idle_notify_activity(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat);
++    notifyIdleActivity();
+ 
+     m_tmrLastCursorMovement.reset();
+ 
+@@ -501,7 +504,7 @@
+ 
+     bool               passEvent = g_pKeybindManager->onAxisEvent(e);
+ 
+-    wlr_idle_notify_activity(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat);
++    notifyIdleActivity();
+ 
+     if (passEvent) {
+         wlr_seat_pointer_notify_axis(g_pCompositor->m_sSeat.seat, e->time_msec, e->orientation, factor * e->delta, std::round(factor * e->delta_discrete), e->source);
+@@ -937,7 +940,7 @@
+ 
+     bool passEvent = g_pKeybindManager->onKeyEvent(e, pKeyboard);
+ 
+-    wlr_idle_notify_activity(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat);
++    notifyIdleActivity();
+ 
+     if (passEvent) {
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/input/InputManager.hpp b/src/managers/input/InputManager.hpp
+--- a/src/managers/input/InputManager.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/input/InputManager.hpp	2026-12-31 07:23:57.641201308 +0000
+@@ -136,6 +136,8 @@
+     void                     focusTablet(STablet*, wlr_tablet_tool*, bool motion = false);
+     void                     newIdleInhibitor(wlr_idle_inhibitor_v1*);
+     void                     recheckIdleInhibitorStatus();
++    void                     notifyIdleActivity();
++    void                     setIdleEnabled(bool);
+ 
+     void                     onSwipeBegin(wlr_pointer_swipe_begin_event*);
+     void                     onSwipeEnd(wlr_pointer_swipe_end_event*);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/managers/input/Touch.cpp b/src/managers/input/Touch.cpp
+--- a/src/managers/input/Touch.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/managers/input/Touch.cpp	2026-12-31 07:23:57.641550768 +0000
+@@ -2,6 +2,11 @@
+ #include "../../Compositor.hpp"
+ 
+ void CInputManager::onTouchDown(wlr_touch_down_event* e) {
++    if (g_pSessionLockManager->isSessionLocked()) {
++        notifyIdleActivity(); // no touch goes through a locked screen
++        return;
++    }
++
+     auto       PMONITOR = g_pCompositor->getMonitorFromName(e->touch->output_name ? e->touch->output_name : "");
+ 
+     const auto PDEVIT = std::find_if(m_lTouchDevices.begin(), m_lTouchDevices.end(), [&](const STouchDevice& other) { return other.pWlrDevice == &e->touch->base; });
+@@ -42,7 +47,7 @@
+ 
+     wlr_seat_touch_notify_down(g_pCompositor->m_sSeat.seat, m_sTouchData.touchFocusSurface, e->time_msec, e->touch_id, local.x, local.y);
+ 
+-    wlr_idle_notify_activity(g_pCompositor->m_sWLRIdle, g_pCompositor->m_sSeat.seat);
++    notifyIdleActivity();
+ }
+ 
+ void CInputManager::onTouchUp(wlr_touch_up_event* e) {
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/meson.build b/src/meson.build
+--- a/src/meson.build	2023-02-20 23:17:31.000000000 +0000
++++ b/src/meson.build	2026-12-31 07:23:57.622300282 +0000
 @@ -18,7 +18,8 @@
      systemd_dep,
  
@@ -509,65 +864,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
      dependency('threads')
    ],
    install : true
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/decorations/CHyprDropShadowDecoration.cpp b/src/render/decorations/CHyprDropShadowDecoration.cpp
---- a/src/render/decorations/CHyprDropShadowDecoration.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/render/decorations/CHyprDropShadowDecoration.cpp	2026-12-10 22:56:20.343973863 +0200
-@@ -118,6 +118,9 @@
- 
-     g_pHyprOpenGL->scissor((wlr_box*)nullptr);
- 
-+    pixman_region32_t  bandDamage;
-+    pixman_region32_t* savedDamage = nullptr;
-+
-     if (*PSHADOWIGNOREWINDOW) {
-         glEnable(GL_STENCIL_TEST);
- 
-@@ -138,6 +141,30 @@
-             return; // prevent assert failed
-         }
- 
-+        // MINIX (software rendering): the stencil pass and the shadow
-+        // quad both cover the whole window, and the stencil then rejects
-+        // everything inside it.  Clip both to the band between the shadow
-+        // box and the window shrunk by its rounding, which is everything
-+        // the shadow can show.  HYPRLAND_MINIX_NOSHADOWBAND=1 draws the
-+        // whole box as before.
-+        static const bool BANDOK = !getenv("HYPRLAND_MINIX_NOSHADOWBAND");
-+        if (BANDOK && pMonitor->transform == WL_OUTPUT_TRANSFORM_NORMAL) {
-+            wlr_box shadowBox = fullBox;
-+            scaleBox(&shadowBox, pMonitor->scale);
-+            const int inset = std::max(0, (int)(ROUNDING * pMonitor->scale)) + 1;
-+
-+            pixman_region32_init_rect(&bandDamage, shadowBox.x, shadowBox.y, shadowBox.width, shadowBox.height);
-+            if (windowBox.width > 2 * inset && windowBox.height > 2 * inset) {
-+                pixman_region32_t inner;
-+                pixman_region32_init_rect(&inner, windowBox.x + inset, windowBox.y + inset, windowBox.width - 2 * inset, windowBox.height - 2 * inset);
-+                pixman_region32_subtract(&bandDamage, &bandDamage, &inner);
-+                pixman_region32_fini(&inner);
-+            }
-+            pixman_region32_intersect(&bandDamage, &bandDamage, g_pHyprOpenGL->m_RenderData.pDamage);
-+            savedDamage                          = g_pHyprOpenGL->m_RenderData.pDamage;
-+            g_pHyprOpenGL->m_RenderData.pDamage = &bandDamage;
-+        }
-+
-         g_pHyprOpenGL->renderRect(&windowBox, CColor(0, 0, 0, 0), ROUNDING * pMonitor->scale);
- 
-         glStencilFunc(GL_NOTEQUAL, 1, -1);
-@@ -147,6 +174,11 @@
-     scaleBox(&fullBox, pMonitor->scale);
-     g_pHyprOpenGL->renderRoundedShadow(&fullBox, ROUNDING * pMonitor->scale, *PSHADOWSIZE * pMonitor->scale, a);
- 
-+    if (savedDamage) {
-+        g_pHyprOpenGL->m_RenderData.pDamage = savedDamage;
-+        pixman_region32_fini(&bandDamage);
-+    }
-+
-     if (*PSHADOWIGNOREWINDOW) {
-         // cleanup
-         glClearStencil(0);
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
---- a/src/render/OpenGL.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/render/OpenGL.cpp	2026-11-10 16:39:22.438079148 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
+--- a/src/render/OpenGL.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/render/OpenGL.cpp	2026-12-31 07:23:57.622647432 +0000
 @@ -129,8 +129,19 @@
      if (!m_RenderData.pCurrentMonData->m_bShadersInitialized)
          initShaders();
@@ -810,9 +1109,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
          }
      }
  
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/OpenGL.hpp b/src/render/OpenGL.hpp
---- a/src/render/OpenGL.hpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/render/OpenGL.hpp	2026-11-10 16:32:21.469393563 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/OpenGL.hpp b/src/render/OpenGL.hpp
+--- a/src/render/OpenGL.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/render/OpenGL.hpp	2026-12-31 07:23:57.623958302 +0000
 @@ -42,6 +42,8 @@
      CShader m_shQUAD;
      CShader m_shRGBA;
@@ -849,9 +1148,9 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
      bool              m_bApplyFinalShader = false;
  
      CShader           m_sFinalScreenShader;
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/Renderer.cpp b/src/render/Renderer.cpp
---- a/src/render/Renderer.cpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/render/Renderer.cpp	2026-11-10 16:31:44.902971758 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/Renderer.cpp b/src/render/Renderer.cpp
+--- a/src/render/Renderer.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/render/Renderer.cpp	2026-12-31 07:23:57.642126668 +0000
 @@ -36,6 +36,12 @@
  
      rounding -= 1; // to fix a border issue
@@ -874,7 +1173,55 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
      // reset the UV, we might've set it above
      g_pHyprOpenGL->m_RenderData.primarySurfaceUVTopLeft     = Vector2D(-1, -1);
      g_pHyprOpenGL->m_RenderData.primarySurfaceUVBottomRight = Vector2D(-1, -1);
-@@ -1268,7 +1276,7 @@
+@@ -414,10 +422,14 @@
+     if (!PMONITOR)
+         return;
+ 
+-    if (!g_pCompositor->m_sSeat.exclusiveClient && g_pSessionLockManager->isSessionLocked()) {
+-        // locked with no exclusive, draw only red
+-        wlr_box boxe = {0, 0, INT16_MAX, INT16_MAX};
+-        g_pHyprOpenGL->renderRect(&boxe, CColor(1.0, 0.2, 0.2, 1.0));
++    if (g_pSessionLockManager->isSessionLocked()) {
++        // Nothing of the session is drawn while it is locked: black until the
++        // lock screen is there, dark red when the lock program is gone.
++        const auto PSLS = g_pSessionLockManager->getSessionLockSurfaceForMonitor(PMONITOR->ID);
++        wlr_box    boxe = {0, 0, INT16_MAX, INT16_MAX};
++        g_pHyprOpenGL->renderRect(&boxe, g_pCompositor->m_sSeat.exclusiveClient ? CColor(0.0, 0.0, 0.0, 1.0) : CColor(0.3, 0.0, 0.0, 1.0));
++        if (PSLS)
++            renderSessionLockSurface(PSLS, PMONITOR, time);
+         return;
+     }
+ 
+@@ -572,18 +584,6 @@
+     }
+ 
+     renderDragIcon(PMONITOR, time);
+-
+-    if (g_pSessionLockManager->isSessionLocked()) {
+-        const auto PSLS = g_pSessionLockManager->getSessionLockSurfaceForMonitor(PMONITOR->ID);
+-
+-        if (!PSLS) {
+-            // locked with no surface, fill with red
+-            wlr_box boxe = {0, 0, INT16_MAX, INT16_MAX};
+-            g_pHyprOpenGL->renderRect(&boxe, CColor(1.0, 0.2, 0.2, 1.0));
+-        } else {
+-            renderSessionLockSurface(PSLS, PMONITOR, time);
+-        }
+-    }
+ }
+ 
+ void CHyprRenderer::calculateUVForSurface(CWindow* pWindow, wlr_surface* pSurface, bool main) {
+@@ -664,7 +664,8 @@
+ 
+     const auto PWORKSPACE = g_pCompositor->getWorkspaceByID(pMonitor->activeWorkspace);
+ 
+-    if (!PWORKSPACE || !PWORKSPACE->m_bHasFullscreenWindow || g_pInputManager->m_sDrag.drag || g_pCompositor->m_sSeat.exclusiveClient || pMonitor->specialWorkspaceID)
++    if (!PWORKSPACE || !PWORKSPACE->m_bHasFullscreenWindow || g_pInputManager->m_sDrag.drag || g_pCompositor->m_sSeat.exclusiveClient ||
++        g_pSessionLockManager->isSessionLocked() || pMonitor->specialWorkspaceID)
+         return false;
+ 
+     const auto PCANDIDATE = g_pCompositor->getFullscreenWindowOnWorkspace(PWORKSPACE->m_iID);
+@@ -1268,7 +1269,7 @@
                      const auto PREFERREDMODE = wlr_output_preferred_mode(pMonitor->output);
  
                      if (!PREFERREDMODE) {
@@ -883,7 +1230,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
                                     (int)pMonitorRule->resolution.y, (float)pMonitorRule->refreshRate);
                          return true;
                      }
-@@ -1298,7 +1306,7 @@
+@@ -1298,7 +1299,7 @@
                  const auto PREFERREDMODE = wlr_output_preferred_mode(pMonitor->output);
  
                  if (!PREFERREDMODE) {
@@ -892,7 +1239,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
                                 (int)pMonitorRule->resolution.y, (float)pMonitorRule->refreshRate);
                      return true;
                  }
-@@ -1360,7 +1368,7 @@
+@@ -1360,7 +1361,7 @@
                  const auto PREFERREDMODE = wlr_output_preferred_mode(pMonitor->output);
  
                  if (!PREFERREDMODE) {
@@ -901,7 +1248,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
                                 (int)pMonitorRule->resolution.y, (float)pMonitorRule->refreshRate);
                      return true;
                  }
-@@ -1387,7 +1395,7 @@
+@@ -1387,7 +1388,7 @@
          const auto PREFERREDMODE = wlr_output_preferred_mode(pMonitor->output);
  
          if (!PREFERREDMODE) {
@@ -910,9 +1257,65 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprlan
  
              if (!wl_list_empty(&pMonitor->output->modes)) {
                  wlr_output_mode* mode;
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/shaders/Textures.hpp b/src/render/shaders/Textures.hpp
---- a/src/render/shaders/Textures.hpp	2023-02-21 01:17:31.000000000 +0200
-+++ b/src/render/shaders/Textures.hpp	2026-11-10 14:59:01.053343139 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/decorations/CHyprDropShadowDecoration.cpp b/src/render/decorations/CHyprDropShadowDecoration.cpp
+--- a/src/render/decorations/CHyprDropShadowDecoration.cpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/render/decorations/CHyprDropShadowDecoration.cpp	2026-12-31 07:23:57.623586672 +0000
+@@ -118,6 +118,9 @@
+ 
+     g_pHyprOpenGL->scissor((wlr_box*)nullptr);
+ 
++    pixman_region32_t  bandDamage;
++    pixman_region32_t* savedDamage = nullptr;
++
+     if (*PSHADOWIGNOREWINDOW) {
+         glEnable(GL_STENCIL_TEST);
+ 
+@@ -138,6 +141,30 @@
+             return; // prevent assert failed
+         }
+ 
++        // MINIX (software rendering): the stencil pass and the shadow
++        // quad both cover the whole window, and the stencil then rejects
++        // everything inside it.  Clip both to the band between the shadow
++        // box and the window shrunk by its rounding, which is everything
++        // the shadow can show.  HYPRLAND_MINIX_NOSHADOWBAND=1 draws the
++        // whole box as before.
++        static const bool BANDOK = !getenv("HYPRLAND_MINIX_NOSHADOWBAND");
++        if (BANDOK && pMonitor->transform == WL_OUTPUT_TRANSFORM_NORMAL) {
++            wlr_box shadowBox = fullBox;
++            scaleBox(&shadowBox, pMonitor->scale);
++            const int inset = std::max(0, (int)(ROUNDING * pMonitor->scale)) + 1;
++
++            pixman_region32_init_rect(&bandDamage, shadowBox.x, shadowBox.y, shadowBox.width, shadowBox.height);
++            if (windowBox.width > 2 * inset && windowBox.height > 2 * inset) {
++                pixman_region32_t inner;
++                pixman_region32_init_rect(&inner, windowBox.x + inset, windowBox.y + inset, windowBox.width - 2 * inset, windowBox.height - 2 * inset);
++                pixman_region32_subtract(&bandDamage, &bandDamage, &inner);
++                pixman_region32_fini(&inner);
++            }
++            pixman_region32_intersect(&bandDamage, &bandDamage, g_pHyprOpenGL->m_RenderData.pDamage);
++            savedDamage                          = g_pHyprOpenGL->m_RenderData.pDamage;
++            g_pHyprOpenGL->m_RenderData.pDamage = &bandDamage;
++        }
++
+         g_pHyprOpenGL->renderRect(&windowBox, CColor(0, 0, 0, 0), ROUNDING * pMonitor->scale);
+ 
+         glStencilFunc(GL_NOTEQUAL, 1, -1);
+@@ -147,6 +174,11 @@
+     scaleBox(&fullBox, pMonitor->scale);
+     g_pHyprOpenGL->renderRoundedShadow(&fullBox, ROUNDING * pMonitor->scale, *PSHADOWSIZE * pMonitor->scale, a);
+ 
++    if (savedDamage) {
++        g_pHyprOpenGL->m_RenderData.pDamage = savedDamage;
++        pixman_region32_fini(&bandDamage);
++    }
++
+     if (*PSHADOWIGNOREWINDOW) {
+         // cleanup
+         glClearStencil(0);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/render/shaders/Textures.hpp b/src/render/shaders/Textures.hpp
+--- a/src/render/shaders/Textures.hpp	2023-02-20 23:17:31.000000000 +0000
++++ b/src/render/shaders/Textures.hpp	2026-12-31 07:23:57.623886392 +0000
 @@ -122,6 +122,29 @@
      gl_FragColor = pixColor * alpha;
  })#";

@@ -1,0 +1,102 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/char32.c b/char32.c
+--- a/char32.c	2026-12-19 08:13:11.000000000 +0000
++++ b/char32.c	2026-12-30 20:12:26.920799497 +0000
+@@ -32,7 +32,9 @@
+ #if !defined(__STDC_UTF_32__) || !__STDC_UTF_32__
+  #error "char32_t does not use UTF-32"
+ #endif
+-#if (!defined(__STDC_ISO_10646__) || !__STDC_ISO_10646__) && !defined(__FreeBSD__) && !defined(__OpenBSD__)
++/* MINIX: wchar_t holds Unicode code points in UTF-8 locales, without
++ * __STDC_ISO_10646__. */
++#if (!defined(__STDC_ISO_10646__) || !__STDC_ISO_10646__) && !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__minix)
+  #error "wchar_t does not use UTF-32"
+ #endif
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/match.c b/match.c
+--- a/match.c	2026-12-19 08:13:11.000000000 +0000
++++ b/match.c	2026-12-30 20:29:12.900638178 +0000
+@@ -17,10 +17,17 @@
+ #if HAS_INCLUDE(<pthread_np.h>)
+ #include <pthread_np.h>
+ #define pthread_setname_np(thread, name) (pthread_set_name_np(thread, name), 0)
+-#elif defined(__NetBSD__)
++#elif defined(__NetBSD__) || defined(__minix)
+ #define pthread_setname_np(thread, name) pthread_setname_np(thread, "%s", (void *)name)
+ #endif
+ 
++#if defined(__minix)
++/* The menus rely on qsort() keeping entries that compare equal in order, as
++ * glibc's does; MINIX's does not, its mergesort() does (but not with 0). */
++#define qsort(base, n, size, cmp) \
++    ((n) > 1 ? (void)mergesort(base, n, size, cmp) : (void)0)
++#endif
++
+ #include <tllist.h>
+ 
+ #define LOG_MODULE "match"
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/meson.build b/meson.build
+--- a/meson.build	2026-12-19 08:13:11.000000000 +0000
++++ b/meson.build	2026-12-30 20:12:49.134634730 +0000
+@@ -274,7 +274,9 @@
+   install_dir: join_paths(get_option('datadir'), 'doc', 'fuzzel'))
+ 
+ subdir('completions')
+-subdir('doc')
++if host_machine.system() != 'minix'   # no scdoc
++  subdir('doc')
++endif
+ 
+ summary(
+   {
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/render.c b/render.c
+--- a/render.c	2026-12-19 08:13:11.000000000 +0000
++++ b/render.c	2026-12-30 20:24:59.913489355 +0000
+@@ -18,7 +18,7 @@
+ #if HAS_INCLUDE(<pthread_np.h>)
+ #include <pthread_np.h>
+ #define pthread_setname_np(thread, name) (pthread_set_name_np(thread, name), 0)
+-#elif defined(__NetBSD__)
++#elif defined(__NetBSD__) || defined(__minix)
+ #define pthread_setname_np(thread, name) pthread_setname_np(thread, "%s", (void *)name)
+ #endif
+ 
+@@ -851,6 +851,13 @@
+          render->conf->colors.selection.a == 1.)
+         ? render->subpixel : FCFT_SUBPIXEL_NONE;
+ 
++    /* Before the arrays below, which hold the glyphs of ptext (upstream has
++     * this after them: without text run shaping it then reads past them). */
++    if (use_placeholder) {
++        ptext = prompt_placeholder(prompt);
++        text_len = c32len(ptext);
++    }
++
+     const struct fcft_glyph *input_glyphs[text_len];
+     long input_kerning[text_len];
+ 
+@@ -867,11 +874,6 @@
+         }
+     }
+ 
+-    if (use_placeholder) {
+-        ptext = prompt_placeholder(prompt);
+-        text_len = c32len(ptext);
+-    }
+-
+     int x = render->border_size + render->x_margin;
+     int y = render->border_size + render->y_margin + render_baseline(render) + render->message_height;
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/shm.c b/shm.c
+--- a/shm.c	2026-12-19 08:13:11.000000000 +0000
++++ b/shm.c	2026-12-30 20:12:26.921511597 +0000
+@@ -23,6 +23,10 @@
+ #include "macros.h"
+ #include "xmalloc.h"
+ 
++#if defined(__minix)
++ /* MINIX: a privileged flag, the mmap fails for other processes. */
++ #undef MAP_UNINITIALIZED
++#endif
+ #if !defined(MAP_UNINITIALIZED)
+  #define MAP_UNINITIALIZED 0
+ #endif

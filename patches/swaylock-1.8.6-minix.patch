@@ -1,0 +1,408 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/checkpw.c b/checkpw.c
+--- a/checkpw.c	1970-01-01 00:00:00.000000000 +0000
++++ b/checkpw.c	2026-12-31 07:27:06.395041956 +0000
+@@ -0,0 +1,146 @@
++/*
++ * checkpw - may the person at the keyboard unlock this session?
++ *
++ * MINIX has no PAM, and an ordinary user cannot read the password hashes.
++ * This small program is set-user-ID root so that the screen locker, with its
++ * graphics and font libraries, does not have to be.  It reads a password from
++ * the standard input and exits with 0 if it is right, 1 if not.
++ *
++ * The password asked for is that of the user who runs the program, whose
++ * session it is.  A user without a password of their own (a "*" as the hash,
++ * such as the desktop user, who is reached with su) unlocks with the password
++ * of root, if they are a member of the group wheel: the people su(1) would
++ * let become root with that same password.
++ *
++ * `checkpw -w` prints whose password that is, for the text on the screen.
++ *
++ * A wrong answer takes DELAY seconds and there is one attempt at a time for
++ * the whole system, so that this is no faster way to guess than su.
++ */
++#include <sys/types.h>
++#include <sys/file.h>
++#include <sys/stat.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <grp.h>
++#include <pwd.h>
++#include <signal.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include <string.h>
++#include <syslog.h>
++#include <unistd.h>
++
++#define DELAY		2
++#define LOCKFILE	"/var/run/checkpw.lock"
++#define MAXGROUPS	64
++
++static bool read_password(char *buf, size_t size) {
++	size_t len = 0;
++	while (len < size) {
++		ssize_t n = read(STDIN_FILENO, buf + len, size - len);
++		if (n < 0 && errno == EINTR) {
++			continue;
++		}
++		if (n < 0) {
++			return false;
++		}
++		if (n == 0) {
++			buf[len] = '\0';
++			/* a NUL in it would hide what follows from crypt() */
++			return strlen(buf) == len;
++		}
++		len += n;
++	}
++	return false; /* too long */
++}
++
++static bool in_wheel(const struct passwd *pw) {
++	gid_t groups[MAXGROUPS];
++	int count = MAXGROUPS;
++	if (getgrouplist(pw->pw_name, pw->pw_gid, groups, &count) == -1) {
++		count = MAXGROUPS;
++	}
++	for (int i = 0; i < count; i++) {
++		if (groups[i] == 0) {
++			return true;
++		}
++	}
++	return false;
++}
++
++static bool matches(const char *password, const char *hash) {
++	if (hash[0] == '\0') {
++		return password[0] == '\0'; /* an account without a password */
++	}
++	const char *c = crypt(password, hash);
++	/* A crypt() that fails must not match a broken hash. */
++	return c != NULL && strlen(c) >= 13 && strcmp(c, hash) == 0;
++}
++
++/* The account whose password unlocks the session of this user, or NULL.
++ * The caller's name, if there is one, is copied to name. */
++static struct passwd *whose(uid_t uid, char *name, size_t size) {
++	struct passwd *pw = getpwuid(uid);
++	if (pw == NULL) {
++		return NULL;
++	}
++	strlcpy(name, pw->pw_name, size);
++	if (pw->pw_passwd[0] == '*' && in_wheel(pw)) {
++		pw = getpwuid(0);
++	}
++	return pw == NULL || pw->pw_passwd[0] == '*' ? NULL : pw;
++}
++
++int main(int argc, char **argv) {
++	/* From here on the caller can neither signal nor stop this program,
++	 * nor see through a timer or a signal of its own what it decides. */
++	uid_t uid = getuid();
++	sigset_t all;
++	sigfillset(&all);
++	if (sigprocmask(SIG_SETMASK, &all, NULL) != 0 || setuid(0) != 0) {
++		return 1;
++	}
++
++	/* Files opened below must not become standard output or error. */
++	int fd;
++	do {
++		fd = open("/dev/null", O_RDWR);
++	} while (fd >= 0 && fd <= STDERR_FILENO);
++	if (fd < 0) {
++		return 1;
++	}
++	close(fd);
++	umask(077);
++	openlog("checkpw", LOG_PID, LOG_AUTH);
++
++	char name[64] = "?";
++	if (argc == 2 && strcmp(argv[1], "-w") == 0) {
++		struct passwd *pw = whose(uid, name, sizeof(name));
++		if (pw != NULL) {
++			puts(pw->pw_name);
++		}
++		return pw == NULL;
++	}
++
++	char password[1024];
++	if (!read_password(password, sizeof(password))) {
++		return 1;
++	}
++
++	int lock = open(LOCKFILE, O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
++	if (lock < 0 || flock(lock, LOCK_EX) != 0) {
++		syslog(LOG_ERR, "%s: %m", LOCKFILE);
++		return 1;
++	}
++
++	struct passwd *pw = whose(uid, name, sizeof(name));
++	bool ok = pw != NULL && matches(password, pw->pw_passwd);
++	explicit_memset(password, 0, sizeof(password));
++
++	if (!ok) {
++		syslog(LOG_WARNING, "wrong password for the locked screen of %s", name);
++		sleep(DELAY);
++	}
++	return ok ? 0 : 1;
++}
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/helper.c b/helper.c
+--- a/helper.c	1970-01-01 00:00:00.000000000 +0000
++++ b/helper.c	2026-12-31 07:25:12.311045318 +0000
+@@ -0,0 +1,89 @@
++/* Password check through a separate set-user-ID program: checkpw.c. */
++#include <errno.h>
++#include <signal.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/wait.h>
++#include <unistd.h>
++#include "comm.h"
++#include "log.h"
++#include "password-buffer.h"
++#include "swaylock.h"
++
++void initialize_pw_backend(int argc, char **argv) {
++	if (getuid() != geteuid() || getgid() != getegid()) {
++		swaylock_log(LOG_ERROR, "swaylock needs no set-user-ID bit here");
++		exit(EXIT_FAILURE);
++	}
++	/* Do not lock a screen that nobody could unlock. */
++	if (access(CHECKPW, X_OK) != 0) {
++		swaylock_log_errno(LOG_ERROR, "cannot run " CHECKPW);
++		exit(EXIT_FAILURE);
++	}
++	if (!spawn_comm_child()) {
++		exit(EXIT_FAILURE);
++	}
++}
++
++static bool check(const char *password, size_t len) {
++	int fds[2];
++	if (pipe(fds) != 0) {
++		swaylock_log_errno(LOG_ERROR, "failed to create pipe");
++		return false;
++	}
++	pid_t pid = fork();
++	if (pid < 0) {
++		swaylock_log_errno(LOG_ERROR, "failed to fork");
++		close(fds[0]);
++		close(fds[1]);
++		return false;
++	}
++	if (pid == 0) {
++		dup2(fds[0], STDIN_FILENO);
++		for (int fd = STDERR_FILENO + 1; fd < 64; fd++) {
++			close(fd);
++		}
++		execl(CHECKPW, "checkpw", (char *)NULL);
++		_exit(127);
++	}
++	close(fds[0]);
++	while (len > 0) {
++		ssize_t n = write(fds[1], password, len);
++		if (n < 0 && errno == EINTR) {
++			continue;
++		}
++		if (n <= 0) {
++			break;
++		}
++		password += n;
++		len -= n;
++	}
++	close(fds[1]);
++
++	int status;
++	while (waitpid(pid, &status, 0) < 0) {
++		if (errno != EINTR) {
++			return false;
++		}
++	}
++	return WIFEXITED(status) && WEXITSTATUS(status) == 0;
++}
++
++void run_pw_backend_child(void) {
++	signal(SIGPIPE, SIG_IGN);
++	while (1) {
++		char *buf;
++		ssize_t size = read_comm_request(&buf);
++		if (size < 0) {
++			exit(EXIT_FAILURE);
++		} else if (size == 0) {
++			break;
++		}
++		bool success = check(buf, size - 1);
++		password_buffer_destroy(buf, size);
++		if (!write_comm_reply(success)) {
++			exit(EXIT_FAILURE);
++		}
++	}
++	exit(EXIT_SUCCESS);
++}
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/include/swaylock.h b/include/swaylock.h
+--- a/include/swaylock.h	2026-07-09 15:58:38.000000000 +0000
++++ b/include/swaylock.h	2026-12-31 07:27:06.394056895 +0000
+@@ -52,6 +52,7 @@
+ 	struct swaylock_colors colors;
+ 	enum background_mode mode;
+ 	char *font;
++	char *hint;
+ 	uint32_t font_size;
+ 	uint32_t radius;
+ 	uint32_t thickness;
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/main.c b/main.c
+--- a/main.c	2026-07-09 15:58:38.000000000 +0000
++++ b/main.c	2026-12-31 07:36:23.621882180 +0000
+@@ -453,6 +453,7 @@
+ 		LO_CAPS_LOCK_KEY_HL_COLOR,
+ 		LO_FONT,
+ 		LO_FONT_SIZE,
++		LO_HINT,
+ 		LO_IND_IDLE_VISIBLE,
+ 		LO_IND_RADIUS,
+ 		LO_IND_X_POSITION,
+@@ -510,6 +511,7 @@
+ 		{"caps-lock-key-hl-color", required_argument, NULL, LO_CAPS_LOCK_KEY_HL_COLOR},
+ 		{"font", required_argument, NULL, LO_FONT},
+ 		{"font-size", required_argument, NULL, LO_FONT_SIZE},
++		{"hint", required_argument, NULL, LO_HINT},
+ 		{"indicator-idle-visible", no_argument, NULL, LO_IND_IDLE_VISIBLE},
+ 		{"indicator-radius", required_argument, NULL, LO_IND_RADIUS},
+ 		{"indicator-thickness", required_argument, NULL, LO_IND_THICKNESS},
+@@ -590,6 +592,10 @@
+ 			"Caps Lock is active.\n"
+ 		"  --font <font>                    "
+ 			"Sets the font of the text.\n"
++		"  --hint <text>                    "
++			"Shows a text below the indicator, such as\n"
++		"                                   "
++			"whose password is asked for.\n"
+ 		"  --font-size <size>               "
+ 			"Sets a fixed font size for the indicator text.\n"
+ 		"  --indicator-idle-visible         "
+@@ -786,6 +792,12 @@
+ 				state->args.font = strdup(optarg);
+ 			}
+ 			break;
++		case LO_HINT:
++			if (state) {
++				free(state->args.hint);
++				state->args.hint = strdup(optarg);
++			}
++			break;
+ 		case LO_FONT_SIZE:
+ 			if (state) {
+ 				state->args.font_size = atoi(optarg);
+@@ -1072,6 +1084,7 @@
+     };
+     int c;
+ 	optind = 1;
++	opterr = 0; // the other options are not unknown, only not for here
+     while (1) {
+ 		int opt_idx = 0;
+ 		c = getopt_long(argc, argv, "-:d", long_options, &opt_idx);
+@@ -1081,9 +1094,11 @@
+ 		switch (c) {
+ 		case 'd':
+ 			swaylock_log_init(LOG_DEBUG);
++			opterr = 1;
+ 			return;
+ 		}
+ 	}
++	opterr = 1;
+ 	swaylock_log_init(LOG_ERROR);
+ }
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/meson.build b/meson.build
+--- a/meson.build	2026-07-09 15:58:38.000000000 +0000
++++ b/meson.build	2026-12-31 07:25:17.639492744 +0000
+@@ -36,7 +36,7 @@
+ libpam = cc.find_library('pam', required: get_option('pam'))
+ crypt = cc.find_library('crypt', required: not libpam.found())
+ math = cc.find_library('m')
+-rt = cc.find_library('rt')
++rt = cc.find_library('rt', required: false)
+ 
+ git = find_program('git', required: false)
+ scdoc = find_program('scdoc', required: get_option('man-pages'))
+@@ -109,6 +109,19 @@
+ if libpam.found()
+ 	sources += ['pam.c']
+ 	dependencies += [libpam]
++elif host_machine.system() == 'minix'
++	# No PAM; the hashes are checked by a small set-user-ID program instead
++	# of making swaylock itself one.
++	checkpw_dir = get_option('prefix') / get_option('libexecdir')
++	add_project_arguments('-DCHECKPW="@0@"'.format(checkpw_dir / 'checkpw'), language: 'c')
++	sources += ['helper.c']
++	executable('checkpw', 'checkpw.c',
++		c_args: ['-D_NETBSD_SOURCE'],
++		dependencies: [crypt],
++		install: true,
++		install_dir: checkpw_dir,
++		install_mode: 'rwsr-xr-x',
++	)
+ else
+ 	warning('The swaylock binary often needs to be setuid when compiled without libpam')
+ 	warning('You must do this manually post-install: chmod a+s /path/to/swaylock')
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/password-buffer.c b/password-buffer.c
+--- a/password-buffer.c	2026-07-09 15:58:38.000000000 +0000
++++ b/password-buffer.c	2026-12-31 07:25:54.985096280 +0000
+@@ -7,6 +7,13 @@
+ #include <limits.h>
+ #include <sys/mman.h>
+ 
++#ifdef __minix
++// No mlock(), and nothing it could prevent: MINIX never writes the memory of
++// a process to a disk.
++#define mlock(addr, size)	(errno = EPERM, -1)
++#define munlock(addr, size)	(0)
++#endif
++
+ static bool mlock_supported = true;
+ static long int page_size = 0;
+ 
+@@ -30,7 +37,9 @@
+ 			}
+ 			break;
+ 		case EPERM:
++#ifndef __minix
+ 			swaylock_log_errno(LOG_ERROR, "Unable to mlock() password memory: Unsupported!");
++#endif
+ 			mlock_supported = false;
+ 			return true;
+ 		default:
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/render.c b/render.c
+--- a/render.c	2026-07-09 15:58:38.000000000 +0000
++++ b/render.c	2026-12-31 07:36:01.184452832 +0000
+@@ -187,6 +187,10 @@
+ 		}
+ 	}
+ 
++	if (draw_indicator && layout_text == NULL) {
++		layout_text = state->args.hint;
++	}
++
+ 	// Compute the size of the buffer needed
+ 	int arc_radius = state->args.radius * surface->scale;
+ 	int arc_thickness = state->args.thickness * surface->scale;
+@@ -208,7 +212,7 @@
+ 		if (layout_text) {
+ 			cairo_text_extents_t extents;
+ 			cairo_font_extents_t fe;
+-			double box_padding = 4.0 * surface->scale;
++			double box_padding = (state->args.hint ? 8.0 : 4.0) * surface->scale;
+ 			cairo_text_extents(state->test_cairo, layout_text, &extents);
+ 			cairo_font_extents(state->test_cairo, &fe);
+ 			buffer_height += fe.height + 2 * box_padding;
+@@ -362,7 +366,7 @@
+ 			cairo_text_extents_t extents;
+ 			cairo_font_extents_t fe;
+ 			double x, y;
+-			double box_padding = 4.0 * surface->scale;
++			double box_padding = (state->args.hint ? 8.0 : 4.0) * surface->scale;
+ 			cairo_text_extents(cairo, layout_text, &extents);
+ 			cairo_font_extents(cairo, &fe);
+ 			// upper left coordinates for box

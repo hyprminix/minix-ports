@@ -1,0 +1,12 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/meson.build b/meson.build
+--- a/meson.build	2025-07-06 18:24:01.000000000 +0000
++++ b/meson.build	2026-12-31 07:25:17.637598859 +0000
+@@ -18,7 +18,7 @@
+ jpeg = dependency('libjpeg', required: get_option('jpeg'))
+ math = cc.find_library('m')
+ pixman = dependency('pixman-1')
+-realtime = cc.find_library('rt')
++realtime = cc.find_library('rt', required: false)
+ wayland_client = dependency('wayland-client')
+ 
+ is_le = host_machine.endian() == 'little'

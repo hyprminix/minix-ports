@@ -1,0 +1,4 @@
+A collection of small plugins for Neovim, written in Lua: fuzzy finder,
+file explorer, status line, hints for keys, completion, git changes and
+more. Load it with `:packadd mini.nvim`. HyprMinix's desktop comes with a
+configuration that uses it.

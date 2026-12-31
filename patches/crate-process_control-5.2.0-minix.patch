@@ -1,0 +1,17 @@
+diff -ruN a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -71 +71 @@
+-[target.'cfg(all(unix, any(target_os = "espidf", target_os = "horizon", target_os = "openbsd", target_os = "redox", target_os = "tvos", target_os = "vxworks")))'.dependencies.signal-hook]
++[target.'cfg(all(unix, any(target_os = "espidf", target_os = "horizon", target_os = "minix", target_os = "openbsd", target_os = "redox", target_os = "tvos", target_os = "vxworks")))'.dependencies.signal-hook]
+diff -ruN a/src/attr-aliases.txt b/src/attr-aliases.txt
+--- a/src/attr-aliases.txt	2006-07-24 03:21:28.000000000 +0200
++++ b/src/attr-aliases.txt	2026-12-31 11:29:06.817808406 +0200
+@@ -7,6 +7,7 @@
+ *unix_waitid=not(any(
+     target_os = "espidf",
+     target_os = "horizon",
++    target_os = "minix",
+     target_os = "openbsd",
+     target_os = "redox",
+     target_os = "tvos",

@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.9);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.10);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -188,7 +188,9 @@ for p in tllist fcft foot zlib openssl curl git vim links libjpeg-turbo netsurf;
 done
 # Desktop shell dependencies (see below for upgrading an existing build).
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
-    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar; do
+    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
+    fuzzel jetbrains-mono-nerd x11-compose dbus fnott fyi swaylock swayidle \
+    grim slurp wl-clipboard; do
     ARCH=amd64 ./build-port.sh $p || exit
 done
 for t in blit foot mouse git vim links netsurf desktop desktop-shell; do
@@ -602,8 +604,9 @@ for p in wayland-protocols xxhash simde lcms2 dbus python kitty; do
   getpgid() prototype (2026-12-13).  pymalloc, not mimalloc.
 - New small ports: xxhash 0.8.4 (has an rpath now: loaded first without
   one, its libgcc_s dependency bound the base system's older
-  /usr/lib/libgcc_s for everything after it), simde, lcms2, libdbus
-  (client library only; there is no session bus, kitty just logs that).
+  /usr/lib/libgcc_s for everything after it), simde, lcms2, dbus
+  (a session bus runs only in HyprMinix's desktop, else kitty just logs
+  that there is none).
   wayland-protocols 1.47 (kitty wants xdg-toplevel-tag; XML only, built
   ports are unaffected; a version bump needs `rm -rf
   build/amd64/wayland-protocols`, its meson dir remembers the old source).
@@ -740,6 +743,35 @@ GOOS=minix GOARCH=amd64 host/go/bin/go build ...   # cross build
   avoids it on an older image.  The gate checks the screendump for
   lazygit's selection bar.
 
+### Tools for the terminal (bash, starship, zoxide, eza, bat, fzf, btop, mini.nvim)
+
+Used by HyprMinix's desktop; gate: `test-desktop-tools.sh term` there.
+
+- Crates: a crate that needs more than `minixify.py` gets
+  `patches/crate-<name>-<version>-minix.patch`, which `cargo_configure`
+  applies to the vendored copy: `process_control` (starship; MINIX has no
+  `waitid()`) and `onig_sys` (bat; no `alloca.h`). `minixify.py` also
+  converts the conditions in `Cargo.toml`. `RUST_CFG` adds compiler flags:
+  bat's `mio` uses poll() and a pipe, since there is no kqueue.
+- Security updates of locked crates: `cargo update -p NAME --precise VERSION`
+  in `src/<port>`, then `regen-patch.sh`; `cargo_configure` vendors again
+  after `build-port.sh <port> clean`. The libc crate has to stay the one of std.
+- `eza` unwinds on a panic (its own profile aborts, for which std was not
+  built). It reads names from stdin if that is no terminal, as on Linux.
+- `fzf`: a Go program that is not vendored; `go mod vendor` in the build
+  directory, then the patch for `golang.org/x/sys` as for lazygit.
+- `bash` has no job control, since MINIX's process groups are sessions and
+  its terminals do not know them: `jobs`, `wait -n` and `kill %1` work,
+  Ctrl+Z, `fg` and `bg` do not. MINIX's PM even ends a process on SIGSTOP or
+  SIGTSTP, so Neovim, lazygit and btop do not suspend themselves (patches), and
+  the desktop's bashrc ignores SIGTSTP. The terminal driver acts on ^R and ^T outside
+  of canonical mode too, so readline turns both off while it reads a line.
+- `btop` takes the NetBSD code. No sensors, battery or disk counters; it
+  waits for keys with select() instead of pselect().
+- `mini-nvim` is plain Lua. libuv has no file change events on MINIX
+  (`vim.uv.new_fs_event()` returns nil); HyprMinix's `init.lua` puts polling
+  in its place.
+
 ## Packages (Phase 17)
 
 ```
@@ -809,7 +841,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.9-amd64/mpkg-0.3.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.10-amd64/mpkg-0.3.0.tgz
 mpkg update | search WORD... | info PKG... | list
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 ```
@@ -872,7 +904,9 @@ for p in cairo libxkbcommon libjpeg-turbo; do
     ./build-port.sh "$p" clean || exit
 done
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
-    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar; do
+    glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
+    fuzzel jetbrains-mono-nerd x11-compose dbus fnott fyi swaylock swayidle \
+    grim slurp wl-clipboard; do
     ./build-port.sh "$p" || exit
 done
 # then, in hyprminix: ./test-desktop-shell.sh and NOPREPARE=1 ./test-desktop.sh
@@ -880,7 +914,7 @@ done
 
 Since MINIX has kernel threads (Phase 13.5), Pango resolves Fontconfig
 requests on its background thread and Waybar's clock uses its upstream
-sleeper thread, as on other systems. Waybar runs without a session D-Bus
+sleeper thread, as on other systems. Waybar needs no session D-Bus
 service. Threaded optional
 modules (such as custom commands or Hyprland IPC modules) are not covered by
 this port's gate; the default workspace module uses the Wayland protocol.
@@ -896,3 +930,27 @@ session/autostart gate pass on amd64 (512 MB) and i386 (256 MB). Pango and
 Waybar were rebuilt cleanly for amd64; the complete new shell stack was
 built for i386. All seven new port patches were replayed against pristine
 upstream extracts and matched the edited source files.
+
+### Lock screen, screenshots, clipboard, notifications
+
+`dbus fnott fyi swaylock swayidle grim slurp wl-clipboard`, used by
+HyprMinix's desktop; gate: `test-desktop-tools.sh` there.
+
+- `swaylock` runs without rights. MINIX has no PAM and hides the password
+  hashes, so the patch adds `libexec/checkpw`, the only set-user-ID program
+  of the packages: it reads a password on stdin and exits 0 if it is that of
+  the calling user, or that of root for a member of wheel without a password
+  of their own (`checkpw -w` prints whose). It blocks all signals, a wrong
+  answer takes two seconds, and there is one attempt at a time. `--hint`
+  (patch) shows a text below the ring.
+- Hyprland 0.22 stopped guarding a locked session when the lock program
+  died: shortcuts worked again behind the red screen, new windows got the
+  keyboard, and no new lock program was let in. The patch (nb4) keeps the
+  session locked until a lock program unlocks it, gives the keyboard to
+  nothing but the lock screen (also when a window or menu opens behind it,
+  or a popup holds it), and draws nothing of the session meanwhile. It also
+  adds ext-idle-notify-v1, which swayidle needs.
+- `dbus-daemon` knows its clients by getpeereid(3); it is started for a
+  session, with `--address`. There is no system bus.
+- `fnott` in a cross build took the directory of its D-Bus service file from
+  dbus-1.pc, which names the sysroot.

@@ -23,7 +23,7 @@ HOMEPAGE=https://neovim.io/
 LICENSE="apache-2.0 AND vim-license"
 CATEGORIES=editors
 VERSION=0.13.0
-PKGREVISION=2
+PKGREVISION=3
 URL=https://github.com/neovim/neovim/archive/v$VERSION.tar.gz
 TARBALL=neovim-$VERSION.tar.gz
 

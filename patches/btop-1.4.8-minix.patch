@@ -1,0 +1,368 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/btop.cpp b/src/btop.cpp
+--- a/src/btop.cpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/btop.cpp	2026-12-31 10:31:16.391036875 +0000
+@@ -51,7 +51,7 @@
+ 	#include <limits.h>
+ #endif
+ 
+-#ifdef __NetBSD__
++#if defined(__NetBSD__) || defined(__minix)
+ 	#include <sys/param.h>
+ 	#include <sys/sysctl.h>
+ 	#include <unistd.h>
+@@ -213,7 +213,7 @@
+ 	Global::quitting = true;
+ 	Runner::stop();
+ 	if (Global::_runner_started) {
+-	#if defined __APPLE__ || defined __OpenBSD__ || defined __NetBSD__
++	#if defined __APPLE__ || defined __OpenBSD__ || defined __NetBSD__ || defined __minix
+ 		if (pthread_join(Runner::runner_id, nullptr) != 0) {
+ 			Logger::warning("Failed to join _runner thread on exit!");
+ 		}
+@@ -253,7 +253,7 @@
+ 
+ 	const auto excode = (sig != -1 ? sig : 0);
+ 
+-#if defined __APPLE__ || defined __OpenBSD__ || defined __NetBSD__
++#if defined __APPLE__ || defined __OpenBSD__ || defined __NetBSD__ || defined __minix
+ 	_Exit(excode);
+ #else
+ 	quick_exit(excode);
+@@ -312,6 +312,9 @@
+ 			Input::interrupt();
+ 			break;
+ 		case SIGUSR1:
++#ifdef __minix
++			Input::interrupted = 1;
++#endif
+ 			// Input::poll interrupt
+ 			break;
+ 		case SIGUSR2:
+@@ -812,7 +815,7 @@
+ 		Logger::debug("TTY mode set via config");
+ 	}
+ 
+-#if !defined(__APPLE__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
++#if !defined(__APPLE__) && !defined(__OpenBSD__) && !defined(__NetBSD__) && !defined(__minix)
+ 	else if (Term::current_tty.starts_with("/dev/tty")) {
+ 		Config::set("tty_mode", true);
+ 		Logger::debug("Auto detect real TTY");
+@@ -896,7 +899,7 @@
+ 		if(!_NSGetExecutablePath(buf, &bufsize))
+ 			Global::self_path = fs::path(buf).remove_filename();
+ 	}
+-#elif __NetBSD__
++#elif defined(__NetBSD__) || defined(__minix)
+ 	{
+ 		int mib[4];
+ 		char buf[PATH_MAX];
+@@ -1047,7 +1050,11 @@
+ 	//? Setup signal handlers for CTRL-C, CTRL-Z, resume and terminal resize
+ 	std::atexit(_exit_handler);
+ 	std::signal(SIGINT, _signal_handler);
++#ifdef __minix	// cannot stop processes: SIGSTOP ends them
++	std::signal(SIGTSTP, SIG_IGN);
++#else
+ 	std::signal(SIGTSTP, _signal_handler);
++#endif
+ 	std::signal(SIGCONT, _signal_handler);
+ 	std::signal(SIGWINCH, _signal_handler);
+ 	std::signal(SIGUSR1, _signal_handler);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/btop_input.cpp b/src/btop_input.cpp
+--- a/src/btop_input.cpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/btop_input.cpp	2026-12-31 09:39:29.947728647 +0000
+@@ -92,6 +92,29 @@
+ 	string old_filter;
+ 	string input;
+ 
++#ifdef __minix
++	volatile sig_atomic_t interrupted = 0;
++
++	//* MINIX has no pselect().  A signal that arrives between the check of
++	//* the flag and select() is seen after at most 100 ms.
++	static int wait_input(fd_set *fds, const struct timespec *limit, const sigset_t *mask) {
++		sigset_t old;
++		uint64_t left = limit ? limit->tv_sec * 1000ull + limit->tv_nsec / 1000000 : std::numeric_limits<uint64_t>::max();
++		int n = 0;
++		pthread_sigmask(SIG_SETMASK, mask, &old);
++		while (not interrupted) {
++			const uint64_t ms = std::min<uint64_t>(left, 100);
++			struct timeval tv{0, (suseconds_t)(ms * 1000)};
++			fd_set r = *fds;
++			n = select(STDIN_FILENO + 1, &r, nullptr, nullptr, &tv);
++			if (n != 0 or (left -= ms) == 0) break;
++		}
++		interrupted = 0;
++		pthread_sigmask(SIG_SETMASK, &old, nullptr);
++		return n;
++	}
++#endif
++
+ 	bool poll(const uint64_t timeout) {
+ 		atomic_lock lck(polling);
+ 		fd_set fds;
+@@ -106,7 +129,11 @@
+ 			waitptr = &wait;
+ 		}
+ 
++#ifdef __minix
++		if(wait_input(&fds, waitptr, &signal_mask) > 0) {
++#else
+ 		if(pselect(STDIN_FILENO + 1, &fds, nullptr, nullptr, waitptr, &signal_mask) > 0) {
++#endif
+ 			input.clear();
+ 			char buf[1024];
+ 			ssize_t count = 0;
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/btop_input.hpp b/src/btop_input.hpp
+--- a/src/btop_input.hpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/btop_input.hpp	2026-12-31 09:39:49.869575085 +0000
+@@ -18,6 +18,7 @@
+ 
+ #pragma once
+ 
++#include <csignal>
+ #include <array>
+ #include <atomic>
+ #include <deque>
+@@ -47,6 +48,9 @@
+ 	extern std::unordered_map<string, Mouse_loc> mouse_mappings;
+ 
+ 	//* Signal mask used during polling read
++#ifdef __minix
++	extern volatile sig_atomic_t interrupted;
++#endif
+ 	extern sigset_t signal_mask;
+ 
+ 	extern atomic<bool> polling;
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/btop_menu.cpp b/src/btop_menu.cpp
+--- a/src/btop_menu.cpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/btop_menu.cpp	2026-12-31 09:38:50.634686767 +0000
+@@ -1502,7 +1502,7 @@
+ 					theme_refresh = true;
+ 					Config::flip("lowcolor");
+ 				}
+-			#if !defined(__APPLE__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
++			#if !defined(__APPLE__) && !defined(__OpenBSD__) && !defined(__NetBSD__) && !defined(__minix)
+ 				else if (option == "force_tty" and not Term::current_tty.starts_with("/dev/tty")) {
+ 			#else
+ 				else if (option == "force_tty") {
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/btop_shared.hpp b/src/btop_shared.hpp
+--- a/src/btop_shared.hpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/btop_shared.hpp	2026-12-31 09:38:50.635014847 +0000
+@@ -38,7 +38,7 @@
+ #include <ifaddrs.h>
+ // clang-format on
+ 
+-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
++#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__minix)
+ # include <kvm.h>
+ #endif
+ 
+@@ -98,7 +98,7 @@
+ 
+ 	extern long coreCount, page_size, clk_tck;
+ 
+-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
++#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__minix)
+ 	struct KvmDeleter {
+ 		void operator()(kvm_t* handle) {
+ 			kvm_close(handle);
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/btop_tools.hpp b/src/btop_tools.hpp
+--- a/src/btop_tools.hpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/btop_tools.hpp	2026-12-31 09:39:05.226000368 +0000
+@@ -292,8 +292,14 @@
+ 
+ 	//* Split <string> at all occurrences of <delim> and return as vector of strings
+ 	constexpr auto ssplit(std::string_view str, char delim = ' ') {
+-		return str | std::views::split(delim) | std::views::filter([](auto&& range) { return !std::ranges::empty(range); }) |
+-			   std::ranges::to<std::vector<std::string>>();
++		//? without std::ranges::to, which needs GCC 14
++		std::vector<std::string> out;
++		for (size_t i = 0; i <= str.size();) {
++			const size_t j = std::min(str.find(delim, i), str.size());
++			if (j > i) out.emplace_back(str.substr(i, j - i));
++			i = j + 1;
++		}
++		return out;
+ 	}
+ 
+ 	//* Put current thread to sleep for <ms> milliseconds
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/main.cpp b/src/main.cpp
+--- a/src/main.cpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/main.cpp	2026-12-31 09:39:05.225876158 +0000
+@@ -8,5 +8,5 @@
+ #include <vector>
+ 
+ auto main(int argc, const char* argv[]) -> int {
+-	return btop_main(std::views::counted(std::next(argv), argc - 1) | std::ranges::to<std::vector<std::string_view>>());
++	return btop_main(std::vector<std::string_view>(argv + (argc > 0), argv + argc));
+ }
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/netbsd/btop_collect.cpp b/src/netbsd/btop_collect.cpp
+--- a/src/netbsd/btop_collect.cpp	2026-10-25 08:02:02.000000000 +0000
++++ b/src/netbsd/btop_collect.cpp	2026-12-31 09:39:05.227914629 +0000
+@@ -30,10 +30,14 @@
+ #include <netinet/tcp_fsm.h>
+ #include <netinet/in.h> // for inet_ntop stuff
+ #include <pwd.h>
++#ifndef __minix
+ #include <prop/proplib.h>
++#endif
+ #include <sys/endian.h>
++#ifndef __minix
+ #include <sys/iostat.h>
+ #include <sys/envsys.h>
++#endif
+ #include <sys/resource.h>
+ #include <sys/socket.h>
+ #include <sys/statvfs.h>
+@@ -194,7 +198,11 @@
+ namespace Cpu {
+ 	string cpuName;
+ 	string cpuHz;
++	#ifdef __minix
++	bool has_battery = false;
++#else
+ 	bool has_battery = true;
++#endif
+ 	tuple<int, float, long, string> current_bat;
+ 
+ 	const array<string, 10> time_names = {"user", "nice", "system", "idle"};
+@@ -208,7 +216,21 @@
+ 		{"idle", 0}
+ 	};
+ 
++#ifdef __minix
++	//* A field of the first processor in /proc/cpuinfo
++	static string cpuinfo(const string& field) {
++		ifstream f("/proc/cpuinfo");
++		for (string line; std::getline(f, line);)
++			if (line.starts_with(field))
++				if (auto c = line.find(": "); c != string::npos) return line.substr(c + 2);
++		return "";
++	}
++#endif
++
+ 	string get_cpuName() {
++#ifdef __minix
++		return trim_name(cpuinfo("model name"));
++#endif
+ 		string name;
+ 		char buffer[1024];
+ 		size_t size = sizeof(buffer);
+@@ -220,6 +242,9 @@
+ 	}
+ 
+ 	bool get_sensors() {
++#ifdef __minix
++		return got_sensors = false;
++#else
+ 		got_sensors = false;
+ 		prop_dictionary_t dict;
+ 		prop_object_t fields_array;
+@@ -273,11 +298,14 @@
+ 		}
+ 
+ 		return got_sensors;
++#endif
+ 	}
+ 
+ #define MUKTOC(v) ((v - 273150000) / 1000000.0)
+ 
+ 	void update_sensors() {
++#ifdef __minix
++#else
+ 		int64_t current_temp = -1;
+ 		current_cpu.temp_max = 95;
+ 		prop_dictionary_t dict, fields, props;
+@@ -367,9 +395,15 @@
+ 			}
+ 		}
+ 
++#endif
+ 	}
+ 
+ 	string get_cpuHz() {
++#ifdef __minix
++		static const string mhz = cpuinfo("cpu MHz");
++		if (mhz.empty()) return "";
++		return fmt::format("{:.1f}", std::stoi(mhz) / 1000.0);
++#endif
+ 		unsigned int freq = 1;
+ 		size_t size = sizeof(freq);
+ 
+@@ -423,6 +457,9 @@
+ 	}
+ 
+ 	auto get_battery() -> tuple<int, float, long, string> {
++#ifdef __minix
++		return {0, 0.0, 0, ""};
++#else
+ 		if (not has_battery) return {0, 0.0, 0, ""};
+ 
+ 		prop_dictionary_t dict, fields, props;
+@@ -528,6 +565,7 @@
+ 		}
+ 
+ 		return {percent, -1, -1, status};
++#endif
+ 	}
+ 
+ 	auto collect(bool no_update) -> cpu_info & {
+@@ -553,6 +591,9 @@
+ 			//? 0=user, 1=nice, 2=system, 3=idle
+ 			for (int x = 0; const unsigned int c_state : {CP_USER, CP_NICE, CP_SYS, CP_IDLE}) {
+ 				auto val = cpu_time[i][c_state];
++#ifdef __minix
++				if (c_state == CP_SYS) val += cpu_time[i][CP_INTR];	//? the kernel's own time
++#endif
+ 				times.push_back(val);
+ 				times_summed.at(x++) += val;
+ 			}
+@@ -663,6 +704,9 @@
+ 	}
+ 
+ 	void collect_disk(std::unordered_map<string, disk_info> &disks, std::unordered_map<string, string> &mapping) {
++#ifdef __minix
++		(void)disks; (void)mapping;	//? no counters
++#else
+ 		uint64_t total_bytes_read = 0;
+ 		uint64_t total_bytes_write = 0;
+ 
+@@ -695,6 +739,7 @@
+ 			}
+ 		}
+ 
++#endif
+ 	}
+ 
+ 	auto collect(bool no_update) -> mem_info & {
+@@ -722,6 +767,9 @@
+ 		memWired = uvmexp.wired * Shared::pageSize;
+ 		memFree = uvmexp.free * Shared::pageSize;
+ 		memCached = (uvmexp.filepages + uvmexp.execpages + uvmexp.anonpages) * Shared::pageSize;
++#ifdef __minix
++		memActive = Shared::totalMem - min(Shared::totalMem, memFree + memCached);
++#endif
+ 		mem.stats.at("used") = memActive + memWired;
+ 		mem.stats.at("available") = Shared::totalMem - (memActive + memWired);
+ 		mem.stats.at("cached") = memCached;
+@@ -1248,11 +1296,19 @@
+ 					if (pwd)
+ 						new_proc.user = pwd->pw_name;
+ 				}
++#ifdef __minix
++				new_proc.p_nice = (int)kproc->p_nice - NZERO;
++#else
+ 				new_proc.p_nice = kproc->p_nice;
++#endif
+ 				new_proc.state = kproc->p_stat;
+ 
++#ifdef __minix
++				uint64_t cpu_t = kproc->p_rtime_sec * 1'000'000ull + kproc->p_rtime_usec;
++#else
+ 				int cpu_t = 0;
+ 				cpu_t 	= kproc->p_uctime_usec * 1'000'000 + kproc->p_uctime_sec;
++#endif
+ 
+ 				new_proc.mem = kproc->p_vm_rssize * Shared::pageSize;
+ 				new_proc.threads = 1; // can't seem to find this in kinfo_proc

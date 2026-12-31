@@ -1,0 +1,3 @@
+btop shows the load of the processors, memory, disks, network and
+processes, with graphs, themes and mouse support. On MINIX there are no
+temperatures, battery or disk speeds.

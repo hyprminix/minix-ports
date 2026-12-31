@@ -1,0 +1,2 @@
+fyi sends a desktop notification from the command line or a script, like
+notify-send: fyi "Title" "Text"

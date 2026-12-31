@@ -1,0 +1,12 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/meson.build b/meson.build
+--- a/meson.build	2023-12-14 10:55:54.000000000 +0000
++++ b/meson.build	2026-12-31 07:25:17.637830059 +0000
+@@ -12,7 +12,7 @@
+ cc = meson.get_compiler('c')
+ 
+ cairo = dependency('cairo')
+-realtime = cc.find_library('rt')
++realtime = cc.find_library('rt', required: false)
+ wayland_client = dependency('wayland-client')
+ wayland_cursor = dependency('wayland-cursor')
+ wayland_protos = dependency('wayland-protocols', version: '>=1.32')
