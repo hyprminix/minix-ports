@@ -1,3 +1,4 @@
-libdbus, the client library of the D-Bus inter-process communication
-system. Only the library is provided; MINIX runs no D-Bus daemon, and
-programs fall back to working without a session bus.
+D-Bus is a message system with which programs talk to one another. This
+package has the client library, the message bus (dbus-daemon) and its
+tools. MINIX has no system bus; a desktop session starts its own one,
+over which notifications go.

@@ -1,0 +1,3 @@
+wl-copy puts what it reads, or its arguments, into the clipboard of a
+Wayland session; wl-paste prints the clipboard, or runs a command
+whenever it changes (--watch).

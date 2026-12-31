@@ -189,7 +189,8 @@ done
 # Desktop shell dependencies (see below for upgrading an existing build).
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
     glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
-    fuzzel jetbrains-mono-nerd x11-compose; do
+    fuzzel jetbrains-mono-nerd x11-compose dbus fnott fyi swaylock swayidle \
+    grim slurp wl-clipboard; do
     ARCH=amd64 ./build-port.sh $p || exit
 done
 for t in blit foot mouse git vim links netsurf desktop desktop-shell; do
@@ -603,8 +604,9 @@ for p in wayland-protocols xxhash simde lcms2 dbus python kitty; do
   getpgid() prototype (2026-12-13).  pymalloc, not mimalloc.
 - New small ports: xxhash 0.8.4 (has an rpath now: loaded first without
   one, its libgcc_s dependency bound the base system's older
-  /usr/lib/libgcc_s for everything after it), simde, lcms2, libdbus
-  (client library only; there is no session bus, kitty just logs that).
+  /usr/lib/libgcc_s for everything after it), simde, lcms2, dbus
+  (a session bus runs only in HyprMinix's desktop, else kitty just logs
+  that there is none).
   wayland-protocols 1.47 (kitty wants xdg-toplevel-tag; XML only, built
   ports are unaffected; a version bump needs `rm -rf
   build/amd64/wayland-protocols`, its meson dir remembers the old source).
@@ -874,7 +876,8 @@ for p in cairo libxkbcommon libjpeg-turbo; do
 done
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
     glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
-    fuzzel jetbrains-mono-nerd x11-compose; do
+    fuzzel jetbrains-mono-nerd x11-compose dbus fnott fyi swaylock swayidle \
+    grim slurp wl-clipboard; do
     ./build-port.sh "$p" || exit
 done
 # then, in hyprminix: ./test-desktop-shell.sh and NOPREPARE=1 ./test-desktop.sh
@@ -882,7 +885,7 @@ done
 
 Since MINIX has kernel threads (Phase 13.5), Pango resolves Fontconfig
 requests on its background thread and Waybar's clock uses its upstream
-sleeper thread, as on other systems. Waybar runs without a session D-Bus
+sleeper thread, as on other systems. Waybar needs no session D-Bus
 service. Threaded optional
 modules (such as custom commands or Hyprland IPC modules) are not covered by
 this port's gate; the default workspace module uses the Wayland protocol.
@@ -898,3 +901,27 @@ session/autostart gate pass on amd64 (512 MB) and i386 (256 MB). Pango and
 Waybar were rebuilt cleanly for amd64; the complete new shell stack was
 built for i386. All seven new port patches were replayed against pristine
 upstream extracts and matched the edited source files.
+
+### Lock screen, screenshots, clipboard, notifications
+
+`dbus fnott fyi swaylock swayidle grim slurp wl-clipboard`, used by
+HyprMinix's desktop; gate: `test-desktop-tools.sh` there.
+
+- `swaylock` runs without rights. MINIX has no PAM and hides the password
+  hashes, so the patch adds `libexec/checkpw`, the only set-user-ID program
+  of the packages: it reads a password on stdin and exits 0 if it is that of
+  the calling user, or that of root for a member of wheel without a password
+  of their own (`checkpw -w` prints whose). It blocks all signals, a wrong
+  answer takes two seconds, and there is one attempt at a time. `--hint`
+  (patch) shows a text below the ring.
+- Hyprland 0.22 stopped guarding a locked session when the lock program
+  died: shortcuts worked again behind the red screen, new windows got the
+  keyboard, and no new lock program was let in. The patch (nb4) keeps the
+  session locked until a lock program unlocks it, gives the keyboard to
+  nothing but the lock screen (also when a window or menu opens behind it,
+  or a popup holds it), and draws nothing of the session meanwhile. It also
+  adds ext-idle-notify-v1, which swayidle needs.
+- `dbus-daemon` knows its clients by getpeereid(3); it is started for a
+  session, with `--address`. There is no system bus.
+- `fnott` in a cross build took the directory of its D-Bus service file from
+  dbus-1.pc, which names the sysroot.

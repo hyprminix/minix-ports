@@ -1,0 +1,28 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/char32.c b/char32.c
+--- a/char32.c	2026-12-19 08:03:26.000000000 +0000
++++ b/char32.c	2026-12-31 07:25:35.812048008 +0000
+@@ -31,7 +31,9 @@
+ #if !defined(__STDC_UTF_32__) || !__STDC_UTF_32__
+  #error "char32_t does not use UTF-32"
+ #endif
+-#if (!defined(__STDC_ISO_10646__) || !__STDC_ISO_10646__) && !defined(__FreeBSD__) && !defined(__OpenBSD__)
++/* MINIX: wchar_t holds Unicode code points in UTF-8 locales, without
++ * __STDC_ISO_10646__. */
++#if (!defined(__STDC_ISO_10646__) || !__STDC_ISO_10646__) && !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__minix)
+  #error "wchar_t does not use UTF-32"
+ #endif
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/dbus/meson.build b/dbus/meson.build
+--- a/dbus/meson.build	2026-12-19 08:03:26.000000000 +0000
++++ b/dbus/meson.build	2026-12-31 07:31:28.124754315 +0000
+@@ -4,8 +4,6 @@
+   input: 'fnott.service.in',
+   output: '@BASENAME@',
+   configuration: conf_data,
+-  install_dir: dbus.get_variable(
+-    pkgconfig: 'session_bus_services_dir',
+-    default_value: get_option('datadir') / 'dbus-1/services',
+-  ),
++  # not the pkg-config variable: in a cross build it names the sysroot
++  install_dir: get_option('datadir') / 'dbus-1/services',
+ )

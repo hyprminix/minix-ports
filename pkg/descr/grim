@@ -1,0 +1,2 @@
+grim takes a picture of the screen, or of a region of it, as PNG or PPM:
+grim screenshot.png

@@ -1,0 +1,3 @@
+swayidle runs commands when nobody has used keyboard and mouse for some
+time, and when somebody does again: for example
+`swayidle timeout 300 swaylock`.

@@ -1,0 +1,2 @@
+slurp lets you select a region of the screen with the mouse and prints
+its position and size, for example for grim: grim -g "$(slurp)" x.png
