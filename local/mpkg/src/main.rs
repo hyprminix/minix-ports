@@ -47,9 +47,16 @@ const USAGE: &str = "usage: mpkg [-y] [-q] command [args]
 
 commands:
   update             fetch the package list from the repository
+  check              look for upgrades and list them; installs nothing and
+                     needs no root
   search WORD...     list packages whose name or description has every WORD
   info PKG...        show a package (repository and installed versions)
   list               list installed packages (* = installed as a dependency)
+  table              all packages for other programs, one a line with tabs
+                     between: name, state, version, installed version, size
+                     of the download, packages that need it, summary.  State:
+                     - not installed, i installed, a as a dependency; u or U
+                     instead of i or a: there is an upgrade
   install PKG...     install packages and what they need
   upgrade [PKG...]   upgrade installed packages (all without arguments)
   remove PKG...      remove packages (-r: and the packages that need them)
@@ -67,6 +74,7 @@ options:
 The repository is MPKG_REPO, else the \"repo =\" line of /usr/pkg/etc/mpkg.conf,
 else the minix-ports packages on GitHub for this release (uname -r).";
 
+#[derive(Clone)]
 struct Ctx {
     yes: bool,
     quiet: bool,
@@ -101,11 +109,16 @@ fn main() -> ExitCode {
     ctx.repo = repo_url();
     ctx.keys = trusted_keys();
     let cmd = args.remove(0);
-    if matches!(cmd.as_str(), "update" | "search" | "info" | "list") {
+    if matches!(cmd.as_str(), "update" | "check" | "search" | "info" | "list") {
         unfinished_notice();
+    }
+    if matches!(cmd.as_str(), "check" | "search" | "info" | "list" | "table") {
+        end_on_sigpipe();
     }
     let r = match cmd.as_str() {
         "update" => cmd_update(&ctx),
+        "check" => cmd_check(&ctx),
+        "table" => cmd_table(&ctx),
         "search" => cmd_search(&ctx, &args),
         "info" => cmd_info(&ctx, &args),
         "list" => cmd_list(&ctx),
@@ -157,6 +170,23 @@ struct Utsname {
 
 extern "C" {
     fn uname(u: *mut Utsname) -> i32;
+    fn geteuid() -> u32;
+    fn signal(sig: i32, action: usize) -> usize;
+}
+
+/// End quietly, as other programs do, when nobody reads the output any
+/// more (mpkg list | head); Rust ignores SIGPIPE and println! panics.  Not for
+/// commands that change something: those go on.
+fn end_on_sigpipe() {
+    const SIGPIPE: i32 = 13;
+    const SIG_DFL: usize = 0;
+    // SAFETY: no handler is set, only the default action.
+    unsafe { signal(SIGPIPE, SIG_DFL) };
+}
+
+fn is_root() -> bool {
+    // SAFETY: geteuid() takes nothing and cannot fail.
+    unsafe { geteuid() == 0 }
 }
 
 /// uname -r: "4.0.0"
@@ -207,9 +237,14 @@ fn mkdirs(p: &str) -> Res<()> {
 // ---- the package list ------------------------------------------------
 
 fn cmd_update(ctx: &Ctx) -> Res<()> {
-    mkdirs(STATE)?;
-    let gz = Path::new(STATE).join("pkg_summary.gz.new");
-    let sig = Path::new(STATE).join("pkg_summary.gz.sig.new");
+    fetch_list(ctx, Path::new(STATE))
+}
+
+/// Fetch the package list into a directory, if its signature is right.
+fn fetch_list(ctx: &Ctx, dir: &Path) -> Res<()> {
+    mkdirs(&dir.to_string_lossy())?;
+    let gz = dir.join("pkg_summary.gz.new");
+    let sig = dir.join("pkg_summary.gz.sig.new");
     if !ctx.quiet {
         println!("Fetching the package list from {}", ctx.repo);
     }
@@ -220,9 +255,9 @@ fn cmd_update(ctx: &Ctx) -> Res<()> {
     let sigtext = fs::read_to_string(&sig).map_err(|e| e.to_string())?;
     let key = repo::verify(&data, &sigtext, &ctx.keys)?;
     let summary = repo::parse_summary(&repo::gunzip(&data)?)?;
-    fs::rename(&gz, Path::new(STATE).join("pkg_summary.gz")).map_err(|e| e.to_string())?;
-    fs::rename(&sig, Path::new(STATE).join("pkg_summary.gz.sig")).map_err(|e| e.to_string())?;
-    fs::write(Path::new(STATE).join("repo"), format!("{}\n", ctx.repo)).map_err(|e| e.to_string())?;
+    fs::rename(&gz, dir.join("pkg_summary.gz")).map_err(|e| e.to_string())?;
+    fs::rename(&sig, dir.join("pkg_summary.gz.sig")).map_err(|e| e.to_string())?;
+    fs::write(dir.join("repo"), format!("{}\n", ctx.repo)).map_err(|e| e.to_string())?;
     if !ctx.quiet {
         println!(
             "{} packages, signed by key {}…",
@@ -233,21 +268,105 @@ fn cmd_update(ctx: &Ctx) -> Res<()> {
     Ok(())
 }
 
-/// The verified package list (fetched first when there is none, or when
-/// it came from another repository).
-fn summary(ctx: &Ctx) -> Res<Summary> {
-    let gz = Path::new(STATE).join("pkg_summary.gz");
-    let same_repo = fs::read_to_string(Path::new(STATE).join("repo"))
-        .map(|r| r.trim() == ctx.repo)
-        .unwrap_or(false);
-    if !gz.exists() || !same_repo {
-        cmd_update(ctx)?;
+/// Where a user other than root keeps a copy of the package list.
+fn user_dir() -> Res<PathBuf> {
+    let set = |v: &str| env::var_os(v).filter(|d| !d.is_empty()).map(PathBuf::from);
+    set("XDG_CACHE_HOME")
+        .or_else(|| set("HOME").map(|h| h.join(".cache")))
+        .map(|d| d.join("mpkg"))
+        .ok_or_else(|| "HOME is not set".into())
+}
+
+/// When the list in this directory was fetched, if it is from our repository.
+fn list_time(ctx: &Ctx, dir: &Path) -> Option<std::time::SystemTime> {
+    let repo = fs::read_to_string(dir.join("repo")).ok()?;
+    if repo.trim() != ctx.repo {
+        return None;
     }
+    fs::metadata(dir.join("pkg_summary.gz")).ok()?.modified().ok()
+}
+
+/// The verified package list (fetched first when there is none, or when
+/// it came from another repository).  Users other than root cannot write the
+/// system's copy and may have a newer one of their own.
+fn summary(ctx: &Ctx) -> Res<Summary> {
+    let mut dir = PathBuf::from(STATE);
+    if is_root() {
+        if list_time(ctx, &dir).is_none() {
+            cmd_update(ctx)?;
+        }
+    } else {
+        let own = user_dir()?;
+        if list_time(ctx, &own).max(list_time(ctx, &dir)).is_none() {
+            fetch_list(&Ctx { quiet: true, ..ctx.clone() }, &own)?;
+        }
+        if list_time(ctx, &own) > list_time(ctx, &dir) {
+            dir = own;
+        }
+    }
+    read_list(ctx, &dir)
+}
+
+fn read_list(ctx: &Ctx, dir: &Path) -> Res<Summary> {
+    let gz = dir.join("pkg_summary.gz");
     let data = fs::read(&gz).map_err(|e| format!("{}: {}", gz.display(), e))?;
-    let sig = fs::read_to_string(Path::new(STATE).join("pkg_summary.gz.sig"))
+    let sig = fs::read_to_string(dir.join("pkg_summary.gz.sig"))
         .map_err(|e| format!("signature: {}", e))?;
     repo::verify(&data, &sig, &ctx.keys)?;
     repo::parse_summary(&repo::gunzip(&data)?)
+}
+
+/// Is the repository's version newer than the installed one?
+fn has_upgrade(e: &Entry, i: &db::Installed) -> bool {
+    Version::parse(&e.version) > Version::parse(&i.version)
+}
+
+fn cmd_check(ctx: &Ctx) -> Res<()> {
+    let dir = if is_root() { PathBuf::from(STATE) } else { user_dir()? };
+    fetch_list(&Ctx { quiet: true, ..ctx.clone() }, &dir)?;
+    let s = read_list(ctx, &dir)?;
+    let mut n = 0;
+    for (name, i) in &db::read(&ctx.dbdir) {
+        if let Some(e) = s.get(name).filter(|e| has_upgrade(e, i)) {
+            println!("{} {} -> {}", name, i.version, e.version);
+            n += 1;
+        }
+    }
+    if n == 0 && !ctx.quiet {
+        println!("Everything is up to date.");
+    }
+    Ok(())
+}
+
+fn cmd_table(ctx: &Ctx) -> Res<()> {
+    print!("{}", table(&summary(ctx)?, &db::read(&ctx.dbdir)));
+    Ok(())
+}
+
+fn table(s: &Summary, inst: &BTreeMap<String, db::Installed>) -> String {
+    let names: BTreeSet<&String> = s.keys().chain(inst.keys()).collect();
+    let mut out = String::new();
+    for n in names {
+        let (e, i) = (s.get(n), inst.get(n));
+        let state = match (i, e) {
+            (None, _) => "-",
+            (Some(i), Some(e)) if has_upgrade(e, i) => if i.automatic { "U" } else { "u" },
+            (Some(i), _) => if i.automatic { "a" } else { "i" },
+        };
+        let have = i.map_or("", |i| i.version.as_str());
+        let comment = e.map_or_else(|| i.map_or("", |i| i.comment.as_str()), |e| e.comment.as_str());
+        out += &format!(
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            n,
+            state,
+            e.map_or(have, |e| e.version.as_str()),
+            have,
+            e.map_or(String::new(), |e| human(e.file_size)),
+            i.map_or(String::new(), |i| i.required_by.join(" ")),
+            comment.replace('\t', " ")
+        );
+    }
+    out
 }
 
 fn human(n: u64) -> String {
@@ -1102,6 +1221,37 @@ mod tests {
         assert_eq!(space_needed(&[(10, 10, 30, 0), (10, 10, 30, 0)]), 70);
         // smaller than before
         assert_eq!(space_needed(&[(0, 10, 5, 30)]), 0);
+    }
+
+    #[test]
+    fn table_lines() {
+        let s = repo::parse_summary(
+            "PKGNAME=app-2\nCOMMENT=An\tapp\nFILE_SIZE=1500\n\nPKGNAME=lib-2nb1\nCOMMENT=A library\n\nPKGNAME=new-1\nCOMMENT=New\n\n",
+        )
+        .unwrap();
+        let one = |n: &str, comment: &str, automatic, by: &[&str]| {
+            let (name, version) = version::split_pkgname(n);
+            (name.to_string(), db::Installed {
+                pkgname: n.into(),
+                version: version.into(),
+                comment: comment.into(),
+                automatic,
+                size: 0,
+                required_by: by.iter().map(|b| b.to_string()).collect(),
+            })
+        };
+        let inst = BTreeMap::from([
+            one("app-2", "old text", false, &[]),
+            one("lib-2", "A library", true, &["app-2", "x-1"]),
+            one("own-3", "Not in the repository", false, &[]),
+        ]);
+        assert_eq!(
+            table(&s, &inst),
+            "app\ti\t2\t2\t2 KB\t\tAn app\n\
+             lib\tU\t2nb1\t2\t0 B\tapp-2 x-1\tA library\n\
+             new\t-\t1\t\t0 B\t\tNew\n\
+             own\ti\t3\t3\t\t\tNot in the repository\n"
+        );
     }
 
     /// Repository: app-2 and lib-2, app needs lib>=1; installed: `inst`.

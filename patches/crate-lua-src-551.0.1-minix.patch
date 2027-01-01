@@ -1,0 +1,12 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs	2027-01-01 16:23:03.115866382 +0200
++++ b/src/lib.rs	2027-01-01 16:23:03.119930084 +0200
+@@ -139,7 +139,7 @@
+                 config.define("LUA_USE_LINUX", None);
+             }
+             _ if target.ends_with("bsd")
+-                || target.contains("netbsd")
++                || target.ends_with("minix") || target.contains("netbsd")
+                 || target.contains("dragonfly") =>
+             {
+                 config.define("LUA_USE_LINUX", None);

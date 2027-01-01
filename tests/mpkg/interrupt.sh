@@ -86,6 +86,14 @@ begin() {
 	i=0; while [ $i -lt 400 ] && ! { [ "$(sed -n 2p $S/journal 2> /dev/null)" = started ] &&
 	    sed -n 3p $S/journal | grep -q "^${1:-git}-"; }; do sleep 0.02; i=$((i + 1)); done
 }
+# hit NAME: stopped while NAME was being unpacked; not always at the first try.
+hit() {
+	t=0
+	while begin $1; stop; wait 2> /dev/null; while ps -axo comm | grep -q pkg_; do sleep 0.1; done
+	    ! { [ "$(sed -n 2p $S/journal 2> /dev/null)" = started ] && sed -n 3p $S/journal | grep -q "^$1-"; }; do
+		t=$((t + 1)); [ $t -lt 10 ] || { bad "never stopped at $1"; return 1; }
+	done
+}
 same() { state /tmp/got; cmp -s /tmp/want /tmp/got && ok "$1" || { bad "$1"; diff /tmp/want /tmp/got | head -8; }; }
 says() { grep -q "$1" /tmp/o2; }
 if [ $TO = 0 ]; then
@@ -94,7 +102,7 @@ if [ $TO = 0 ]; then
 	mpkg -y repair > /tmp/o2 2>&1; says "waiting for pkg_add" && ok "waits for a left over pkg_add" || echo "INTERRUPT: skip pkg_add was done already: $(tail -1 /tmp/o2)"
 	wait 2> /dev/null; same "then it is finished"
 
-	begin; stop; wait 2> /dev/null
+	hit git
 	mpkg list > /tmp/o2 2>&1; says 'was interrupted: "mpkg repair"' && ok "list tells" || { bad "list:"; head -3 /tmp/o2; }
 	mpkg clean > /tmp/o2 2>&1 && bad "clean" || { says "needs its downloads" && ok "clean refused" || { bad "clean:"; cat /tmp/o2; }; }
 	set -- $(sed -n '3,$p' $S/journal | grep -v end | cut -d ' ' -f 2)
@@ -102,14 +110,14 @@ if [ $TO = 0 ]; then
 	mpkg repair > /tmp/o2 2>&1 && says "Fetching $1" && says "Fetching $2" && same "lost and damaged downloads fetched again: $1 $2" || { bad "repair:"; cat /tmp/o2; }
 	mpkg repair > /tmp/o2 2>&1 && says "Nothing to repair" && ok "nothing to repair" || bad "repair again"
 
-	begin; stop; wait 2> /dev/null
+	hit git
 	mpkg repair --drop > /tmp/o2 2>&1 && ! pkg_info -qe git && [ ! -e $S/journal ] && [ ! -e /etc/rc.d/mpkg ] && pkg_admin check > /dev/null 2>&1 &&
 	    ok "given up: $(cat /tmp/o2)" || { bad "drop:"; cat /tmp/o2; ls $S; }
 	mpkg -y -q upgrade > /tmp/o2 2>&1 && pkg_info -qe git && git --version > /dev/null && ok "upgrade brings it back" || { bad "after drop:"; cat /tmp/o2; }
 
 	# What a power cut can leave after fsck: a file as the old database
 	# entry, a file as a directory, two names for one file.
-	begin; stop; wait 2> /dev/null; while ps -axo comm | grep -q pkg_; do sleep 0.1; done
+	hit git
 	old=$(sed -n 3p $S/journal | cut -d ' ' -f 5)
 	rm -rf "${DB:?}/${old:?}" $P/share/mpkg-test/git $P/bin/git-shell $P/bin/scalar
 	for f in "$DB/$old" $P/share/mpkg-test/git $P/bin/git-shell; do echo wrong > $f; done
@@ -118,7 +126,7 @@ if [ $TO = 0 ]; then
 
 	# mpkg itself in part, and how the boot script deals with that
 	for how in "$S/mpkg repair" "sh /etc/rc.d/mpkg faststart"; do
-		begin mpkg; stop; wait 2> /dev/null; while ps -axo comm | grep -q pkg_; do sleep 0.1; done
+		hit mpkg
 		dd if=$S/mpkg of=$P/bin/mpkg bs=1024 count=378 2> /dev/null; chmod 755 $P/bin/mpkg
 		$how > /tmp/o2 2>&1 && same "half an mpkg: $how" || { bad "half an mpkg:"; cat /tmp/o2; }
 	done

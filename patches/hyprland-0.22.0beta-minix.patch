@@ -27,7 +27,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
    [
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/Compositor.cpp b/src/Compositor.cpp
 --- a/src/Compositor.cpp	2023-02-20 23:17:31.000000000 +0000
-+++ b/src/Compositor.cpp	2026-12-31 07:23:57.640881807 +0000
++++ b/src/Compositor.cpp	2027-01-01 15:21:58.253761113 +0000
 @@ -45,7 +45,7 @@
  
      Debug::log(LOG, "Instance Signature: %s", m_szInstanceSignature.c_str());
@@ -37,6 +37,15 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
  
      Debug::log(LOG, "===== SYSTEM INFO: =====");
  
+@@ -118,7 +118,7 @@
+     m_sWLRDataDevMgr    = wlr_data_device_manager_create(m_sWLDisplay);
+ 
+     wlr_export_dmabuf_manager_v1_create(m_sWLDisplay);
+-    wlr_screencopy_manager_v1_create(m_sWLDisplay);
++    m_sWLRScreencopyMgr = wlr_screencopy_manager_v1_create(m_sWLDisplay);
+     wlr_data_control_manager_v1_create(m_sWLDisplay);
+     wlr_gamma_control_manager_v1_create(m_sWLDisplay);
+     wlr_primary_selection_v1_device_manager_create(m_sWLDisplay);
 @@ -148,6 +148,9 @@
  
      m_sWLRIdle = wlr_idle_create(m_sWLDisplay);
@@ -85,10 +94,12 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
  
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/Compositor.hpp b/src/Compositor.hpp
 --- a/src/Compositor.hpp	2023-02-20 23:17:31.000000000 +0000
-+++ b/src/Compositor.hpp	2026-12-31 07:23:57.640645937 +0000
-@@ -46,6 +46,7 @@
++++ b/src/Compositor.hpp	2027-01-01 15:22:12.190914272 +0000
+@@ -45,7 +45,9 @@
+     wlr_drm_lease_v1_manager*                  m_sWRLDRMLeaseMgr;
      wlr_xdg_activation_v1*                     m_sWLRXDGActivation;
      wlr_output_layout*                         m_sWLROutputLayout;
++    wlr_screencopy_manager_v1*                 m_sWLRScreencopyMgr;
      wlr_idle*                                  m_sWLRIdle;
 +    wlr_idle_notifier_v1*                      m_sWLRIdleNotifier;
      wlr_layer_shell_v1*                        m_sWLRLayerShell;
@@ -187,7 +198,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
  
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/events/Monitors.cpp b/src/events/Monitors.cpp
 --- a/src/events/Monitors.cpp	2023-02-20 23:17:31.000000000 +0000
-+++ b/src/events/Monitors.cpp	2026-12-31 07:23:57.619414571 +0000
++++ b/src/events/Monitors.cpp	2027-01-01 15:22:12.190755262 +0000
 @@ -5,6 +5,59 @@
  #include "Events.hpp"
  #include "../debug/HyprCtl.hpp"
@@ -259,7 +270,27 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
          return;
  
      static std::chrono::high_resolution_clock::time_point startRender        = std::chrono::high_resolution_clock::now();
-@@ -201,6 +256,8 @@
+@@ -179,6 +234,19 @@
+ 
+     EMIT_HOOK_EVENT("preRender", PMONITOR);
+ 
++    // MINIX: there is no pointer in hardware, so it is part of every frame.
++    // A still picture that asks for none gets a frame without it; that one
++    // and the next are painted whole.  (With damage: a recorder, which would
++    // make the pointer disappear for as long as it runs.)
++    bool                     pictureWithoutCursor = false;
++    wlr_screencopy_frame_v1* pFrame;
++    wl_list_for_each(pFrame, &g_pCompositor->m_sWLRScreencopyMgr->frames, link) {
++        if (pFrame->output == PMONITOR->output && !wl_list_empty(&pFrame->output_commit.link) && !pFrame->overlay_cursor && !pFrame->with_damage)
++            pictureWithoutCursor = true;
++    }
++    if (pictureWithoutCursor)
++        wlr_output_damage_add_whole(PMONITOR->damage);
++
+     timespec now;
+     clock_gettime(CLOCK_MONOTONIC, &now);
+ 
+@@ -201,6 +269,8 @@
      g_pCompositor->cleanupFadingOut(PMONITOR->ID);
  
      if (!hasChanged && *PDAMAGETRACKINGMODE != DAMAGE_TRACKING_NONE && PMONITOR->forceFullFrames == 0 && damageBlinkCleanup == 0) {
@@ -268,7 +299,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
          pixman_region32_fini(&damage);
          wlr_output_rollback(PMONITOR->output);
  
-@@ -246,6 +303,13 @@
+@@ -246,6 +316,13 @@
      // TODO: this is getting called with extents being 0,0,0,0 should it be?
      // potentially can save on resources.
  
@@ -282,7 +313,7 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
      g_pHyprOpenGL->begin(PMONITOR, &damage);
  
      if (PMONITOR->isMirror()) {
-@@ -254,8 +318,14 @@
+@@ -254,8 +331,14 @@
          g_pHyprOpenGL->clear(CColor(17.0 / 255.0, 17.0 / 255.0, 17.0 / 255.0, 1.0));
          g_pHyprOpenGL->clearWithTex(); // will apply the hypr "wallpaper"
  
@@ -297,7 +328,16 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
          // if correct monitor draw hyprerror
          if (PMONITOR == g_pCompositor->m_vMonitors.front().get())
              g_pHyprError->draw();
-@@ -285,6 +355,9 @@
+@@ -277,7 +360,7 @@
+                 damageBlinkCleanup = 0;
+         }
+ 
+-        if (wlr_renderer_begin(g_pCompositor->m_sWLRRenderer, PMONITOR->vecPixelSize.x, PMONITOR->vecPixelSize.y)) {
++        if (!pictureWithoutCursor && wlr_renderer_begin(g_pCompositor->m_sWLRRenderer, PMONITOR->vecPixelSize.x, PMONITOR->vecPixelSize.y)) {
+             wlr_output_render_software_cursors(PMONITOR->output, NULL);
+             wlr_renderer_end(g_pCompositor->m_sWLRRenderer);
+         }
+@@ -285,6 +368,9 @@
  
      g_pHyprOpenGL->end();
  
@@ -307,12 +347,15 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
      // calc frame damage
      pixman_region32_t frameDamage;
      pixman_region32_init(&frameDamage);
-@@ -306,7 +379,14 @@
+@@ -306,7 +392,17 @@
      pixman_region32_fini(&frameDamage);
      pixman_region32_fini(&damage);
  
 -    if (!wlr_output_commit(PMONITOR->output))
 +    const bool COMMITTED = wlr_output_commit(PMONITOR->output);
++
++    if (pictureWithoutCursor)
++        wlr_output_damage_add_whole(PMONITOR->damage); // the pointer comes back
 +
 +    if (FSTATS) {
 +        g_minixFrameStats.tCommit += g_minixFrameStats.section(false);
