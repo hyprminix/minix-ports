@@ -1,0 +1,4 @@
+yazi is a file manager for the terminal. It shows the folder, the one
+above and a preview of what is selected: text with colors, pictures (in
+foot and kitty), archives. Files are copied, moved and deleted into a
+trash in the background. The help with all keys: ~.

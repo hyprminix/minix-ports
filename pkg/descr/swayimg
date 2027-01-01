@@ -1,0 +1,4 @@
+swayimg shows pictures: one, all of a folder one after the other, or as a
+gallery of small ones. It works with the keys: the arrows go to the next
+one, + and - change the size, Return opens the gallery, s starts a slide
+show, q ends it. PNG, JPEG, WebP, BMP, PNM, TGA, QOI and some more.

@@ -1,0 +1,2 @@
+# once more for all fonts: the configuration file changed what DejaVu has
+"$PREFIX/bin/fc-cache" -sf > /dev/null 2>&1

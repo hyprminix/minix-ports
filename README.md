@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.12);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.13);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -189,8 +189,8 @@ done
 # Desktop shell dependencies (see below for upgrading an existing build).
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
     glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
-    fuzzel jetbrains-mono-nerd x11-compose dbus fnott fyi swaylock swayidle \
-    grim slurp wl-clipboard; do
+    fuzzel jetbrains-mono-nerd noto-color-emoji x11-compose dbus fnott fyi \
+    swaylock swayidle grim slurp wl-clipboard swayimg; do
     ARCH=amd64 ./build-port.sh $p || exit
 done
 for t in blit foot mouse git vim links netsurf desktop desktop-shell; do
@@ -743,7 +743,7 @@ GOOS=minix GOARCH=amd64 host/go/bin/go build ...   # cross build
   avoids it on an older image.  The gate checks the screendump for
   lazygit's selection bar.
 
-### Tools for the terminal (bash, starship, zoxide, eza, bat, fzf, btop, mini.nvim)
+### Tools for the terminal (bash, starship, zoxide, eza, bat, fzf, btop, mini.nvim, yazi)
 
 Used by HyprMinix's desktop; gate: `test-desktop-tools.sh term` there.
 
@@ -756,6 +756,19 @@ Used by HyprMinix's desktop; gate: `test-desktop-tools.sh term` there.
 - Security updates of locked crates: `cargo update -p NAME --precise VERSION`
   in `src/<port>`, then `regen-patch.sh`; `cargo_configure` vendors again
   after `build-port.sh <port> clean`. The libc crate has to stay the one of std.
+- `yazi` has such patches for five crates: `notify` (no kqueue: it looks at the
+  folders once a second), `lua-src`, `ring` (its assembler files),
+  `russh-cryptovec` (MINIX has no `mlock()`, and no swap), and `onig_sys`.
+  It uses the system's malloc() instead of jemalloc.
+  Its `Cargo.lock` is newer than the release's (russh 0.65, rustls and others),
+  for holes reported after it.
+- `noto-color-emoji` installs a fontconfig rule
+  (`conf.d/75-noto-color-emoji.conf`) that takes the emoji out of DejaVu, which
+  has some in black and white and would come first. In a WebKit page
+  some (U+1F600) are still black and white, probably because WebKit looks into
+  the font file of the page's own font first.
+- `swayimg` 4.7 is the last version in C. Without inotify a changed picture
+  is not shown by itself. Its JPEG, PNG and WebP come from our libraries.
 - `eza` unwinds on a panic (its own profile aborts, for which std was not
   built). It reads names from stdin if that is no terminal, as on Linux.
 - `fzf`: a Go program that is not vendored; `go mod vendor` in the build
@@ -841,8 +854,8 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.12-amd64/mpkg-0.4.0.tgz
-mpkg update | search WORD... | info PKG... | list
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.13-amd64/mpkg-0.5.0.tgz
+mpkg update | check | search WORD... | info PKG... | list | table
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 mpkg repair [--drop]
 ```
@@ -864,6 +877,11 @@ mpkg repair [--drop]
   `/usr/pkg/etc/mpkg/keys/*.pub`.  The private key is
   `~/.config/minix-ports/pkg-signing-key.pem` (`MPKG_SIGNING_KEY`), never
   in this repository; `pkg/signrepo.sh` refuses any other key.
+- Without root: `mpkg check` fetches the package list into the user's own
+  `~/.cache/mpkg` and prints what has an upgrade; the other commands then
+  use the newer of that list and the system's. `mpkg table` prints all
+  packages with their state, tab-separated, for programs such as the
+  software menu of HyprMinix.
 - mpkg plans (dependencies first; `upgrade` takes every package with a
   newer version, `install PKG` and `upgrade PKG` a dependency only when its
   installed version does not match the pattern), downloads into
@@ -920,8 +938,8 @@ for p in cairo libxkbcommon libjpeg-turbo; do
 done
 for p in fribidi harfbuzz pango atk libepoxy gdk-pixbuf gtk3 libsigc++ \
     glibmm cairomm pangomm gtkmm gtk-layer-shell fmt spdlog jsoncpp swaybg waybar \
-    fuzzel jetbrains-mono-nerd x11-compose dbus fnott fyi swaylock swayidle \
-    grim slurp wl-clipboard; do
+    fuzzel jetbrains-mono-nerd noto-color-emoji x11-compose dbus fnott fyi \
+    swaylock swayidle grim slurp wl-clipboard swayimg; do
     ./build-port.sh "$p" || exit
 done
 # then, in hyprminix: ./test-desktop-shell.sh and NOPREPARE=1 ./test-desktop.sh
@@ -965,6 +983,8 @@ HyprMinix's desktop; gate: `test-desktop-tools.sh` there.
   nothing but the lock screen (also when a window or menu opens behind it,
   or a popup holds it), and draws nothing of the session meanwhile. It also
   adds ext-idle-notify-v1, which swayidle needs.
+- Hyprland paints the pointer into every frame, as MINIX has none in
+  hardware; since nb6 a frame for a still picture (grim) is without it.
 - `dbus-daemon` knows its clients by getpeereid(3); it is started for a
   session, with `--address`. There is no system bus.
 - `fnott` in a cross build took the directory of its D-Bus service file from

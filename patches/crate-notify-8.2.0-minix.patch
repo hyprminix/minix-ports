@@ -1,0 +1,57 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs	2027-01-01 16:23:03.111871041 +0200
++++ b/src/lib.rs	2027-01-01 16:23:03.119417872 +0200
+@@ -106,7 +106,7 @@
+ //! #     target_os = "freebsd",
+ //! #     target_os = "openbsd",
+ //! #     target_os = "dragonfly",
+-//! #     any(target_os = "netbsd", target_os = "minix"))))]
++//! #     target_os = "netbsd")))]
+ //! #     { // "." doesn't exist on BSD for some reason in CI
+ //!     watcher.watch(Path::new("."), RecursiveMode::Recursive)?;
+ //! #     }
+@@ -149,7 +149,7 @@
+ //! #     target_os = "freebsd",
+ //! #     target_os = "openbsd",
+ //! #     target_os = "dragonfly",
+-//! #     any(target_os = "netbsd", target_os = "minix"))))]
++//! #     target_os = "netbsd")))]
+ //! #     { // "." doesn't exist on BSD for some reason in CI
+ //! #     watcher1.watch(Path::new("."), RecursiveMode::Recursive)?;
+ //! #     watcher2.watch(Path::new("."), RecursiveMode::Recursive)?;
+@@ -190,7 +190,7 @@
+ #[cfg(any(
+     target_os = "freebsd",
+     target_os = "openbsd",
+-    any(target_os = "netbsd", target_os = "minix"),
++    target_os = "netbsd",
+     target_os = "dragonfly",
+     target_os = "ios",
+     all(target_os = "macos", feature = "macos_kqueue")
+@@ -209,7 +209,7 @@
+     target_os = "freebsd",
+     target_os = "openbsd",
+     target_os = "dragonfly",
+-    any(target_os = "netbsd", target_os = "minix"),
++    target_os = "netbsd",
+     target_os = "ios",
+     all(target_os = "macos", feature = "macos_kqueue")
+ ))]
+@@ -413,7 +413,7 @@
+ #[cfg(any(
+     target_os = "freebsd",
+     target_os = "openbsd",
+-    any(target_os = "netbsd", target_os = "minix"),
++    target_os = "netbsd",
+     target_os = "dragonfly",
+     target_os = "ios",
+     all(target_os = "macos", feature = "macos_kqueue")
+@@ -427,7 +427,7 @@
+     target_os = "windows",
+     target_os = "freebsd",
+     target_os = "openbsd",
+-    any(target_os = "netbsd", target_os = "minix"),
++    target_os = "netbsd",
+     target_os = "dragonfly",
+     target_os = "ios"
+ )))]

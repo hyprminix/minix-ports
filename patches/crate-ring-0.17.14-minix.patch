@@ -1,0 +1,11 @@
+diff -ruN a/build.rs b/build.rs
+--- a/build.rs	2027-01-01 16:27:53.064731502 +0200
++++ b/build.rs	2027-01-01 16:27:53.066700098 +0200
+@@ -249,6 +249,7 @@
+     "haiku",
+     "hurd",
+     "illumos",
++    "minix",
+     "netbsd",
+     "openbsd",
+     "linux",

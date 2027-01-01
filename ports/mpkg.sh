@@ -7,7 +7,7 @@ HOMEPAGE=https://github.com/hyprminix/minix-ports
 LICENSE=2-clause-bsd
 CATEGORIES=pkgtools
 LOCAL=yes
-VERSION=0.4.0
+VERSION=0.5.0
 CARGO_BINS=mpkg
 port_configure() { cargo_configure; }
 port_build() { cargo_build; }

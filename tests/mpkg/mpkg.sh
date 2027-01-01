@@ -104,6 +104,26 @@ has "^\*git-$GITV" && has "^ lazygit-$LAZYGITV" && has "^ mpkg-$MV" &&
 mpkg -y install lazygit > /tmp/out 2>&1 && has "is installed" && ok "install again: already installed" ||
     { bad "install again:"; cat /tmp/out; }
 
+# Without root: look for upgrades, with a package list of the user's own.
+mkdir -p /tmp/u && chown nobody /tmp/u
+user() { su -m nobody -c "HOME=/tmp/u MPKG_REPO=$1 mpkg $2" > /tmp/out 2>&1; }
+user $B/gh check && has "Everything is up to date" && ok "check as a user: up to date" ||
+    { bad "check:"; cat /tmp/out; }
+user $B/next check && [ "$(cat /tmp/out)" = "zlib $ZLIBV -> $ZLIBNEXT" ] && ok "check: $(cat /tmp/out)" ||
+    { bad "check finds the upgrade:"; cat /tmp/out; }
+user $B/next table && awk -F'\t' -v n=$ZLIBNEXT -v v=$ZLIBV '
+	NF != 7 { bad = 1 }
+	$1 == "zlib" && $2 == "U" && $3 == n && $4 == v && $6 ~ /git/ { z = 1 }
+	$1 == "lazygit" && $2 == "i" && $6 == "" { l = 1 }
+	$1 == "fontconfig" && $2 == "-" && $4 == "" { m = 1 }
+	END { exit bad || !(z && l && m) }' /tmp/out && ok "table: $(wc -l < /tmp/out | tr -d ' ') packages" ||
+    { bad "table:"; head -20 /tmp/out; }
+mpkg table 2> /tmp/err | head -1 > /tmp/out; has "^ca-certificates" && [ ! -s /tmp/err ] &&
+    ok "table | head: no complaint" || { bad "table | head:"; cat /tmp/out /tmp/err; }
+user $B/bad check && bad "check: bad signature accepted" ||
+    { has "does not match a trusted key" && ok "check: bad signature refused" || { bad "check, bad repo:"; cat /tmp/out; }; }
+[ "$(pkg_info -e zlib)" = zlib-$ZLIBV ] && ok "check changed nothing" || bad "zlib after check: $(pkg_info -e zlib)"
+
 # Upgrade: the next repository has zlib-$ZLIBNEXT.
 MPKG_REPO=$B/next mpkg -y upgrade > /tmp/out 2>&1 && ok "upgrade" || { bad "upgrade:"; cat /tmp/out; }
 grep "^  " /tmp/out

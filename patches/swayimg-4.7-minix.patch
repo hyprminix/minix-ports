@@ -1,0 +1,12 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/meson.build b/meson.build
+--- a/meson.build	2026-01-13 15:40:50.000000000 +0000
++++ b/meson.build	2027-01-01 14:23:03.150956423 +0000
+@@ -40,7 +40,7 @@
+ fontconfig = dependency('fontconfig')
+ freetype = dependency('freetype2')
+ threads = dependency('threads')
+-rt = cc.find_library('rt')
++rt = cc.find_library('rt', required: false)
+ m = cc.find_library('m')
+ 
+ # wayland support
