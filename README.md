@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.12);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.13);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -854,7 +854,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.12-amd64/mpkg-0.4.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.13-amd64/mpkg-0.5.0.tgz
 mpkg update | check | search WORD... | info PKG... | list | table
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 mpkg repair [--drop]
