@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.13);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.14);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -785,6 +785,9 @@ Used by HyprMinix's desktop; gate: `test-desktop-tools.sh term` there.
   built). It reads names from stdin if that is no terminal, as on Linux.
 - `fzf`: a Go program that is not vendored; `go mod vendor` in the build
   directory, then the patch for `golang.org/x/sys` as for lazygit.
+  It repeats a read of the terminal that a signal interrupted: MINIX does not
+  restart it, and the Go runtime sends itself signals, so fzf ended at once
+  in 1 of 11 starts.
 - `bash` has no job control, since MINIX's process groups are sessions and
   its terminals do not know them: `jobs`, `wait -n` and `kill %1` work,
   Ctrl+Z, `fg` and `bg` do not. MINIX's PM even ends a process on SIGSTOP or
@@ -795,7 +798,8 @@ Used by HyprMinix's desktop; gate: `test-desktop-tools.sh term` there.
   waits for keys with select() instead of pselect().
 - `mini-nvim` is plain Lua. libuv has no file change events on MINIX
   (`vim.uv.new_fs_event()` returns nil); HyprMinix's `init.lua` puts polling
-  in its place.
+  in its place. `mini.diff` took the end of `git` for the end of its output,
+  and then showed no changes (1 of 7 starts); the patch waits for both.
 
 ## Packages (Phase 17)
 
@@ -866,7 +870,7 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.13-amd64/mpkg-0.5.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.14-amd64/mpkg-0.5.0.tgz
 mpkg update | check | search WORD... | info PKG... | list | table
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
 mpkg repair [--drop]

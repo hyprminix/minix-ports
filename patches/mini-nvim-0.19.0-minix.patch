@@ -1,0 +1,51 @@
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/lua/mini/diff.lua b/lua/mini/diff.lua
+--- a/lua/mini/diff.lua	2026-12-17 12:46:19.000000000 +0000
++++ b/lua/mini/diff.lua	2027-01-01 22:55:43.480746385 +0000
+@@ -1735,7 +1735,7 @@
+     H.git_set_ref_text(buf_id)
+   end
+ 
+-  process = vim.uv.spawn('git', spawn_opts, vim.schedule_wrap(on_exit))
++  process = vim.uv.spawn('git', spawn_opts, H.git_on_done(stdout_feed, on_exit))
+   H.git_read_stream(stdout, stdout_feed)
+ end
+ 
+@@ -1788,7 +1788,7 @@
+ 
+   -- NOTE: `vim.schedule_wrap` is important as `stdio` might be not done right
+   -- on exit. The proper solution is (hopefully) to use `vim.system`.
+-  process = vim.uv.spawn('git', spawn_opts, vim.schedule_wrap(on_exit))
++  process = vim.uv.spawn('git', spawn_opts, H.git_on_done(stdout_feed, on_exit))
+   H.git_read_stream(stdout, stdout_feed)
+ end)
+ 
+@@ -1810,7 +1810,7 @@
+     res.mode_bits, res.eol, res.rel_path = string.match(out, '^(%d+) (%S+) (.*)$')
+   end
+ 
+-  process = vim.uv.spawn('git', spawn_opts, vim.schedule_wrap(on_exit))
++  process = vim.uv.spawn('git', spawn_opts, H.git_on_done(stdout_feed, on_exit))
+   H.git_read_stream(stdout, stdout_feed)
+   vim.wait(1000, function() return did_exit end, 1)
+   return res
+@@ -1867,10 +1867,20 @@
+     if data ~= nil then return table.insert(feed, data) end
+     if err then feed[1] = nil end
+     stream:close()
++    feed.is_done = true
++    if feed.on_done ~= nil then feed.on_done() end
+   end
+   stream:read_start(callback)
+ end
+ 
++-- The end of a process may be reported before the end of its output
++H.git_on_done = function(feed, f)
++  return vim.schedule_wrap(function(exit_code)
++    if feed.is_done then return f(exit_code) end
++    feed.on_done = vim.schedule_wrap(function() f(exit_code) end)
++  end)
++end
++
+ H.git_invalidate_cache = function(cache)
+   if cache == nil then return end
+   pcall(vim.uv.fs_event_stop, cache.fs_event)

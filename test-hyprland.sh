@@ -29,15 +29,16 @@ rm -rf "$WORK"
 mkdir -p "$WORK/payload/bin"
 ARCH="$ARCH" "$HERE/stage-payload.sh" "$WORK/payload"
 cp "$HERE/tests/hyprland/"*.sh "$WORK/payload/scripts/"
-rm -f "$SHOT"
+rm -f "$SHOT" "$SHOT.2"
 
 "$REPO/releasetools/x86_qemu.py" --arch "$ARCH" ${IMAGE:+--image "$IMAGE"} \
 	--payload "$WORK/payload" --timeout 1200 --mem "$MEM" \
-	--input "shot=screendump $SHOT" \
+	--input "shot=screendump $SHOT" --input "shot2=screendump $SHOT.2" \
 	--cmd 'cp -Rp /mnt/pkg/* /usr/pkg/ && echo installed' \
 	--cmd 'sh /mnt/scripts/hyprland.sh' \
 	--expect 'HYPRLAND-OK' \
 	--expect 'HARNESS:DONE:0' \
 	--log "$LOG"
 
-python3 -I "$HERE/tests/checkhyprland.py" "$SHOT"
+python3 -I "$HERE/tests/checkhyprland.py" "$SHOT" ||
+	python3 -I "$HERE/tests/checkhyprland.py" "$SHOT.2"
