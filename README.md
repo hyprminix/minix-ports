@@ -879,7 +879,9 @@ mpkg repair [--drop]
   lists the packages still to do, with a copy of the database entry being
   replaced (`old/`) and of mpkg itself, which may be half replaced too.
   `/etc/rc.d/mpkg`, there only meanwhile, finishes the work at the next
-  boot; so do `mpkg repair` and the next install, upgrade or remove.  The
+  boot; so do `mpkg repair` and the next install, upgrade or remove (if
+  mpkg itself is missing or crashes, being half replaced: reboot, or run
+  `/usr/pkg/var/db/mpkg/mpkg repair`).  The
   downloads are kept until then, so this needs no network.  After a power
   cut names can lead to the wrong inode (no journal in MFS; fsck cannot
   know), so what changed of that package since goes first.  `mpkg repair

@@ -67,6 +67,10 @@ while [ $n -le $TO ]; do
 	elif [ -x $P/bin/mpkg ]; then how="upgrade"
 	else how="saved mpkg"; $S/mpkg repair > /tmp/out 2>&1; fi
 	hash -r; mpkg -y -q upgrade >> /tmp/out 2>&1; r=$?
+	# mpkg itself was written in part: what README.md says to do then
+	if [ $r -ge 126 ] && [ -f $S/journal ]; then
+		how="$how, saved mpkg"; $S/mpkg repair >> /tmp/out 2>&1; hash -r; mpkg -y -q upgrade >> /tmp/out 2>&1; r=$?
+	fi
 	state /tmp/got
 	if [ $r = 0 ] && cmp -s /tmp/want /tmp/got && [ ! -e /etc/rc.d/mpkg ] && [ ! -e $S/journal ] &&
 	    [ "$(ls $cache | wc -l | tr -d ' ')" = 0 ]; then ok "$at$how"
@@ -75,12 +79,12 @@ while [ $n -le $TO ]; do
 done
 if [ $TO != 0 ]; then [ $hit -gt $(((TO - FROM) / 8)) ] && ok "$hit of $((TO - FROM + 1)) hit unfinished work" || bad "only $hit hit unfinished work"; fi
 
-# Stopped while it is at git, the biggest one.
+# begin [NAME]: stopped while it is at NAME, or git, the biggest one.
 begin() {
 	rm -rf "${P:?}"/*; rm -f /etc/rc.d/mpkg; (cd $P && tar xpf /usr/one.tar); hash -r
 	mpkg -y -q upgrade > /tmp/out 2>&1 &
 	i=0; while [ $i -lt 400 ] && ! { [ "$(sed -n 2p $S/journal 2> /dev/null)" = started ] &&
-	    sed -n 3p $S/journal | grep -q '^git-'; }; do sleep 0.02; i=$((i + 1)); done
+	    sed -n 3p $S/journal | grep -q "^${1:-git}-"; }; do sleep 0.02; i=$((i + 1)); done
 }
 same() { state /tmp/got; cmp -s /tmp/want /tmp/got && ok "$1" || { bad "$1"; diff /tmp/want /tmp/got | head -8; }; }
 says() { grep -q "$1" /tmp/o2; }
@@ -111,6 +115,13 @@ if [ $TO = 0 ]; then
 	for f in "$DB/$old" $P/share/mpkg-test/git $P/bin/git-shell; do echo wrong > $f; done
 	ln $P/bin/git-shell $P/bin/scalar
 	mpkg repair > /tmp/o2 2>&1 && same "names that lead to the wrong thing" || { bad "wrong names:"; cat /tmp/o2; }
+
+	# mpkg itself in part, and how the boot script deals with that
+	for how in "$S/mpkg repair" "sh /etc/rc.d/mpkg faststart"; do
+		begin mpkg; stop; wait 2> /dev/null; while ps -axo comm | grep -q pkg_; do sleep 0.1; done
+		dd if=$S/mpkg of=$P/bin/mpkg bs=1024 count=378 2> /dev/null; chmod 755 $P/bin/mpkg
+		$how > /tmp/o2 2>&1 && same "half an mpkg: $how" || { bad "half an mpkg:"; cat /tmp/o2; }
+	done
 
 	# pkg_add fails before it changes anything, and after
 	rm -rf "${P:?}"/*; (cd $P && tar xpf /usr/one.tar); hash -r; mkdir -p /tmp/fake
