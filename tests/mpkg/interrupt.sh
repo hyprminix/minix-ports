@@ -37,6 +37,9 @@ pkg_add $D/one/mpkg-*.tgz && MPKG_REPO=$D/one mpkg -y -q install lazygit fontcon
 [ ! -e /etc/rc.d/mpkg ] && [ ! -e $S/journal ] && ok "nothing left of it" || bad "left: $(ls $S)"
 (cd $P && tar cf /usr/one.tar .)
 export MPKG_REPO=$D/two
+mpkg -y -q upgrade > /tmp/out 2>&1 || { bad "upgrade:"; tail /tmp/out; }
+# The first one reads everything from the disk; the time of one like those below.
+rm -rf "${P:?}"/*; (cd $P && tar xpf /usr/one.tar); hash -r
 t=$(now); mpkg -y -q upgrade > /tmp/out 2>&1 || { bad "upgrade:"; tail /tmp/out; }
 t=$(($(now) - t)); ok "upgrade: $t seconds"
 state /tmp/want
