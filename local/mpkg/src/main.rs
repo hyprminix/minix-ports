@@ -9,16 +9,19 @@
 
 mod db;
 mod fetch;
+mod journal;
 mod repo;
 mod version;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
-use std::fs;
-use std::io::{self, BufRead, Write};
+use std::fs::{self, File};
+use std::io::{self, BufRead, Read, Write};
+use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
+use journal::{Item, Journal};
 use repo::{Entry, Summary};
 use version::{Pattern, Version};
 
@@ -34,6 +37,8 @@ const CONF: &str = "/usr/pkg/etc/mpkg.conf";
 const KEYDIR: &str = "/usr/pkg/etc/mpkg/keys";
 const STATE: &str = "/usr/pkg/var/db/mpkg";
 const CACHE: &str = "/usr/pkg/var/cache/mpkg";
+const RC_HOOK: &str = "/etc/rc.d/mpkg";
+const PREFIX: &str = "/usr/pkg";
 const PKG_DBDIR: &str = "/usr/pkg/var/db/pkg";
 /// The minix-ports signing key (pkg/signrepo.sh).
 const BUILTIN_KEYS: &str = include_str!("../keys/minix-ports.pub");
@@ -49,6 +54,8 @@ commands:
   upgrade [PKG...]   upgrade installed packages (all without arguments)
   remove PKG...      remove packages (-r: and the packages that need them)
   autoremove         remove dependencies nothing needs any more
+  repair             finish an install or upgrade that was interrupted
+                     (--drop: give it up instead)
   clean              delete downloads left by an install that failed
   version            print mpkg's version
 
@@ -94,6 +101,9 @@ fn main() -> ExitCode {
     ctx.repo = repo_url();
     ctx.keys = trusted_keys();
     let cmd = args.remove(0);
+    if matches!(cmd.as_str(), "update" | "search" | "info" | "list") {
+        unfinished_notice();
+    }
     let r = match cmd.as_str() {
         "update" => cmd_update(&ctx),
         "search" => cmd_search(&ctx, &args),
@@ -103,6 +113,7 @@ fn main() -> ExitCode {
         "upgrade" => cmd_upgrade(&ctx, &args),
         "remove" | "delete" => cmd_remove(&ctx, &args),
         "autoremove" => cmd_autoremove(&ctx),
+        "repair" => cmd_repair(&ctx, &args),
         "clean" => cmd_clean(),
         "version" | "--version" => { println!("mpkg {}", VERSION); Ok(()) }
         _ => Err(format!("unknown command {:?} (mpkg help)", cmd)),
@@ -349,15 +360,22 @@ struct Step {
     old_size: u64,
 }
 
-/// Add `name` and what it needs to `plan` (dependencies first).
-/// `want_newest`: the package was asked for (install/upgrade), so an
-/// older installed version is replaced; a dependency is only replaced
-/// when the installed version does not satisfy the pattern.
+/// What was asked for.
+#[derive(Default)]
+struct Asked {
+    /// an older installed version of these is replaced; of another
+    /// dependency only when it does not satisfy the pattern
+    newest: BTreeSet<String>,
+    /// not just a dependency from now on
+    manual: BTreeSet<String>,
+}
+
+/// Add `name` and what it needs to `plan` (dependencies first).  A package
+/// is looked at once, by name or as a dependency, whatever comes first.
 fn visit(
     name: &str,
     pattern: Option<&Pattern>,
-    automatic: bool,
-    want_newest: bool,
+    asked: &Asked,
     s: &Summary,
     inst: &BTreeMap<String, db::Installed>,
     plan: &mut Vec<Step>,
@@ -384,7 +402,7 @@ fn visit(
         Some(i) => {
             let newer = Version::parse(&e.version) > Version::parse(&i.version);
             let ok = pattern.map(|p| p.matches(name, &i.version)).unwrap_or(true);
-            !ok || (want_newest && newer)
+            !ok || (asked.newest.contains(name) && newer)
         }
     };
     seen.insert(name.to_string());
@@ -393,11 +411,11 @@ fn visit(
     }
     for d in &e.depends {
         let p = Pattern::parse(d);
-        visit(&p.name.clone(), Some(&p), true, false, s, inst, plan, seen)?;
+        visit(&p.name.clone(), Some(&p), asked, s, inst, plan, seen)?;
     }
     plan.push(Step {
         entry: e.clone(),
-        automatic: automatic && installed.map(|i| i.automatic).unwrap_or(true),
+        automatic: !asked.manual.contains(name) && installed.map(|i| i.automatic).unwrap_or(true),
         replaces: installed.map(|i| i.version.clone()),
         old_size: installed.map(|i| i.size).unwrap_or(0),
     });
@@ -520,42 +538,357 @@ fn run_plan(ctx: &Ctx, plan: &[Step]) -> Res<()> {
             }
         }
     }
-    for p in plan {
-        let f = Path::new(CACHE).join(&p.entry.file_name);
+    let mut j = Journal {
+        started: false,
+        items: plan
+            .iter()
+            .map(|p| Item {
+                pkgname: p.entry.pkgname.clone(),
+                file_name: p.entry.file_name.clone(),
+                sha256: p.entry.sha256.clone(),
+                automatic: p.automatic,
+                old: p.replaces.as_ref().map(|v| format!("{}-{}", p.entry.name, v)),
+            })
+            .collect(),
+    };
+    journal_dir().begin(&j)?;
+    run_journal(ctx, &mut j)
+}
+
+// ---- the work itself, and finishing it after an interruption ----------
+
+fn journal_dir() -> journal::Dir {
+    journal::Dir { state: PathBuf::from(STATE), hook: PathBuf::from(RC_HOOK) }
+}
+
+/// Only one mpkg may change packages.  The lock goes when the process ends,
+/// however it ends, so a journal without one is from an interrupted mpkg.
+fn try_lock() -> Res<bool> {
+    extern "C" {
+        fn flock(fd: i32, op: i32) -> i32;
+    }
+    const LOCK_EX: i32 = 2;
+    const LOCK_NB: i32 = 4;
+    let p = Path::new(STATE).join("lock");
+    let f = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&p)
+        .map_err(|e| format!("{}: {}", p.display(), e))?;
+    // SAFETY: f is open.
+    let got = unsafe { flock(f.as_raw_fd(), LOCK_EX | LOCK_NB) } == 0;
+    // closing the file would give up the lock
+    std::mem::forget(f);
+    Ok(got)
+}
+
+fn lock() -> Res<()> {
+    mkdirs(STATE)?;
+    if !try_lock()? {
+        return Err("another mpkg is at work".into());
+    }
+    // One that was left running finishes soon, and it must not be disturbed.
+    for n in 0..1200 {
+        match busy() {
+            None => return Ok(()),
+            Some(p) if n == 0 => eprintln!("mpkg: waiting for {}, which is still running", p),
+            _ => {}
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    Err("another package tool is still running".into())
+}
+
+fn unfinished_notice() {
+    if journal_dir().exists() && try_lock().unwrap_or(false) {
+        eprintln!("mpkg: an install or upgrade was interrupted: \"mpkg repair\" finishes it");
+    }
+}
+
+/// Before packages are changed: take the lock, and finish what an
+/// interrupted mpkg left.
+fn prepare(ctx: &Ctx) -> Res<()> {
+    lock()?;
+    if resume(ctx)? && !ctx.quiet {
+        println!("The interrupted work is done.");
+    }
+    Ok(())
+}
+
+fn resume(ctx: &Ctx) -> Res<bool> {
+    let d = journal_dir();
+    let Some(mut j) = d.read().map_err(|e| format!("{} (mpkg repair --drop gives it up)", e))? else {
+        return Ok(false);
+    };
+    if j.items.is_empty() {
+        d.end()?;
+        return Ok(false);
+    }
+    println!(
+        "An install or upgrade was interrupted at {}: finishing it ({} package{}).",
+        j.items[0].pkgname,
+        j.items.len(),
+        if j.items.len() == 1 { "" } else { "s" }
+    );
+    // The downloads should all be there.  If not: the same file again, or
+    // the one that took its place in the repository.
+    mkdirs(CACHE)?;
+    let good = |i: &Item| {
+        fs::read(Path::new(CACHE).join(&i.file_name))
+            .map(|d| repo::sha256_hex(&d) == i.sha256)
+            .unwrap_or(false)
+    };
+    let missing: Vec<usize> = (0..j.items.len()).filter(|&n| !good(&j.items[n])).collect();
+    if !missing.is_empty() {
+        let s = summary(ctx)?;
+        for n in missing {
+            let i = &j.items[n];
+            let name = version::split_pkgname(&i.pkgname).0;
+            let e = s
+                .get(name)
+                .ok_or_else(|| format!("{} is not in the repository any more", i.pkgname))?;
+            if e.pkgname != i.pkgname && n == 0 && j.started {
+                // the entry of the one that was started goes now, as only
+                // the journal knows its name
+                d.restore(&j, &ctx.dbdir)?;
+            }
+            let i = &mut j.items[n];
+            (i.pkgname, i.file_name, i.sha256) =
+                (e.pkgname.clone(), e.file_name.clone(), e.sha256.clone());
+            if !good(i) {
+                if !ctx.quiet {
+                    println!("Fetching {} ({})", e.file_name, human(e.file_size));
+                }
+                let f = Path::new(CACHE).join(&e.file_name);
+                fetch::fetch(&ctx.repo, &e.file_name, &f, ctx.quiet)?;
+                if e.sha256.is_empty() || !good(i) {
+                    let _ = fs::remove_file(&f);
+                    return Err(format!("{}: checksum mismatch", e.file_name));
+                }
+            }
+        }
+        d.write(&j)?;
+    }
+    // that of a package which was just done may still be there
+    clean_cache(|f| !j.items.iter().any(|i| i.file_name == f));
+    run_journal(ctx, &mut j)?;
+    Ok(true)
+}
+
+/// Run pkg_admin; its output is only shown when it fails.
+fn pkg_admin(args: &[&str]) -> Res<()> {
+    let o = Command::new("pkg_admin")
+        .args(args)
+        .output()
+        .map_err(|e| format!("pkg_admin: {}", e))?;
+    if !o.status.success() {
+        eprint!("{}", String::from_utf8_lossy(&o.stderr));
+        return Err(format!("pkg_admin {} failed", args.join(" ")));
+    }
+    Ok(())
+}
+
+fn run_journal(ctx: &Ctx, j: &mut Journal) -> Res<()> {
+    let d = journal_dir();
+    while !j.items.is_empty() {
+        let p = j.items[0].clone();
+        let again = j.started;
         if !ctx.quiet {
             println!(
                 "{} {}",
-                if p.replaces.is_some() { "Upgrading" } else { "Installing" },
-                p.entry.pkgname
+                match (again, &p.old) {
+                    (true, _) => "Repairing",
+                    (false, Some(_)) => "Upgrading",
+                    (false, None) => "Installing",
+                },
+                p.pkgname
             );
         }
+        if again {
+            d.restore(j, &ctx.dbdir)?;
+            let tgz = Path::new(CACHE).join(&p.file_name);
+            let list = File::open(&tgz)
+                .ok()
+                .and_then(packing_list)
+                .ok_or_else(|| format!("{}: no packing list", tgz.display()))?;
+            let mut files = plist_files(&list);
+            if let Some(old) = &p.old {
+                files.extend(plist_files(&fs::read(ctx.dbdir.join(old).join("+CONTENTS")).unwrap_or_default()));
+            }
+            d.clear(&files, Path::new(PREFIX))?;
+            // which package has which file, and which needs which
+            pkg_admin(&["rebuild"])?;
+            pkg_admin(&["rebuild-tree"])?;
+        } else {
+            d.start(j, &ctx.dbdir)?;
+        }
+        let f = Path::new(CACHE).join(&p.file_name);
         let mut c = Command::new("pkg_add");
         // pkg_add looks for dependencies itself: all are in the cache
         c.env("PKG_PATH", CACHE);
         if p.automatic {
             c.arg("-A");
         }
-        if p.replaces.is_some() {
+        if p.old.is_some() {
             c.arg("-U");
         }
         c.arg(&f);
-        let st = c.status().map_err(|e| format!("pkg_add: {}", e))?;
+        let st = if again {
+            // it complains about every file of the old version that is gone
+            let o = c.output().map_err(|e| format!("pkg_add: {}", e))?;
+            if !o.status.success() {
+                eprint!("{}", String::from_utf8_lossy(&o.stderr));
+            }
+            o.status
+        } else {
+            c.status().map_err(|e| format!("pkg_add: {}", e))?
+        };
         if !st.success() {
-            return Err(format!("pkg_add {} failed", p.entry.pkgname));
+            return Err(failed(ctx, &d, j, again, st.code().is_none()));
         }
+        if again {
+            if let Some(old) = p.old.as_ref().filter(|o| **o != p.pkgname) {
+                let _ = fs::remove_dir_all(ctx.dbdir.join(old));
+            }
+            pkg_admin(&["rebuild"])?;
+            pkg_admin(&["rebuild-tree"])?;
+        }
+        d.done(j)?;
         // Installed: the download is of no more use.
         let _ = fs::remove_file(&f);
     }
     Ok(())
 }
 
+/// pkg_add failed: is the system as it was before this package?  Then the
+/// rest is given up, as the user can start again; otherwise it stays in the
+/// journal.  Returns the message.
+fn failed(ctx: &Ctx, d: &journal::Dir, j: &Journal, again: bool, killed: bool) -> String {
+    let p = &j.items[0];
+    let intact = !again
+        && !killed
+        && match &p.old {
+            Some(old) => files_there(&ctx.dbdir.join(old)),
+            None => true,
+        };
+    if intact && d.restore(j, &ctx.dbdir).and_then(|_| d.end()).is_ok() {
+        return format!("pkg_add {} failed", p.pkgname);
+    }
+    format!(
+        "pkg_add {} failed, and the package is incomplete now: see to the cause, then run \"mpkg repair\"",
+        p.pkgname
+    )
+}
+
+/// Are all files of the package with this database entry there?  (Whether
+/// they were changed says nothing: that may have been the user.)
+fn files_there(entry: &Path) -> bool {
+    let Ok(t) = fs::read(entry.join("+CONTENTS")) else { return false };
+    plist_files(&t).iter().all(|f| fs::symlink_metadata(f).is_ok())
+}
+
+/// The files in a packing list (+CONTENTS).
+fn plist_files(plist: &[u8]) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut cwd = PathBuf::from(PREFIX);
+    let mut metadata = false;
+    for l in String::from_utf8_lossy(plist).lines() {
+        if let Some(d) = l.strip_prefix("@cwd ") {
+            cwd = PathBuf::from(d);
+        } else if l == "@ignore" {
+            // the next line is one of the database's own files
+            metadata = true;
+        } else if !l.starts_with('@') && !l.is_empty() {
+            if !metadata {
+                out.push(cwd.join(l));
+            }
+            metadata = false;
+        }
+    }
+    out
+}
+
+/// The packing list in a package file (a .tar.gz with it at the start).
+fn packing_list(tgz: impl io::Read) -> Option<Vec<u8>> {
+    let mut z = flate2::read::GzDecoder::new(tgz);
+    loop {
+        let mut h = [0u8; 512];
+        z.read_exact(&mut h).ok()?;
+        let text = |b: &[u8]| String::from_utf8_lossy(b).trim_matches(['\0', ' ']).to_string();
+        let size = u64::from_str_radix(&text(&h[124..136]), 8).ok()?;
+        let mut data = Vec::new();
+        (&mut z).take(size.div_ceil(512) * 512).read_to_end(&mut data).ok()?;
+        if text(&h[..100]) == "+CONTENTS" {
+            data.truncate(size as usize);
+            return Some(data);
+        }
+    }
+}
+
+/// A pkg_add, pkg_delete or pkg_admin at work: run by hand, or left running by an
+/// mpkg that was killed (it does not have that one's lock).
+fn busy() -> Option<&'static str> {
+    let o = Command::new("ps").args(["-axo", "comm"]).output().ok()?;
+    let t = String::from_utf8_lossy(&o.stdout);
+    t.lines().find_map(pkg_tool)
+}
+
+/// The pkg_install tool a line of "ps -o comm" shows, if any: with its
+/// path when it was started with it, in () when its arguments are not known.
+fn pkg_tool(comm: &str) -> Option<&'static str> {
+    let c = comm.trim().trim_start_matches('(').trim_end_matches(')');
+    let c = c.rsplit('/').next().unwrap_or(c);
+    ["pkg_add", "pkg_delete", "pkg_admin"].into_iter().find(|p| *p == c)
+}
+
+fn cmd_repair(ctx: &Ctx, args: &[String]) -> Res<()> {
+    let drop = match args {
+        [] => false,
+        [a] if a == "--drop" => true,
+        _ => return Err("repair: the only option is --drop".into()),
+    };
+    lock()?;
+    let d = journal_dir();
+    if !drop {
+        if !resume(ctx)? {
+            d.end()?;
+            println!("Nothing to repair.");
+        } else if !ctx.quiet {
+            println!("Done.");
+        }
+        return Ok(());
+    }
+    if !d.exists() {
+        println!("Nothing to drop.");
+        return Ok(());
+    }
+    // A package that was started is not installed then; a damaged journal
+    // does not tell which one that is.
+    if let Ok(Some(j)) = d.read() {
+        if j.started && !j.items.is_empty() {
+            let p = &j.items[0];
+            println!("{} is incomplete: not installed any more.", p.pkgname);
+            for n in [Some(&p.pkgname), p.old.as_ref()].into_iter().flatten() {
+                let _ = fs::remove_dir_all(ctx.dbdir.join(n));
+            }
+            pkg_admin(&["rebuild"])?;
+            pkg_admin(&["rebuild-tree"])?;
+        }
+    }
+    d.end()
+}
+
 fn cmd_install(ctx: &Ctx, names: &[String]) -> Res<()> {
     if names.is_empty() {
         return Err("install: which packages?".into());
     }
+    prepare(ctx)?;
     let s = summary(ctx)?;
     let inst = db::read(&ctx.dbdir);
     let (mut plan, mut seen) = (Vec::new(), BTreeSet::new());
+    let names_set: BTreeSet<String> = names.iter().cloned().collect();
+    let asked = Asked { newest: names_set.clone(), manual: names_set };
     for n in names {
         if let Some(i) = inst.get(n.as_str()) {
             let newer = s
@@ -570,7 +903,7 @@ fn cmd_install(ctx: &Ctx, names: &[String]) -> Res<()> {
                 continue;
             }
         }
-        visit(n, None, false, true, &s, &inst, &mut plan, &mut seen)?;
+        visit(n, None, &asked, &s, &inst, &mut plan, &mut seen)?;
     }
     run_plan(ctx, &plan)
 }
@@ -588,6 +921,7 @@ fn mark_manual(pkgname: &str) -> Res<()> {
 }
 
 fn cmd_upgrade(ctx: &Ctx, names: &[String]) -> Res<()> {
+    prepare(ctx)?;
     let s = summary(ctx)?;
     let inst = db::read(&ctx.dbdir);
     let targets: Vec<String> = if names.is_empty() {
@@ -601,6 +935,7 @@ fn cmd_upgrade(ctx: &Ctx, names: &[String]) -> Res<()> {
         names.to_vec()
     };
     let (mut plan, mut seen) = (Vec::new(), BTreeSet::new());
+    let asked = Asked { newest: targets.iter().cloned().collect(), ..Default::default() };
     for n in &targets {
         if !s.contains_key(n.as_str()) {
             if !ctx.quiet {
@@ -608,8 +943,7 @@ fn cmd_upgrade(ctx: &Ctx, names: &[String]) -> Res<()> {
             }
             continue;
         }
-        let auto = inst[n.as_str()].automatic;
-        visit(n, None, auto, true, &s, &inst, &mut plan, &mut seen)?;
+        visit(n, None, &asked, &s, &inst, &mut plan, &mut seen)?;
     }
     run_plan(ctx, &plan)
 }
@@ -631,6 +965,7 @@ fn cmd_remove(ctx: &Ctx, names: &[String]) -> Res<()> {
     if names.is_empty() {
         return Err("remove: which packages?".into());
     }
+    prepare(ctx)?;
     let inst = db::read(&ctx.dbdir);
     let mut set: BTreeSet<String> = BTreeSet::new();
     for n in names {
@@ -710,6 +1045,7 @@ fn is_installed(inst: &BTreeMap<String, db::Installed>, pkgname: &str) -> bool {
 }
 
 fn cmd_autoremove(ctx: &Ctx) -> Res<()> {
+    prepare(ctx)?;
     let o = orphans(&db::read(&ctx.dbdir));
     if o.is_empty() {
         println!("Nothing to do.");
@@ -739,6 +1075,11 @@ fn clean_cache(which: impl Fn(&str) -> bool) -> usize {
 }
 
 fn cmd_clean() -> Res<()> {
+    lock()?;
+    if journal_dir().exists() {
+        return Err("an install or upgrade was interrupted and needs its downloads: \
+                    \"mpkg repair\" finishes it, \"mpkg repair --drop\" gives it up".into());
+    }
     let n = clean_cache(|_| true);
     println!("{} file{} removed from {}", n, if n == 1 { "" } else { "s" }, CACHE);
     Ok(())
@@ -761,6 +1102,94 @@ mod tests {
         assert_eq!(space_needed(&[(10, 10, 30, 0), (10, 10, 30, 0)]), 70);
         // smaller than before
         assert_eq!(space_needed(&[(0, 10, 5, 30)]), 0);
+    }
+
+    /// Repository: app-2 and lib-2, app needs lib>=1; installed: `inst`.
+    fn plan(ask: &[&str], manual: bool, inst: &[(&str, bool)]) -> Vec<(String, bool)> {
+        let s = repo::parse_summary(
+            "PKGNAME=app-2\nDEPENDS=lib>=1\nFILE_NAME=app-2.tgz\n\nPKGNAME=lib-2\nFILE_NAME=lib-2.tgz\n\n",
+        )
+        .unwrap();
+        let i: BTreeMap<String, db::Installed> = inst
+            .iter()
+            .map(|(n, automatic)| {
+                let (name, version) = version::split_pkgname(n);
+                let d = db::Installed {
+                    pkgname: n.to_string(),
+                    version: version.to_string(),
+                    comment: String::new(),
+                    automatic: *automatic,
+                    size: 0,
+                    required_by: vec![],
+                };
+                (name.to_string(), d)
+            })
+            .collect();
+        let set: BTreeSet<String> = ask.iter().map(|n| n.to_string()).collect();
+        let asked = Asked { newest: set.clone(), manual: if manual { set } else { BTreeSet::new() } };
+        let (mut plan, mut seen) = (Vec::new(), BTreeSet::new());
+        for n in ask {
+            visit(n, None, &asked, &s, &i, &mut plan, &mut seen).unwrap();
+        }
+        plan.into_iter().map(|p| (p.entry.pkgname, p.automatic)).collect()
+    }
+
+    #[test]
+    fn package() {
+        let mut tar = Vec::new();
+        for (name, data) in [("+DESC", "text"), ("+CONTENTS", "@cwd /p\n@ignore\n+DESC\nbin/a\n@comment MD5:0\nbin/b c\n")] {
+            let mut h = [0u8; 512];
+            h[..name.len()].copy_from_slice(name.as_bytes());
+            h[124..135].copy_from_slice(format!("{:011o}", data.len()).as_bytes());
+            tar.extend(h);
+            tar.extend(data.as_bytes());
+            tar.resize(tar.len().div_ceil(512) * 512, 0);
+        }
+        let mut z = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        z.write_all(&tar).unwrap();
+        let l = packing_list(&z.finish().unwrap()[..]).unwrap();
+        assert_eq!(plist_files(&l), [PathBuf::from("/p/bin/a"), PathBuf::from("/p/bin/b c")]);
+        assert!(packing_list(&b"no gzip"[..]).is_none());
+    }
+
+    #[test]
+    fn ps() {
+        assert_eq!(pkg_tool("pkg_add "), Some("pkg_add"));
+        assert_eq!(pkg_tool("/usr/sbin/pkg_delete"), Some("pkg_delete"));
+        assert_eq!(pkg_tool("(pkg_delete)"), Some("pkg_delete"));
+        assert_eq!(pkg_tool("pkg_info"), None);
+        assert_eq!(pkg_tool("vi"), None);
+    }
+
+    #[test]
+    fn intact() {
+        let t = std::env::temp_dir().join(format!("mpkg-test-intact-{}", std::process::id()));
+        fs::create_dir_all(t.join("bin")).unwrap();
+        fs::write(t.join("bin/a"), "changed by the user").unwrap();
+        let c = format!("@name a-1\n@cwd {}\n@ignore\n+BUILD_INFO\nbin/a\n@comment MD5:0\n", t.display());
+        assert!(!files_there(&t));
+        fs::write(t.join("+CONTENTS"), &c).unwrap();
+        assert!(files_there(&t));
+        fs::write(t.join("+CONTENTS"), c + "bin/b\n").unwrap();
+        assert!(!files_there(&t));
+        fs::remove_dir_all(t).unwrap();
+    }
+
+    #[test]
+    fn plans() {
+        let v = |l: &[(&str, bool)]| -> Vec<(String, bool)> {
+            l.iter().map(|(n, a)| (n.to_string(), *a)).collect()
+        };
+        let old = [("app-1", false), ("lib-1", true)];
+        // upgrade of everything: lib too, though lib-1 is enough for app
+        assert_eq!(plan(&["app", "lib"], false, &old), v(&[("lib-2", true), ("app-2", false)]));
+        // upgrade of app alone: lib-1 stays
+        assert_eq!(plan(&["app"], false, &old), v(&[("app-2", false)]));
+        // app is the newest already, lib is not
+        assert_eq!(plan(&["app", "lib"], false, &[("app-2", false), ("lib-1", true)]), v(&[("lib-2", true)]));
+        // install: lib is a dependency, unless it was asked for as well
+        assert_eq!(plan(&["app"], true, &[]), v(&[("lib-2", true), ("app-2", false)]));
+        assert_eq!(plan(&["app", "lib"], true, &[]), v(&[("lib-2", false), ("app-2", false)]));
     }
 
     #[test]
