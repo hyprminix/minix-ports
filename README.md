@@ -5,7 +5,7 @@ MINIX with a Hyprland desktop: a modern cross toolchain, the third-party
 ports (wayland, wlroots, Hyprland, Mesa, WebKit, …) built with it, the
 `mpkg` package manager and the binary package repository (GitHub Releases
 of this repository).  The OS is
-[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.11);
+[hyprminix/minix](https://github.com/hyprminix/minix) (release 4.0.12);
 the desktop session, the branding and the downloadable image are in
 [hyprminix/hyprminix](https://github.com/hyprminix/hyprminix), which pins
 both as submodules.
@@ -841,9 +841,10 @@ pkg/publish.py            # publish (gh, logged in)
 ### mpkg, the client (`local/mpkg`, Rust)
 
 ```
-pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.11-amd64/mpkg-0.3.0.tgz
+pkg_add https://github.com/hyprminix/minix-ports/releases/download/packages-minix-4.0.12-amd64/mpkg-0.4.0.tgz
 mpkg update | search WORD... | info PKG... | list
 mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
+mpkg repair [--drop]
 ```
 
 - The MINIX image comes with mpkg: `releasetools/x86_hdimage.sh` installs
@@ -863,7 +864,8 @@ mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
   `/usr/pkg/etc/mpkg/keys/*.pub`.  The private key is
   `~/.config/minix-ports/pkg-signing-key.pem` (`MPKG_SIGNING_KEY`), never
   in this repository; `pkg/signrepo.sh` refuses any other key.
-- mpkg plans (dependencies first; a dependency is upgraded only when the
+- mpkg plans (dependencies first; `upgrade` takes every package with a
+  newer version, `install PKG` and `upgrade PKG` a dependency only when its
   installed version does not match the pattern), downloads into
   `/usr/pkg/var/cache/mpkg`, checks, then runs `pkg_add` (`-A` for
   dependencies, `-U` to upgrade) and `pkg_delete`: pkg_install's database
@@ -871,6 +873,19 @@ mpkg install PKG... | upgrade [PKG...] | remove [-r] PKG... | autoremove | clean
   deleted once its package is installed; those of an install that failed
   stay until the next one (`mpkg clean`).  It refuses to start when the
   disk is too full for the downloads and the packages.
+- An interrupted install or upgrade (power cut, closed terminal) is
+  finished later: `pkg_add -U` deletes the old version before it extracts
+  the new one, so it can leave neither.  `/usr/pkg/var/db/mpkg/journal`
+  lists the packages still to do, with a copy of the database entry being
+  replaced (`old/`) and of mpkg itself, which may be half replaced too.
+  `/etc/rc.d/mpkg`, there only meanwhile, finishes the work at the next
+  boot; so do `mpkg repair` and the next install, upgrade or remove (if
+  mpkg itself is missing or crashes, being half replaced: reboot, or run
+  `/usr/pkg/var/db/mpkg/mpkg repair`).  The
+  downloads are kept until then, so this needs no network.  After a power
+  cut names can lead to the wrong inode (no journal in MFS; fsck cannot
+  know), so what changed of that package since goes first.  `mpkg repair
+  --drop` gives up: the package it was at is not installed any more.
 - Downloads go through the base system's libfetch (as pkg_add's): https,
   redirects (GitHub's), and GitHub's 4 KB header lines, which the base
   `ftp(1)` rejected before minix 4fb68f365.

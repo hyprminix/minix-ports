@@ -414,8 +414,20 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
          // special workspace handling
 diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' -x wlroots -x hyprland-protocols a/src/main.cpp b/src/main.cpp
 --- a/src/main.cpp	2023-02-20 23:17:31.000000000 +0000
-+++ b/src/main.cpp	2026-12-31 07:23:57.620989471 +0000
-@@ -79,6 +79,11 @@
++++ b/src/main.cpp	2027-01-01 07:27:05.492047727 +0000
+@@ -67,6 +67,11 @@
+     // If we are here it means we got yote.
+     Debug::log(LOG, "Hyprland reached the end.");
+ 
++    // The backend ends the event loop too, when a device is gone. At poweroff
++    // the display driver often stops before our SIGTERM is handled. Without
++    // this, ~CCompositor() cleaned up after wl_display_destroy(): abort().
++    g_pCompositor->cleanup();
++
+ #ifdef USES_SYSTEMD
+     // tell systemd it destroy bound/related units
+     if (sd_booted() > 0)
+@@ -79,6 +84,11 @@
      for (auto& c : g_pCompositor->m_dProcessPIDsOnShutdown)
          kill(c, SIGKILL);
  
