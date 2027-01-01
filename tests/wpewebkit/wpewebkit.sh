@@ -103,8 +103,9 @@ if grep -q 'js=WAS ,,false$' /tmp/wk/probe-1.out &&
 else
 	bad "storage: the data of a site"
 fi
-if [ "$(cat $HOME/Downloads/wk-file.bin)" = wk-download ]; then
-	ok "storage: download, and the second one leaves the file alone"
+if [ "$(cat $HOME/Downloads/wk-file.bin)" = wk-download ] &&
+    [ "$(cat $HOME/Downloads/wk-file-1.bin)" = wk-download ]; then
+	ok "storage: download, and the second one takes another name"
 else
 	bad "storage: download"; ls -lR $HOME | head -40
 fi

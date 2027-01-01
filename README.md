@@ -764,9 +764,21 @@ Used by HyprMinix's desktop; gate: `test-desktop-tools.sh term` there.
   for holes reported after it.
 - `noto-color-emoji` installs a fontconfig rule
   (`conf.d/75-noto-color-emoji.conf`) that takes the emoji out of DejaVu, which
-  has some in black and white and would come first. In a WebKit page
-  some (U+1F600) are still black and white, probably because WebKit looks into
-  the font file of the page's own font first.
+  has some in black and white and would come first. WebKit looks into the
+  font file of the page's own font first, without asking fontconfig; its patch
+  makes it look for an emoji in color there (`FontCascadeFonts.cpp`).
+  A page that names DejaVu itself still gets DejaVu's.
+- WebKit's PDF viewer (PDF.js) is the PDF viewer of the desktop. The patch
+  gives it the keyboard without a click, leaves its search (Ctrl+F) on, uses
+  its own fonts for the names Helvetica, Times and so on, makes it dark and
+  hides the print buttons (WPE cannot print). In cog, Ctrl with +, - and 0 go
+  to the viewer when it shows a PDF file. Changes made with the viewer's pens
+  are lost when the window closes without saving (Ctrl+S); nothing asks.
+- A download whose name is taken becomes `name-1.pdf` (`WebKitDownload.cpp`),
+  and one that a page makes itself (a blob) no longer replaces the file that
+  is there (`NetworkDataTaskBlob.cpp`).
+- cog calls `setlocale()`: without it no file with an umlaut in its name
+  opened. Its windows have the title of the page.
 - `swayimg` 4.7 is the last version in C. Without inotify a changed picture
   is not shown by itself. Its JPEG, PNG and WebP come from our libraries.
 - `eza` unwinds on a panic (its own profile aborts, for which std was not
