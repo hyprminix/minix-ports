@@ -66,3 +66,22 @@ diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache_
      )
      [[ -z $output ]] || output=$(__fzf_exec_awk '{ sub(/^[0-9]*\t/, ""); print }' <<< "$output")
    fi
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/src/util/util_unix.go b/src/util/util_unix.go
+--- a/src/util/util_unix.go	2026-12-26 15:51:42.000000000 +0000
++++ b/src/util/util_unix.go	2027-01-01 22:42:31.915849295 +0000
+@@ -98,7 +98,14 @@
+ 
+ // Read executes syscall.Read on file descriptor
+ func Read(fd int, b []byte) (int, error) {
+-	return syscall.Read(int(fd), b)
++	// The Go runtime sends itself signals. A system that does not restart the
++	// call for them, such as MINIX, has nothing to report here.
++	for {
++		n, err := syscall.Read(int(fd), b)
++		if err != syscall.EINTR {
++			return n, err
++		}
++	}
+ }
+ 
+ func SetStdin(file *os.File) {

@@ -19,7 +19,7 @@ LICENSE="gnu-lgpl-v2.1 AND 2-clause-bsd"
 CATEGORIES=www
 DEPENDS=shared-mime-info
 VERSION=2.54.6
-PKGREVISION=3
+PKGREVISION=4
 URL=https://wpewebkit.org/releases/wpewebkit-$VERSION.tar.xz
 
 WEBKIT_OPTS="-DPORT=WPE -DCMAKE_BUILD_TYPE=Release \

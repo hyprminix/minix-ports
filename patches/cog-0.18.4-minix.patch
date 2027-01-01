@@ -1,6 +1,28 @@
-diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/platform/wayland/cog-platform-wl.c b/platform/wayland/cog-platform-wl.c
---- a/platform/wayland/cog-platform-wl.c	2024-04-12 11:16:04.000000000 +0200
-+++ b/platform/wayland/cog-platform-wl.c	2026-12-12 20:59:33.849975296 +0200
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/launcher/cog.c b/launcher/cog.c
+--- a/launcher/cog.c	2024-04-12 09:16:04.000000000 +0000
++++ b/launcher/cog.c	2027-01-01 17:55:42.857394994 +0000
+@@ -7,6 +7,7 @@
+  * Distributed under terms of the MIT license.
+  */
+ 
++#include <locale.h>
+ #include "cog-launcher.h"
+ 
+ static void
+@@ -21,6 +22,10 @@
+ int
+ main(int argc, char *argv[])
+ {
++    // Without this GLib takes the arguments for ASCII: no file with an
++    // umlaut in its name opens.  Compose keys look at it too.
++    setlocale(LC_CTYPE, "");
++
+     g_set_application_name("Cog");
+     cog_modules_add_directory(g_getenv("COG_MODULEDIR") ?: COG_MODULEDIR);
+ 
+diff -ruN --no-dereference -x '*.orig' -x '*.rej' -x .port-version -x __pycache__ -x '*.pyc' a/platform/wayland/cog-platform-wl.c b/platform/wayland/cog-platform-wl.c
+--- a/platform/wayland/cog-platform-wl.c	2024-04-12 09:16:04.000000000 +0000
++++ b/platform/wayland/cog-platform-wl.c	2027-01-01 18:03:57.170090951 +0000
 @@ -1076,6 +1076,65 @@
                                                         XKB_MOD_NAME_SHIFT);
  }
@@ -80,7 +102,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/platform/wayland/co
  }
  
  static void
-@@ -1093,6 +1158,9 @@
+@@ -1093,8 +1158,23 @@
                     struct wl_surface *surface)
  {
      wl_data.event_serial = serial;
@@ -89,8 +111,35 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/platform/wayland/co
 +        wpe_view_backend_remove_activity_state(wpe_view_data.backend, wpe_view_activity_state_focused);
  }
  
++#ifdef __minix
++/* A PDF file: WebKit's viewer has its own zoom, which keeps the text sharp. */
++static bool
++shows_pdf(WebKitWebView *view)
++{
++    WebKitWebResource *res = webkit_web_view_get_main_resource(view);
++    WebKitURIResponse *resp = res ? webkit_web_resource_get_response(res) : NULL;
++
++    return resp && g_strcmp0(webkit_uri_response_get_mime_type(resp), "application/pdf") == 0;
++}
++#endif
++
  static bool
-@@ -1162,6 +1230,32 @@
+ capture_app_key_bindings(CogWlPlatform *self, uint32_t keysym, uint32_t unicode, uint32_t state, uint8_t modifiers)
+ {
+@@ -1123,6 +1203,12 @@
+         return true;
+     }
+ 
++#ifdef __minix
++    if (modifiers == wpe_input_keyboard_modifier_control &&
++        (keysym == XKB_KEY_equal || keysym == XKB_KEY_minus || keysym == XKB_KEY_0) && shows_pdf(self->web_view))
++        return false;
++#endif
++
+     /* Ctrl+Plus, zoom in */
+     if (modifiers == wpe_input_keyboard_modifier_control && unicode == XKB_KEY_equal && keysym == XKB_KEY_equal) {
+         const double level = webkit_web_view_get_zoom_level(self->web_view);
+@@ -1162,6 +1248,32 @@
          return true;
      }
  
@@ -123,7 +172,7 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/platform/wayland/co
      return false;
  }
  
-@@ -2582,6 +2676,13 @@
+@@ -2582,6 +2694,13 @@
      /* init WPE view backend */
      wpe_view_data.backend = wpe_view_backend_exportable_fdo_get_view_backend(wpe_host_data.exportable);
      g_assert(wpe_view_data.backend);
@@ -137,13 +186,36 @@ diff -ruN -x '*.orig' -x '*.rej' -x __pycache__ -x '*.pyc' a/platform/wayland/co
  
      if (wl_data.text_input_manager_v1 != NULL)
          cog_im_context_wl_v1_set_view_backend(wpe_view_data.backend);
-@@ -2616,6 +2717,10 @@
+@@ -2611,11 +2730,33 @@
+     create_popup (g_object_ref (menu));
+ }
+ 
++#ifdef __minix
++/* The title of the page for the window; Cog's own is always "Cog". */
++static void
++on_title_changed(WebKitWebView *view, GParamSpec *pspec G_GNUC_UNUSED, void *userdata G_GNUC_UNUSED)
++{
++    const char *title = webkit_web_view_get_title(view);
++
++    if (!win_data.xdg_toplevel)
++        return;
++    if (!title || !*title)
++        title = COG_DEFAULT_APPNAME;
++    /* A page chooses it, and a Wayland message has at most 4096 bytes. */
++    g_autofree char *cut = g_utf8_substring(title, 0, MIN(g_utf8_strlen(title, -1), 200));
++    xdg_toplevel_set_title(win_data.xdg_toplevel, cut);
++}
++#endif
++
+ static void
+ cog_wl_platform_init_web_view(CogPlatform *platform, WebKitWebView *view)
  {
      g_signal_connect (view, "show-option-menu", G_CALLBACK (on_show_option_menu), NULL);
      COG_WL_PLATFORM(platform)->web_view = view;
 +#ifdef __minix
 +    webkit_web_context_register_uri_scheme(webkit_web_view_get_context(view), "minix-web", on_minix_web_request, NULL,
 +                                           NULL);
++    g_signal_connect(view, "notify::title", G_CALLBACK(on_title_changed), NULL);
 +#endif
  }
  

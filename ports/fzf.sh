@@ -2,12 +2,14 @@
 # are fetched by "go mod vendor" (checked against go.sum); then they get
 # minix support: golang.org/x/sys/unix as in the Go port (the patch for
 # 0.47.0 applies), build tags for go-isatty and x/term (go/addminix.py).
-# The patch: newer x/sys and x/text, and Ctrl+R in bash without /dev/fd.
+# The patch: newer x/sys and x/text, Ctrl+R in bash without /dev/fd, and
+# reading the terminal again after a signal (fzf ended with status 2).
 COMMENT="Command-line fuzzy finder"
 HOMEPAGE=https://junegunn.github.io/fzf/
 LICENSE=mit
 CATEGORIES=textproc
 VERSION=0.77.0
+PKGREVISION=1
 URL=https://github.com/junegunn/fzf/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=fzf-$VERSION.tar.gz
 

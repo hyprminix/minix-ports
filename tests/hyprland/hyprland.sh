@@ -72,7 +72,11 @@ HYPRLAND_INSTANCE_SIGNATURE=$SIG /usr/pkg/bin/hyprctl monitors > /tmp/hyprctl.ou
 cat /tmp/hyprctl.out
 echo "== hyprctl clients"
 HYPRLAND_INSTANCE_SIGNATURE=$SIG /usr/pkg/bin/hyprctl clients 2>&1 | head -20
+# Two pictures: the triangle turns in whole degrees, 200 of them in a second,
+# and cannot be seen when it is exactly edge-on.
 echo; echo HARNESS:INPUT:shot
+sleep 1
+echo; echo HARNESS:INPUT:shot2
 sleep 3
 alive=0; kill -0 $H 2>/dev/null && alive=1
 C=$(ps ax | grep '[w]eston-simple-egl' | awk '{print $1}' | head -1)
