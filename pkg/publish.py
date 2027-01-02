@@ -33,10 +33,13 @@ def run(cmd, **kw):
     return subprocess.run(cmd, check=True, **kw)
 
 
-def os_version():
-    conf = os.path.join(HERE, "../minix/minix/include/minix/config.h")
-    m = re.search(r'#define\s+OS_RELEASE\s+"([^"]+)"', open(conf).read())
-    return m.group(1)
+def os_version(d):
+    """The release the packages are for, which need not be that of ../minix:
+    the one before gets a new mpkg, to upgrade the system with."""
+    v = set(re.findall(r"^OS_VERSION=(.+)$", open(os.path.join(d, "pkg_summary")).read(), re.M))
+    if len(v) != 1:
+        die("packages for several releases in %s: %s" % (d, " ".join(sorted(v))))
+    return v.pop()
 
 
 def github_repo():
@@ -103,7 +106,7 @@ def main():
     a = ap.parse_args()
     d = a.dir
     arch = "amd64"
-    ver = os_version()
+    ver = os_version(d)
     tag = "packages-minix-%s-%s" % (ver, arch)
     repo = github_repo()
     url = "https://github.com/%s/releases/download/%s" % (repo, tag)
