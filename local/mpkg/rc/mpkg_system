@@ -1,0 +1,25 @@
+#!/bin/sh
+#
+# /etc/rc.d/mpkg_system - written by mpkg(1) when it upgrades the system, and
+# there as long as that can be undone.  At the next start it finishes an
+# upgrade that was interrupted, installs the packages for the new system, or
+# puts the old files back if "Go back to" was chosen in the boot menu.  All
+# it needs was downloaded before.
+
+# PROVIDE: mpkg_system
+# REQUIRE: mountcritremote
+# BEFORE: LOGIN
+
+S=/usr/pkg/var/db/mpkg/system
+case "$1" in *start) ;; *) exit 0 ;; esac
+PATH=/sbin:/usr/sbin:/bin:/usr/bin:/usr/pkg/sbin:/usr/pkg/bin; export PATH
+[ -f $S/state ] || { rm -f "$0"; exit 0; }
+M=$S/mpkg; [ -x $M ] || M=/usr/pkg/bin/mpkg
+undo=; sysenv mpkg_undo > /dev/null 2>&1 && undo=undo
+$M -y system boot $undo < /dev/null
+# 10: the other kernel has to be started now
+if [ $? = 10 ]; then
+	sync; reboot
+	while :; do sleep 10; done
+fi
+exit 0
