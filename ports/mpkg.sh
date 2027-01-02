@@ -7,7 +7,7 @@ HOMEPAGE=https://github.com/hyprminix/minix-ports
 LICENSE=2-clause-bsd
 CATEGORIES=pkgtools
 LOCAL=yes
-VERSION=0.5.0
+VERSION=0.6.0
 CARGO_BINS=mpkg
 port_configure() { cargo_configure; }
 port_build() { cargo_build; }
@@ -20,5 +20,7 @@ port_install() {
 # signing keys (hex ed25519 public keys) go in /usr/pkg/etc/mpkg/keys/*.pub.
 # The default: the minix-ports release for the running system,
 #repo = https://github.com/hyprminix/minix-ports/releases/download/packages-minix-<uname -r>-amd64
+# Where "mpkg system" looks for a new release of the system.  The default:
+#system = https://github.com/hyprminix/hyprminix/releases/latest/download
 CONF
 }

@@ -927,6 +927,31 @@ mpkg repair [--drop]
   pkg_add <name>` cannot work; pkg_add takes the full file URL (above).
 - Versions compare as pkgsrc's (`alpha` < `beta` < `rc` < release < `pl`,
   `nbN` last); unit tests: `cargo test` with a stock toolchain.
+- **Upgrading the system itself** (`mpkg system check|upgrade|undo|keep`;
+  `local/mpkg/src/system.rs` has the details). A release is a signed
+  description (`system-amd64`), a list of all files with checksums, and two
+  archives: what is new since the release before, and the rest.
+  `pkg/mksystem.py` makes them from the sets of an OS build and the
+  distribution's changes to the image. mpkg looks at
+  `github.com/hyprminix/hyprminix/releases/latest/download`, or at
+  `MPKG_SYSTEM` or the `system =` line of `mpkg.conf`.
+  - It compares the list with the disk, downloads what differs and the
+    packages for the new release, checks all of it, and replaces one file
+    after the other by rename(2); the kernel comes last. After the restart
+    `/etc/rc.d/mpkg_system` installs the packages, before anyone logs in.
+  - After a power cut that script goes on at the next start; files are
+    judged by their contents, never by a record of what was done.
+  - The old files stay in `/usr/pkg/var/db/mpkg/system`, packages included.
+    `mpkg system undo`, or *Go back to* in the boot menu (the old kernel with
+    `mpkg_undo=1`), puts them back; `mpkg system keep` and the next upgrade
+    delete them. Accounts that an upgrade added stay.
+  - Files in `/etc`: as delivered by any release: replaced. Changed here: kept,
+    and the new one, if it is new, is beside it as `FILE.new`. Scripts and
+    tables of the system (`/etc/rc*`, `rc.d`, `system.conf`, `services`) are
+    replaced, with the changed ones in `/etc/saved`. Passwords, `fstab` and
+    the like are never touched; missing users and groups are added.
+  - Not covered: new devices in `/dev` (mksystem.py warns) and the boot
+    block.
 - `pkg/publish.py` checks the signature and every checksum, uploads new or
   changed packages (by asset digest), the index last, then deletes assets
   the index no longer names.

@@ -11,6 +11,8 @@ mod db;
 mod fetch;
 mod journal;
 mod repo;
+mod syscmd;
+mod system;
 mod version;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -63,6 +65,12 @@ commands:
   autoremove         remove dependencies nothing needs any more
   repair             finish an install or upgrade that was interrupted
                      (--drop: give it up instead)
+  system check       is there a new release of the system itself?
+  system upgrade     upgrade the system (kernel, services, programs) and then
+                     the packages; takes effect at the next start
+  system undo        go back to the system before the last upgrade, with its
+                     packages; also in the boot menu (\"Go back to ...\")
+  system keep        delete that older system, to free disk space
   clean              delete downloads left by an install that failed
   version            print mpkg's version
 
@@ -72,7 +80,8 @@ options:
   -r   (remove) also remove the packages that depend on them
 
 The repository is MPKG_REPO, else the \"repo =\" line of /usr/pkg/etc/mpkg.conf,
-else the minix-ports packages on GitHub for this release (uname -r).";
+else the minix-ports packages on GitHub for this release (uname -r).
+Releases of the system: MPKG_SYSTEM, else the \"system =\" line, else GitHub.";
 
 #[derive(Clone)]
 struct Ctx {
@@ -127,6 +136,10 @@ fn main() -> ExitCode {
         "remove" | "delete" => cmd_remove(&ctx, &args),
         "autoremove" => cmd_autoremove(&ctx),
         "repair" => cmd_repair(&ctx, &args),
+        "system" => match syscmd::run(&ctx, &args) {
+            Ok(c) => return c,
+            Err(e) => Err(e),
+        },
         "clean" => cmd_clean(),
         "version" | "--version" => { println!("mpkg {}", VERSION); Ok(()) }
         _ => Err(format!("unknown command {:?} (mpkg help)", cmd)),
@@ -140,23 +153,20 @@ fn main() -> ExitCode {
     }
 }
 
+/// A setting: from the environment, else from mpkg.conf.
+fn setting(var: &str, key: &str) -> Option<String> {
+    if let Some(v) = env::var(var).ok().filter(|v| !v.is_empty()) {
+        return Some(v);
+    }
+    let t = fs::read_to_string(CONF).ok()?;
+    t.lines()
+        .filter_map(|l| l.split('#').next().unwrap_or("").split_once('='))
+        .find(|(k, v)| k.trim() == key && !v.trim().is_empty())
+        .map(|(_, v)| v.trim().to_string())
+}
+
 fn repo_url() -> String {
-    if let Ok(r) = env::var("MPKG_REPO") {
-        if !r.is_empty() {
-            return r;
-        }
-    }
-    if let Ok(t) = fs::read_to_string(CONF) {
-        for line in t.lines() {
-            let line = line.split('#').next().unwrap_or("").trim();
-            if let Some((k, v)) = line.split_once('=') {
-                if k.trim() == "repo" && !v.trim().is_empty() {
-                    return v.trim().to_string();
-                }
-            }
-        }
-    }
-    format!("{}-{}-{}", DEFAULT_REPO_BASE, os_release(), ARCH)
+    setting("MPKG_REPO", "repo").unwrap_or_else(|| format!("{}-{}-{}", DEFAULT_REPO_BASE, os_release(), ARCH))
 }
 
 #[repr(C)]
@@ -641,14 +651,23 @@ fn run_plan(ctx: &Ctx, plan: &[Step]) -> Res<()> {
         }
     }
     // Download and check everything before changing the system.
+    download(ctx, plan)?;
+    let mut j = Journal { started: false, items: items(plan) };
+    journal_dir().begin(&j)?;
+    run_journal(ctx, &mut j)
+}
+
+fn download(ctx: &Ctx, plan: &[Step]) -> Res<()> {
+    mkdirs(CACHE)?;
     for p in plan {
         let f = Path::new(CACHE).join(&p.entry.file_name);
-        if !good(p) {
+        let good = || fs::read(&f).map(|d| repo::sha256_hex(&d) == p.entry.sha256).unwrap_or(false);
+        if !good() {
             if !ctx.quiet {
                 println!("Fetching {} ({})", p.entry.file_name, human(p.entry.file_size));
             }
             fetch::fetch(&ctx.repo, &p.entry.file_name, &f, ctx.quiet)?;
-            if p.entry.sha256.is_empty() || !good(p) {
+            if p.entry.sha256.is_empty() || !good() {
                 let _ = fs::remove_file(&f);
                 return Err(format!(
                     "{}: checksum mismatch: download damaged or not the signed file",
@@ -657,21 +676,19 @@ fn run_plan(ctx: &Ctx, plan: &[Step]) -> Res<()> {
             }
         }
     }
-    let mut j = Journal {
-        started: false,
-        items: plan
-            .iter()
-            .map(|p| Item {
-                pkgname: p.entry.pkgname.clone(),
-                file_name: p.entry.file_name.clone(),
-                sha256: p.entry.sha256.clone(),
-                automatic: p.automatic,
-                old: p.replaces.as_ref().map(|v| format!("{}-{}", p.entry.name, v)),
-            })
-            .collect(),
-    };
-    journal_dir().begin(&j)?;
-    run_journal(ctx, &mut j)
+    Ok(())
+}
+
+fn items(plan: &[Step]) -> Vec<Item> {
+    plan.iter()
+        .map(|p| Item {
+            pkgname: p.entry.pkgname.clone(),
+            file_name: p.entry.file_name.clone(),
+            sha256: p.entry.sha256.clone(),
+            automatic: p.automatic,
+            old: p.replaces.as_ref().map(|v| format!("{}-{}", p.entry.name, v)),
+        })
+        .collect()
 }
 
 // ---- the work itself, and finishing it after an interruption ----------
@@ -729,6 +746,7 @@ fn unfinished_notice() {
 /// interrupted mpkg left.
 fn prepare(ctx: &Ctx) -> Res<()> {
     lock()?;
+    syscmd::guard()?;
     if resume(ctx)? && !ctx.quiet {
         println!("The interrupted work is done.");
     }
@@ -1053,18 +1071,22 @@ fn cmd_upgrade(ctx: &Ctx, names: &[String]) -> Res<()> {
         }
         names.to_vec()
     };
+    run_plan(ctx, &upgrade_plan(&s, &inst, &targets, ctx.quiet)?)
+}
+
+fn upgrade_plan(s: &Summary, inst: &BTreeMap<String, db::Installed>, targets: &[String], quiet: bool) -> Res<Vec<Step>> {
     let (mut plan, mut seen) = (Vec::new(), BTreeSet::new());
     let asked = Asked { newest: targets.iter().cloned().collect(), ..Default::default() };
-    for n in &targets {
+    for n in targets {
         if !s.contains_key(n.as_str()) {
-            if !ctx.quiet {
+            if !quiet {
                 eprintln!("mpkg: {} is not in the repository: kept", n);
             }
             continue;
         }
-        visit(n, None, &asked, &s, &inst, &mut plan, &mut seen)?;
+        visit(n, None, &asked, s, inst, &mut plan, &mut seen)?;
     }
-    run_plan(ctx, &plan)
+    Ok(plan)
 }
 
 // ---- removing --------------------------------------------------------
@@ -1199,6 +1221,7 @@ fn cmd_clean() -> Res<()> {
         return Err("an install or upgrade was interrupted and needs its downloads: \
                     \"mpkg repair\" finishes it, \"mpkg repair --drop\" gives it up".into());
     }
+    syscmd::guard()?;
     let n = clean_cache(|_| true);
     println!("{} file{} removed from {}", n, if n == 1 { "" } else { "s" }, CACHE);
     Ok(())

@@ -69,7 +69,7 @@ fn plain(s: &str) -> bool {
 }
 
 impl Journal {
-    fn text(&self) -> String {
+    pub fn text(&self) -> String {
         let mut t = format!("{}\n{}\n", HEADER, if self.started { "started" } else { "waiting" });
         for i in &self.items {
             t += &format!(
@@ -84,7 +84,7 @@ impl Journal {
         t + "end\n"
     }
 
-    fn parse(t: &str) -> Option<Journal> {
+    pub fn parse(t: &str) -> Option<Journal> {
         let mut l = t.lines();
         if l.next()? != HEADER {
             return None;
@@ -129,7 +129,7 @@ fn remove_dir(p: &Path) -> Result<(), String> {
 }
 
 /// A database entry: a directory of plain files.
-fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
+pub fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
     remove_dir(to)?;
     fs::create_dir_all(to).map_err(err(to))?;
     for e in fs::read_dir(from).map_err(err(from))? {
